@@ -28,7 +28,9 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 2. If a blue box says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
 3. It installs and opens by itself.
 
-**Updates:** when there's a new version, the app shows **Update available**. Download it from the same page and install it the same way. Your data is kept. On Windows, close LifeOS first. If the installer says it can't close LifeOS or can't remove the old files, restart your computer and run the installer straight away, before opening LifeOS.
+**Updates:** from version 1.1.0, LifeOS updates itself. When there's a new version it downloads it in the background, and a banner at the top shows **Restart to update**. Click it and LifeOS closes, installs the new version and opens again, with your data kept. On a Mac this needs LifeOS in your Applications folder. If it can't update itself, the banner links straight to the file to download and open instead.
+
+If you have a version before 1.1.0, install 1.1.0 by hand once, the same way as the first install. On Windows, close LifeOS first. If the installer says it can't close LifeOS or can't remove the old files, restart your computer and run the installer straight away, before opening LifeOS.
 
 **Had it when it was called Conor-OS (v1.0.0 or v1.0.1)?** LifeOS is a separate app and starts with fresh data. Install it as above, then remove the old one: on a Mac, drag **Conor-OS** from Applications to the Bin; on Windows, uninstall **Conor-OS** in Settings → Apps.
 
@@ -109,7 +111,8 @@ tailwind.config.js         ← maps Tailwind colours/fonts to the theme variable
 index.html                 ← page shell (applies your theme before it draws)
 vite.config.mjs            ← Vite setup; adds the local routes below to its server
 electron/main.cjs          ← the desktop app: runs the server, opens the window
-electron/updates.cjs       ← checks GitHub for a newer release
+electron/updates.cjs       ← checks GitHub for a newer release, picks this computer's file
+electron/updater.cjs       ← downloads, checks and installs it (Restart to update)
 scripts/release.js         ← build both apps and publish a GitHub release
 scripts/previews/          ← remake the README previews in docs/ (npm run previews)
 server/routes.js           ← local routes: data file, backups, Garmin, Strava, calendars (this computer only)
@@ -145,7 +148,7 @@ src/
   components/
     Dashboard.jsx          ← the module columns and Customise mode
     Glance.jsx             ← Today at a glance strip
-    UpdateBanner.jsx       ← "Update available" in the desktop app
+    UpdateBanner.jsx       ← update progress and "Restart to update" in the desktop app
     ui.jsx                 ← shared Panel, ProgressBar, form fields
     Header.jsx             ← live clock + title
     WeatherPanel.jsx       ← forecast (Open-Meteo)
@@ -188,7 +191,11 @@ npm version minor --no-git-tag-version
 npm run release -- "What changed"
 ```
 
-This builds both apps and creates a GitHub release. Installed copies check GitHub when they open (and every 6 hours) and show an **Update available** banner with a download link. Installing the new version replaces the app and leaves your data alone.
+This builds both apps and creates a GitHub release with the Mac disk images, the Mac zips (what Macs update themselves from) and the Windows installer. Installed copies (1.1.0 and later) check GitHub when they open and every 6 hours. They download the right file for the computer, check its size and SHA-256 against the release, and offer **Restart to update**:
+- **Windows:** LifeOS quits, and a small helper waits until it has fully closed, then runs the new installer, which opens LifeOS again.
+- **Mac:** the new LifeOS.app is unzipped, LifeOS quits, and a helper swaps the new app in place of the old one, then opens it. If the swap fails, the old app is put back. Electron's built-in updater only works for code-signed Mac apps, so LifeOS does this step itself.
+
+To try an update without publishing, point an installed copy at a test release: `open --env LIFEOS_UPDATES_URL=http://127.0.0.1:PORT/release --env LIFEOS_DIR=/tmp/lifeos-test /path/to/LifeOS.app`, where the URL answers like GitHub's `releases/latest` API.
 
 **Updating the README previews.** After a big UI change, remake the GIF and screenshots in `docs/`:
 

@@ -354,6 +354,11 @@ export function parseBackup(text) {
 
 const StoreContext = createContext(null);
 
+// Write any change still waiting to go to the file, and wait for it (used
+// before the desktop app quits to update). Set by the StoreProvider.
+let flushing = async () => {};
+export const flushSaves = () => flushing();
+
 export function StoreProvider({ children }) {
   const [state, setState] = useState(null); // null until loaded
   const now = useNow(60000);
@@ -391,6 +396,16 @@ export function StoreProvider({ children }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => { writeServer(record); pending.current = null; }, 400);
   }, [state]);
+
+  useEffect(() => {
+    flushing = async () => {
+      clearTimeout(timer.current);
+      const record = pending.current;
+      pending.current = null;
+      if (record) await writeServer(record);
+    };
+    return () => { flushing = async () => {}; };
+  }, []);
 
   // Don't lose the last change if the page closes before it's written
   useEffect(() => {

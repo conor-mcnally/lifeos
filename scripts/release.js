@@ -2,7 +2,7 @@
 // npm run release -- "What changed"
 // Builds the Mac and Windows apps for the version in package.json and
 // publishes them as a GitHub release. Copies of the app that are already
-// installed see it and show "Update available".
+// installed download it and offer "Restart to update".
 //
 // Before running: bump the version, e.g.  npm version minor --no-git-tag-version
 const { execFileSync, execSync } = require('child_process');
@@ -29,10 +29,16 @@ console.log(`Building LifeOS ${version}…`);
 run('npm run dist:mac');
 run('npm run dist:win');
 
-const files = [`LifeOS-${version}-arm64.dmg`, `LifeOS-${version}.dmg`, `LifeOS Setup ${version}.exe`]
+// The disk images and installer are for downloading by hand; the zips are
+// what Macs update themselves from (electron/updater.cjs)
+const files = [
+  `LifeOS-${version}-arm64.dmg`, `LifeOS-${version}.dmg`,
+  `LifeOS-${version}-arm64-mac.zip`, `LifeOS-${version}-mac.zip`,
+  `LifeOS Setup ${version}.exe`,
+]
   .map(name => path.join(root, 'release', name));
 const missing = files.filter(f => !fs.existsSync(f));
 if (missing.length) fail(`Build files missing: ${missing.map(f => path.basename(f)).join(', ')}`);
 
 execFileSync('gh', ['release', 'create', tag, ...files, '--title', `LifeOS ${version}`, '--notes', notes], { cwd: root, stdio: 'inherit' });
-console.log(`\nReleased ${tag}. Installed apps will show "Update available" within a few hours (or on next launch).`);
+console.log(`\nReleased ${tag}. Installed apps (1.1.0 and later) download it by themselves within a few hours, or on next launch, and offer "Restart to update".`);

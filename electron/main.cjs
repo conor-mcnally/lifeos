@@ -7,7 +7,8 @@
 //  version, so nothing moves when you switch.
 //
 //  Updates: on launch (and every 6 hours) it asks GitHub for the latest
-//  release; if it's newer, the dashboard shows an "Update available" banner.
+//  release. If it's newer, it downloads it in the background and the
+//  dashboard offers "Restart to update" (see electron/updater.cjs).
 // ============================================================
 const path = require('path');
 const { app, BrowserWindow, shell, Menu } = require('electron');
@@ -15,6 +16,7 @@ const express = require('express');
 const addRoutes = require('../server/routes.js');
 const garmin = require('../server/garmin.js');
 const { latestUpdate } = require('./updates.cjs');
+const { cleanUp: cleanUpUpdates, createUpdater } = require('./updater.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -23,11 +25,13 @@ const SMOKE_TEST = process.env.LIFEOS_SMOKE_TEST === '1'; // load, report, quit 
 
 // ── Update check ────────────────────────────────────────────
 
-let update = null; // { version, url } when a newer release exists
+let update = null; // { version, url, install, download } when a newer release exists
+const updater = createUpdater({ packaged: app.isPackaged, quit: () => app.quit() });
 
 async function checkForUpdate() {
   const found = await latestUpdate(app.getVersion());
   if (found !== undefined) update = found; // undefined = couldn't tell (offline): keep what we had
+  if (update) updater.prepare(update);
 }
 
 // ── The local server ────────────────────────────────────────
@@ -36,7 +40,29 @@ function startServer() {
   const server = express();
   // What the dashboard asks the desktop app (version, update banner)
   server.get('/app/info', (req, res) => {
-    res.set('Cache-Control', 'no-store').json({ desktop: true, version: app.getVersion(), platform: process.platform, update });
+    res.set('Cache-Control', 'no-store').json({
+      desktop: true,
+      version: app.getVersion(),
+      platform: process.platform,
+      update: update && { version: update.version, url: update.url, download: update.download?.url ?? update.url },
+      updateState: update ? updater.state : null, // { stage, progress, error, reason }
+    });
+  });
+  // Restart to update / try the download again. Only from the dashboard
+  // (other websites can't send this header to the local server).
+  const fromDashboard = (req, res) => {
+    if (req.get('X-Requested-With') === 'lifeos') return true;
+    res.status(400).json({ error: 'Bad request' });
+    return false;
+  };
+  server.post('/app/update/install', (req, res) => {
+    if (!fromDashboard(req, res)) return;
+    updater.install().then(() => res.json({ ok: true }), err => res.status(409).json({ error: err.message }));
+  });
+  server.post('/app/update/retry', (req, res) => {
+    if (!fromDashboard(req, res)) return;
+    if (update) updater.retry(update);
+    res.json({ ok: true });
   });
   addRoutes(server);
   server.use(express.static(DIST, { index: 'index.html' }));
@@ -109,6 +135,7 @@ if (!app.requestSingleInstanceLock()) {
     const url = `http://127.0.0.1:${port}/`;
     mainWindow = openWindow(url);
     if (!SMOKE_TEST) {
+      cleanUpUpdates();
       checkForUpdate();
       setInterval(checkForUpdate, 6 * 60 * 60 * 1000);
     }

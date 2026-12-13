@@ -6,6 +6,7 @@
 //     calendar.json          calendar connections
 //     backup.json            backup settings
 //     garmin/                Garmin history, today's numbers, Python helper
+//     strava/                Strava app, login token and synced activities
 //
 // Set LIFEOS_DIR to use somewhere else (the tests do).
 const os = require('os');

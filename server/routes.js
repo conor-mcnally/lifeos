@@ -27,6 +27,15 @@
 //   POST /calendar/select              { id, selected } show / hide a calendar
 //   (logic in server/calendar.js)
 //
+//   GET  /strava/status                is there an app / login, and whose
+//   GET  /strava/activities            the synced activities (strava/activities.json)
+//   POST /strava/app                   { clientId, clientSecret } your Strava API app
+//   POST /strava/start                 → { url } Strava's approve page
+//   GET  /strava/callback?code&state   where Strava sends the browser back
+//   POST /strava/sync                  fetch this year's activities
+//   POST /strava/disconnect            { forgetApp? } forget the login (and the app)
+//   (logic in server/strava.js)
+//
 //   GET  /streaks/duolingo?username=…  Duolingo streak (public profile)
 //   GET  /streaks/chess?username=…     days in a row with a finished Chess.com game
 //   (add &fresh=1 to skip the 10-minute cache; logic in server/streaks.js)
@@ -41,6 +50,7 @@ const calendar = require('./calendar');
 const state = require('./state');
 const backups = require('./backups');
 const streaks = require('./streaks');
+const strava = require('./strava');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
@@ -114,6 +124,14 @@ function rememberLogin(state) {
   pendingLogins.set(id, { state, expires: Date.now() + MFA_TTL_MS, tries: 0 });
   return id;
 }
+
+// The page shown in the browser after Strava's approve page
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const callbackPage = (title, text) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} · LifeOS</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f5f5f4;color:#1c1917;display:grid;place-items:center;min-height:100vh;margin:0}
+main{background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:28px 32px;max-width:420px}h1{font-size:18px;margin:0 0 8px}p{margin:0;color:#57534e}</style>
+</head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(text)}</p></main></body></html>`;
 
 // ── Routes ─────────────────────────────────────────────────
 
@@ -224,6 +242,63 @@ module.exports = function (app) {
   app.get('/streaks/:service', (req, res) => {
     if (!guard(req, res)) return;
     reply(res, () => streaks.streakFor(req.params.service, req.query.username, { fresh: req.query.fresh === '1' }));
+  });
+
+  // ── Strava ────────────────────────────────────────────────
+  app.get('/strava/status', (req, res) => {
+    if (guard(req, res)) reply(res, () => strava.status());
+  });
+
+  app.get('/strava/activities', (req, res) => {
+    if (!guard(req, res)) return;
+    const data = strava.readActivities();
+    if (!data) return res.status(404).json({ error: 'Strava has not synced yet' });
+    res.set('Cache-Control', 'no-store').json(data);
+  });
+
+  app.post('/strava/app', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      strava.saveApp(body.clientId, body.clientSecret);
+      return strava.status();
+    });
+  });
+
+  app.post('/strava/start', (req, res) => {
+    if (guard(req, res)) reply(res, () => strava.start(req.get('host')));
+  });
+
+  // The browser lands here from Strava (a plain page, not the dashboard)
+  app.get('/strava/callback', async (req, res) => {
+    if (!guard(req, res)) return;
+    const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
+    try {
+      const athlete = await strava.finish(req.query);
+      try { await strava.sync(); } catch { /* the dashboard will try again */ }
+      page('Strava connected', `${athlete?.name ? `Connected as ${athlete.name}. ` : ''}You can close this tab and go back to LifeOS.`);
+    } catch (err) {
+      res.status(400);
+      page('Strava isn\u2019t connected', err.message);
+    }
+  });
+
+  app.post('/strava/sync', async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.json({ ok: true, ...(await strava.sync()) });
+    } catch (err) {
+      res.status(err.notConnected ? 409 : 502).json({ error: err.message, notConnected: Boolean(err.notConnected) });
+    }
+  });
+
+  app.post('/strava/disconnect', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      await (body.forgetApp ? strava.forgetApp() : strava.disconnect());
+      return strava.status();
+    });
   });
 
   // ── Garmin ────────────────────────────────────────────────

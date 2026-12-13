@@ -5,13 +5,16 @@ import App from './App';
 import { StoreProvider } from './store';
 import { GarminProvider } from './garmin';
 import { CalendarProvider } from './calendar';
+import { StravaProvider } from './strava';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <StoreProvider>
     <GarminProvider>
       <CalendarProvider>
-        <App />
+        <StravaProvider>
+          <App />
+        </StravaProvider>
       </CalendarProvider>
     </GarminProvider>
   </StoreProvider>

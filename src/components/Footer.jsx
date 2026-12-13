@@ -3,6 +3,7 @@ import BackupDialog from './BackupDialog';
 import { defaultState, downloadBackup, parseBackup, useSection, useStore } from '../store';
 import { useCalendar } from '../calendar';
 import { useGarmin } from '../garmin';
+import { useStrava } from '../strava';
 import { InlineEdit } from './ui';
 import { version } from '../../package.json'; // shown in the footer; set when releasing
 
@@ -13,6 +14,7 @@ export default function Footer() {
   const [motto, setMotto] = useSection('motto');
   const fileInput = useRef(null);
   const garmin = useGarmin();
+  const strava = useStrava();
   const calendar = useCalendar();
   const [backupsOpen, setBackupsOpen] = useState(false);
 
@@ -52,6 +54,7 @@ export default function Footer() {
       <div className="flex items-center gap-1">
         <button type="button" className={LINK} onClick={calendar.openDialog}>Calendars</button>
         <button type="button" className={LINK} onClick={garmin.openDialog}>Garmin</button>
+        <button type="button" className={LINK} onClick={strava.openDialog}>Strava</button>
         <button type="button" className={LINK} onClick={() => setBackupsOpen(true)}>Backups</button>
         <button type="button" className={LINK} onClick={() => downloadBackup(state)}>Export</button>
         <button type="button" className={LINK} onClick={() => fileInput.current.click()}>Import</button>

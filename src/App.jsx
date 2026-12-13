@@ -6,6 +6,8 @@ import UpdateBanner from './components/UpdateBanner';
 import Footer from './components/Footer';
 import GarminDialog from './components/GarminDialog';
 import CalendarDialog from './components/CalendarDialog';
+import StravaDialog from './components/StravaDialog';
+import { StravaSync } from './strava';
 
 export default function App() {
   const [customising, setCustomising] = useState(false);
@@ -32,6 +34,8 @@ export default function App() {
 
       <GarminDialog />
       <CalendarDialog />
+      <StravaDialog />
+      <StravaSync />
     </div>
   );
 }

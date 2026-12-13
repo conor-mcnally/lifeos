@@ -9,6 +9,7 @@ import SchedulePanel from './components/SchedulePanel';
 import QuestsPanel from './components/QuestsPanel';
 import CampaignsPanel from './components/CampaignsPanel';
 import TreasuryPanel from './components/TreasuryPanel';
+import StravaPanel from './components/StravaPanel';
 
 // `title` is the key of the module's name in copy.js, so themes can rename it
 export const MODULES = {
@@ -22,4 +23,5 @@ export const MODULES = {
   money:    { title: 'money',    Component: TreasuryPanel,  about: 'Pay, expenses and what’s left' },
   review:   { title: 'review',   Component: ReviewPanel,    about: 'Your week: sleep, habits and insights' },
   mood:     { title: 'mood',     Component: MoodPanel,      about: 'How you feel each day' },
+  strava:   { title: 'strava',   Component: StravaPanel,    about: 'Runs, rides and workouts from Strava' },
 };

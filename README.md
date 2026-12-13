@@ -75,6 +75,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Today at a glance**: a strip under the header with last night's sleep, the weather, what's on now or next, habits done today, urgent tasks and your nearest countdown. Hide it or bring it back in Customise.
 - **Weather**: pick your town (or use your location) the first time; it shows now, the next 12 hours and 3 days, from [Open-Meteo](https://open-meteo.com) (free, no account; only the place is sent). Edit changes the place.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
+- **Strava** (optional module, add it with Customise): this week's distance, time and activities against last week, distance per week for the last 8 weeks, your 5 latest activities with pace or speed, and your total for the year. Edit switches between kilometres and miles. See [Strava](#strava) to connect it.
 - **Mood** (optional module, add it with Customise): tap a face for how you feel today, with an optional note; shows the last 7 days and the week's average.
 - **Weekly review**: the last 7 days against the week before, with ‹ › to look back. It covers sleep (score, length, when you fell asleep and woke up, best and worst night), habits, health, money and mood, and you choose which in Edit. **Insights** look across your whole history for patterns, such as habits or bedtimes against that night's sleep score, and only appear once there's enough data. Garmin history comes from `garmin/history.json`, which each sync updates.
 - **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
@@ -111,13 +112,14 @@ electron/main.cjs          ← the desktop app: runs the server, opens the windo
 electron/updates.cjs       ← checks GitHub for a newer release
 scripts/release.js         ← build both apps and publish a GitHub release
 scripts/previews/          ← remake the README previews in docs/ (npm run previews)
-server/routes.js           ← local routes: data file, backups, Garmin, calendars (this computer only)
+server/routes.js           ← local routes: data file, backups, Garmin, Strava, calendars (this computer only)
 server/paths.js            ← the data folder (~/.lifeos)
 server/state.js            ← your data file
 server/backups.js          ← automatic backups
 garmin/sync.py             ← Garmin → dashboard sync script
 server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
 server/streaks.js          ← reads Duolingo and Chess.com public profiles
+server/strava.js           ← Strava: connecting (OAuth), token refresh, syncing activities
 src/
   data.js                  ← starting data for a fresh dashboard
   store.jsx                ← saving/loading, backups, weekly/monthly rollover
@@ -139,6 +141,7 @@ src/
   weather.js               ← Open-Meteo forecast, shared and cached
   habits.js                ← which days each habit was done
   streaks.js               ← Duolingo / Chess.com streaks for the Habits panel
+  strava.jsx               ← Strava connection, activity maths, habits and goals from Strava
   components/
     Dashboard.jsx          ← the module columns and Customise mode
     Glance.jsx             ← Today at a glance strip
@@ -149,6 +152,8 @@ src/
     CountdownsPanel.jsx    ← days until your dates
     HabitsPanel.jsx        ← weekly habit tracker
     MoodPanel.jsx          ← daily mood (optional module)
+    StravaPanel.jsx        ← Strava: this week, 8 weeks, latest activities (optional module)
+    StravaDialog.jsx       ← Connect Strava steps
     ReviewPanel.jsx        ← weekly review + insights
     VitalsPanel.jsx        ← steps, sleep, water, calories, Garmin stats
     SchedulePanel.jsx      ← calendar: day / week grid, routine editor
@@ -216,6 +221,21 @@ To add your calendars, click **Connect a calendar** under Schedule, or **Calenda
 Events refresh every 5 minutes, and when you come back to the tab. Repeating events, moved or skipped repeats, and time zones are handled.
 
 Connection details are saved in `~/.lifeos/calendar.json`, readable only by you and outside the project folder, so they're never committed. They're never sent to the browser. The calendar code is plain Node, so it works on Windows as well as macOS.
+
+## Strava
+
+Connect Strava with **Connect Strava** in the Strava module, or **Strava** in the footer. Once it's connected:
+- **The Strava module** shows your week, the last 8 weeks and your latest activities.
+- **Habits** can tick themselves. In Habits → Edit, pick a sport next to a habit (any activity, run, ride, walk or hike, swim, gym / workout, yoga / pilates). Days with a matching activity are ticked, this week and in past weeks the sync covers, so the streak counts them. Those ticks can't be undone by hand. Ticks you add yourself stay too.
+- **Goals** can fill themselves in. In Goals → Edit, link a goal to a sport, then set a target in km, miles, hours or activities for this year, e.g. run 1,000 km. The progress bar then follows Strava rather than being dragged.
+
+Strava only shares your data with apps that you approve, and a brand-new Strava API app can only be approved by the person who made it. So everyone makes their own free API app, once:
+1. Open [strava.com/settings/api](https://www.strava.com/settings/api) and log in. Strava's developer docs say making an API app needs a Strava subscription.
+2. Fill in the form. For **Application Name** use anything. For **Category** use anything, e.g. Visualizer. Set **Website** to `http://localhost` and **Authorization Callback Domain** to `localhost`. If it asks for an icon, any picture will do.
+3. Copy the **Client ID** and **Client Secret** into LifeOS and press **Next**.
+4. Press **Connect with Strava**. Strava opens in your browser. Press **Authorize**, then go back to LifeOS.
+
+LifeOS syncs this year's activities (and always at least the last 8 weeks) when it opens and when you come back to it, if the last sync is more than 30 minutes old. Private activities are included. Everything is kept in `~/.lifeos/strava/` (`%USERPROFILE%\.lifeos\strava` on Windows), readable only by you: your app's Client ID and Secret, the login token, and the synced activities. The secret and token are never sent to the browser. **Disconnect** in the Strava dialog forgets the login and activities, and keeps habit ticks and goal progress that were already filled in.
 
 ## Garmin Sync
 

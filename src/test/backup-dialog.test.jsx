@@ -5,6 +5,7 @@ import App from '../App';
 import { StoreProvider, defaultState } from '../store';
 import { GarminProvider } from '../garmin';
 import { CalendarProvider } from '../calendar';
+import { StravaProvider } from '../strava';
 
 let container;
 let root;
@@ -35,7 +36,7 @@ beforeEach(async () => {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => { root.render(<StoreProvider><GarminProvider><CalendarProvider><App /></CalendarProvider></GarminProvider></StoreProvider>); });
+  await act(async () => { root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><App /></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>); });
   await flush();
   await act(async () => { button(container.querySelector('footer'), 'Backups').click(); });
   await flush();

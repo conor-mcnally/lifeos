@@ -39,6 +39,7 @@ export function defaultState(now = new Date()) {
     moods:      [],                       // { date, score 1–5, note }, one per day
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     streaks:    { duolingo: '', chess: '' }, // usernames shown under Habits (empty = hidden)
+    strava:     { units: 'km' },         // Strava block settings: 'km' | 'mi'
     layout:     DEFAULT_LAYOUT,          // which modules show, in which column (see layout.js)
     archive:    EMPTY_ARCHIVE,           // past days, weeks and months
   }));

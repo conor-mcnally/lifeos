@@ -5,14 +5,16 @@ import { useList, useSection } from '../store';
 import { doneDays } from '../habits';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
 import { SERVICES, summarise, useOnlineStreak } from '../streaks';
+import { activeDays, SPORTS, sportLabel, useStrava } from '../strava';
 import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 // One day of this week. Green when done, ringed for today, faded for days
 // still to come. Past days can be clicked to fill in a day you forgot.
-function DayDot({ day, on, isToday, isFuture, habit, onClick }) {
-  const locked = isFuture && !on; // can't tick a day that hasn't happened (a stray tick can be cleared)
+// `fromStrava`: done because of a Strava activity (so it can't be unticked).
+function DayDot({ day, on, isToday, isFuture, habit, fromStrava, onClick }) {
+  const locked = (isFuture && !on) || (on && fromStrava); // can't tick a day that hasn't happened (a stray tick can be cleared)
   const label = `${habit}, ${day}`;
   return (
     <button
@@ -21,8 +23,8 @@ function DayDot({ day, on, isToday, isFuture, habit, onClick }) {
       disabled={locked}
       aria-label={label}
       aria-pressed={on}
-      title={locked ? `${day} (not yet)` : on ? `${label}: done (click to undo)` : label}
-      className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors disabled:cursor-not-allowed ${
+      title={on && fromStrava ? `${label}: ${fromStrava} on Strava` : locked ? `${day} (not yet)` : on ? `${label}: done (click to undo)` : label}
+      className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors disabled:cursor-not-allowed ${on && fromStrava ? 'disabled:cursor-default' : ''} ${
         on
           ? 'bg-success text-on-accent'
           : locked
@@ -107,6 +109,8 @@ export default function HabitsPanel() {
   const copy = useCopy();
   const now = useNow(60000);
   const today = dayIndex(now);
+  const strava = useStrava();
+  const canLinkStrava = strava.status.connected || habits.some(h => h.strava);
 
   const togglePip = (id, day) =>
     update(id, h => ({ pips: h.pips.map((on, i) => (i === day ? !on : on)) }));
@@ -141,12 +145,27 @@ export default function HabitsPanel() {
                   autoFocus={habit.id === focusId}
                   className="flex-1"
                 />
+                {canLinkStrava && (
+                  <select
+                    value={habit.strava ?? ''}
+                    onChange={e => update(habit.id, { strava: e.target.value || undefined })}
+                    aria-label={`Tick ${habit.label || 'this habit'} from Strava`}
+                    title="Tick this habit on days you log this on Strava"
+                    className="w-24 min-w-0 rounded-md border border-line-strong bg-surface px-1 py-1 text-xs text-ink-muted outline-none focus:border-accent"
+                  >
+                    <option value="">No Strava</option>
+                    {SPORTS.map(s => <option key={s.id} value={s.id}>{s.icon} {s.label}</option>)}
+                  </select>
+                )}
                 <RemoveButton label={habit.label} onClick={() => remove(habit.id)} />
               </div>
             );
           }
 
           const streak = streakFrom(doneDays(habit, week, archive), now);
+          // Days this week with a matching Strava activity
+          const stravaDays = habit.strava ? activeDays(strava.activities, habit.strava) : null;
+          const fromStrava = (day) => (stravaDays?.has(addDays(week, day)) ? sportLabel(habit.strava) : null);
           return (
             <div key={habit.id} className="py-2">
               <div className="flex items-start gap-2.5">
@@ -157,15 +176,22 @@ export default function HabitsPanel() {
                   <div className="truncate text-sm text-ink">{habit.label}</div>
                   <div className={`text-xs ${streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
                     {streak > 0 ? copy.streak(streak) : copy.noStreak}
+                    {habit.strava && <span className="font-normal text-ink-faint"> · from Strava ({sportLabel(habit.strava).toLowerCase()})</span>}
                   </div>
                 </div>
-                <LogButton
-                  done={habit.pips[today]}
-                  onClick={() => togglePip(habit.id, today)}
-                  label={copy.habitLog}
-                  doneLabel={copy.habitLogged}
-                  title={habit.pips[today] ? 'Done today (click to undo)' : `Mark ${habit.label} as done today`}
-                />
+                {habit.pips[today] && fromStrava(today) ? (
+                  <span className="shrink-0 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-accent" title={`${fromStrava(today)} on Strava today`}>
+                    ✓ {copy.habitLogged}
+                  </span>
+                ) : (
+                  <LogButton
+                    done={habit.pips[today]}
+                    onClick={() => togglePip(habit.id, today)}
+                    label={copy.habitLog}
+                    doneLabel={copy.habitLogged}
+                    title={habit.pips[today] ? 'Done today (click to undo)' : `Mark ${habit.label} as done today`}
+                  />
+                )}
               </div>
               <div className="mt-1.5 flex gap-1 pl-[46px]">
                 {habit.pips.map((on, day) => (
@@ -176,6 +202,7 @@ export default function HabitsPanel() {
                     isToday={day === today}
                     isFuture={day > today}
                     habit={habit.label}
+                    fromStrava={fromStrava(day)}
                     onClick={() => togglePip(habit.id, day)}
                   />
                 ))}

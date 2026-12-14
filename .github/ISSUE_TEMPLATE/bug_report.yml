@@ -1,0 +1,45 @@
+name: 🐛 Something's broken
+description: LifeOS did something wrong, or didn't do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting it. The more exactly we can make it happen, the faster it's fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      placeholder: e.g. When I add a subscription, the Money total doesn't change.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How do we make it happen?
+      placeholder: |
+        1. Open Money and click Subscriptions
+        2. Add "Netflix", £10.99, Monthly
+        3. Close the window
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations: { required: true }
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots or a recording
+      description: Drag them in. Please check they don't show anything private.
+  - type: input
+    id: version
+    attributes:
+      label: LifeOS version
+      description: It's at the bottom right of the dashboard, e.g. "LifeOS v1.2.0".
+      placeholder: v1.2.0
+    validations: { required: true }
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options: [Mac (Apple silicon), Mac (Intel), Windows, Browser (npm start), Not sure]
+    validations: { required: true }

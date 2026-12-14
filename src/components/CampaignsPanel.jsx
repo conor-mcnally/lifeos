@@ -1,3 +1,4 @@
+// ARCHIVED: not shown in the app (see src/modules.js). Kept for when Goals is rebuilt.
 import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';

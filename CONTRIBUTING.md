@@ -7,10 +7,16 @@ so the bar is: it works, it looks right, and nobody's data is put at risk.
 
 1. Fork, make a branch, make your change.
 2. Add or update tests (`src/test/`, `server/*.test.js`).
-3. Open a pull request and **show your change**: a GIF, video or screenshots in
-   the description. The maintainer mostly reviews by looking at what it does.
+3. Open a pull request. The form asks what kind of change it is:
+   - **New feature, or anything you can see:** show it with a GIF, video or
+     screenshots. The maintainer mostly reviews by looking at what it does.
+   - **Bug fix:** say what went wrong, how to make it happen, and what happens
+     now (with a screenshot if it's something you can see).
 4. Wait for every check to go green. A pull request can only be merged when
    they all pass.
+
+Found a bug or have an idea but not building it yourself? Open an issue: there
+are short forms for both.
 
 ## Getting set up
 
@@ -45,7 +51,11 @@ Every pull request runs these. All must pass before it can merge.
 | **Tests and builds** | Every test passes, the dashboard builds, the product page and live demo build, and app dependencies have no serious known security problems. |
 | **Desktop app (macOS)** | The app is packaged as a real Mac release would be, opened, and the dashboard draws. |
 | **Desktop app (Windows)** | The same on Windows. |
-| **Pull request rules** | Visible changes come with a picture. The version in `package.json` isn't changed (releases are the maintainer's). No private files are added (logins, tokens, keys, real dashboard data). |
+| **Pull request rules** | The description says what the change does. Visible changes come with a picture. The version in `package.json` isn't changed (releases are the maintainer's). No private files are added (logins, tokens, keys, real dashboard data). |
+
+Your very first pull request waits for the maintainer to press "Approve and
+run" before the checks start (GitHub does this for new contributors). After
+that they run by themselves.
 
 If a check fails, open it on GitHub to see exactly what went wrong, push a fix,
 and the checks run again. Editing the description re-runs the rules check, so

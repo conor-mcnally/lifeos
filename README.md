@@ -1,6 +1,6 @@
 # LifeOS
 
-A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, goals, money and mood, with Garmin, Strava and Spotify. Built in React.
+A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, money and mood, with Garmin, Strava and Spotify. Built in React.
 
 **[See it on the LifeOS page](https://conor-mcnally.github.io/lifeos/)**, or **[try the live demo](https://conor-mcnally.github.io/lifeos/demo/)** in your browser (made-up data).
 
@@ -178,7 +178,7 @@ src/
   weather.js               ← Open-Meteo forecast, shared and cached
   habits.js                ← which days each habit was done
   streaks.js               ← Duolingo / Chess.com streaks for the Habits panel
-  strava.jsx               ← Strava connection, activity maths, habits and goals from Strava
+  strava.jsx               ← Strava connection, activity maths, habits from Strava
   money.js                 ← subscriptions: what each comes to a month, the month's spending
   spotify.jsx              ← Spotify connection, the week's listening maths, what's playing
   components/
@@ -202,7 +202,7 @@ src/
     VitalsPanel.jsx        ← steps, sleep, water, calories, Garmin stats
     SchedulePanel.jsx      ← calendar: day / week grid, routine editor
     QuestsPanel.jsx        ← tasks + quick add
-    CampaignsPanel.jsx     ← goals with progress bars
+    CampaignsPanel.jsx     ← goals (archived: hidden until it's rebuilt; see modules.js)
     TreasuryPanel.jsx      ← money in, expenses, what's left
     Footer.jsx             ← motto, backups, export / import / reset
     BackupDialog.jsx       ← backup settings and restore
@@ -275,7 +275,6 @@ Connection details are saved in `~/.lifeos/calendar.json`, readable only by you 
 Connect Strava with **Connect Strava** in the Strava module, or **Strava** in the footer. Once it's connected:
 - **The Strava module** shows your week, the last 8 weeks and your latest activities.
 - **Habits** can tick themselves. In Habits → Edit, pick a sport next to a habit (any activity, run, ride, walk or hike, swim, gym / workout, yoga / pilates). Days with a matching activity are ticked, this week and in past weeks the sync covers, so the streak counts them. Those ticks can't be undone by hand. Ticks you add yourself stay too.
-- **Goals** can fill themselves in. In Goals → Edit, link a goal to a sport, then set a target in km, miles, hours or activities for this year, e.g. run 1,000 km. The progress bar then follows Strava rather than being dragged.
 
 Strava only shares your data with apps that you approve, and a brand-new Strava API app can only be approved by the person who made it. So everyone makes their own free API app, once:
 1. Open [strava.com/settings/api](https://www.strava.com/settings/api) and log in. Strava's developer docs say making an API app needs a Strava subscription.

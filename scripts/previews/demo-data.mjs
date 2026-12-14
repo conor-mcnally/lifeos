@@ -129,7 +129,7 @@ const data = {
   layout: [
     ['weather', 'habits', 'health', 'mood'],
     ['schedule', 'tasks'],
-    ['review', 'countdowns', 'goals', 'money'],
+    ['review', 'countdowns', 'money'],
   ],
   archive: { habits: archiveHabits, treasury: [], vitals: vitalsArchive },
 };

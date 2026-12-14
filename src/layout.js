@@ -2,13 +2,15 @@
 // in any column are hidden (their data is kept, so adding one back restores
 // it). Pure functions, no components, so the store can use them too.
 
-// 'mood', 'strava' and 'spotify' aren't in the default layout: add them with Customise
-export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'review', 'countdowns', 'goals', 'money', 'mood', 'strava', 'spotify'];
+// 'mood', 'strava' and 'spotify' aren't in the default layout: add them with Customise.
+// 'goals' is archived (see modules.js): left out here, so it's hidden from
+// every dashboard and the Add module menu; its data (`campaigns`) is kept.
+export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'review', 'countdowns', 'money', 'mood', 'strava', 'spotify'];
 
 export const DEFAULT_LAYOUT = [
   ['weather', 'habits', 'health'],
   ['schedule', 'tasks'],
-  ['review', 'countdowns', 'goals', 'money'],
+  ['review', 'countdowns', 'money'],
 ];
 
 // Modules added in later versions, put on existing dashboards once:

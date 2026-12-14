@@ -1,0 +1,22 @@
+name: ✨ An idea
+description: Something LifeOS could do, or do better.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it help with?
+      placeholder: e.g. I want to see how many films I watched this week without opening another app.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you picture?
+      description: A sketch or screenshot of something similar helps a lot.
+    validations: { required: true }
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself (see CONTRIBUTING.md)

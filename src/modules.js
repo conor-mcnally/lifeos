@@ -1,4 +1,10 @@
 // The dashboard's modules: one panel each. Where they go is in layout.js.
+//
+// Archived (kept in the code and in your data, but not shown anywhere, until
+// it's rebuilt properly):
+//   goals   components/CampaignsPanel.jsx, data in `campaigns`. To bring it
+//           back: add it here and to MODULE_IDS in layout.js (and to
+//           INTRODUCED there, so it reappears on existing dashboards).
 import WeatherPanel from './components/WeatherPanel';
 import CountdownsPanel from './components/CountdownsPanel';
 import HabitsPanel from './components/HabitsPanel';
@@ -7,7 +13,6 @@ import ReviewPanel from './components/ReviewPanel';
 import VitalsPanel from './components/VitalsPanel';
 import SchedulePanel from './components/SchedulePanel';
 import QuestsPanel from './components/QuestsPanel';
-import CampaignsPanel from './components/CampaignsPanel';
 import TreasuryPanel from './components/TreasuryPanel';
 import StravaPanel from './components/StravaPanel';
 import SpotifyPanel from './components/SpotifyPanel';
@@ -20,7 +25,6 @@ export const MODULES = {
   health:   { title: 'health',   Component: VitalsPanel,    about: 'Steps, sleep, water and Garmin stats' },
   schedule: { title: 'schedule', Component: SchedulePanel,  about: 'Calendar and your routine' },
   tasks:    { title: 'tasks',    Component: QuestsPanel,    about: 'To-do list with priorities' },
-  goals:    { title: 'goals',    Component: CampaignsPanel, about: 'Long-term goals with progress' },
   money:    { title: 'money',    Component: TreasuryPanel,  about: 'Pay, expenses and what’s left' },
   review:   { title: 'review',   Component: ReviewPanel,    about: 'Your week: sleep, habits and insights' },
   mood:     { title: 'mood',     Component: MoodPanel,      about: 'How you feel each day' },

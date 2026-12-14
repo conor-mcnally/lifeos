@@ -85,7 +85,8 @@ await shot(panel('Habits'), 'habits.png');
 await shot(panel('Health'), 'health.png');
 await shot(panel('Weekly review'), 'review.png');
 await shot(panel('Strava'), 'strava.png');
-await shot(panel('Goals'), 'goals.png');
+await shot(panel('Weather'), 'weather.png');
+await shot(panel('Countdowns'), 'countdowns.png');
 
 // Tasks, with a priority menu open
 const tasks = panel('Tasks');

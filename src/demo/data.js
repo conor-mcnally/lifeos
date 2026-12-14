@@ -208,7 +208,7 @@ export function makeDemo(nowArg = new Date()) {
     layout: [
       ['weather', 'habits', 'health', 'strava'],
       ['schedule', 'mood', 'tasks', 'spotify'],
-      ['review', 'money', 'goals', 'countdowns'],
+      ['review', 'money', 'countdowns'],
     ],
     archive: { habits: archiveHabits, treasury: [], vitals: vitalsArchive },
   };

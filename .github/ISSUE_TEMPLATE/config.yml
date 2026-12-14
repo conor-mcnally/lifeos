@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try the live demo
+    url: https://conor-mcnally.github.io/lifeos/demo/
+    about: Check whether something happens in the demo too (made-up data, nothing to install).

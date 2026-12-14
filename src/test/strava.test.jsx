@@ -111,7 +111,7 @@ test('not connected: the block offers to connect', async () => {
   expect(document.querySelector('[role="dialog"]').textContent).toContain('strava.com/settings/api');
 });
 
-test('connected: this week, recent activities, habit ticked, goal filled in', async () => {
+test('connected: this week, recent activities, habit ticked, goal kept up to date', async () => {
   await open({
     '/calendar/status': { apple: null, links: [] },
     '/strava/status': { hasApp: true, clientId: '1', connected: true, athlete: { name: 'Alex' } },
@@ -129,8 +129,7 @@ test('connected: this week, recent activities, habit ticked, goal filled in', as
   expect(tue.disabled).toBe(true);
   expect(panel('Habits').textContent).toContain('from Strava (run)');
 
-  expect(panel('Goals').textContent).toContain('23 / 230 km');
-  expect(panel('Goals').textContent).toContain('10%');
+  // (Goals is archived, but a Strava-linked goal's progress still keeps up)
   const saved = JSON.parse(localStorage.getItem('lifeos')).data;
   expect(saved.habits[0].pips[1]).toBe(true);
   expect(saved.campaigns[0].progress).toBe(10);

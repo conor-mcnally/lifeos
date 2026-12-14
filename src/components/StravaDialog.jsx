@@ -167,7 +167,6 @@ function Connected() {
       {strava.error && <ErrorText>Last sync failed: {strava.error}</ErrorText>}
       <div className="space-y-1.5 text-xs text-ink-muted">
         <p><span className="font-medium text-ink">Habits:</span> press Edit on Habits and pick a Strava sport for a habit. Days you did one tick themselves.</p>
-        <p><span className="font-medium text-ink">Goals:</span> press Edit on Goals and link a goal to Strava, e.g. run 500 km this year.</p>
         <p className="text-ink-faint">LifeOS syncs this year's activities when you open it, if it's been more than 30 minutes.</p>
       </div>
       <div className="flex gap-2">

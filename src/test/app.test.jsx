@@ -34,7 +34,7 @@ beforeEach(async () => {
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 test('every default module renders', () => {
-  expect(titles()).toEqual(['Weather', 'Habits', 'Health', 'Schedule', 'Tasks', 'Weekly review', 'Countdowns', 'Goals', 'Money']);
+  expect(titles()).toEqual(['Weather', 'Habits', 'Health', 'Schedule', 'Tasks', 'Weekly review', 'Countdowns', 'Money']);
 });
 
 test('logging a habit for today', () => {
@@ -47,11 +47,26 @@ test('logging a habit for today', () => {
 
 test('customise: remove a module, then add it back', () => {
   act(() => button(container.querySelector('header'), 'Customise').click());
-  act(() => button(container, 'Remove Goals').click());
-  expect(saved().layout[2]).not.toContain('goals');
+  act(() => button(container, 'Remove Countdowns').click());
+  expect(saved().layout[2]).not.toContain('countdowns');
   act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
-  act(() => [...container.querySelectorAll('[role="menuitem"]')].find(i => i.textContent.startsWith('Goals')).click());
-  expect(saved().layout[0]).toContain('goals');
+  // Goals is archived: never offered
+  expect([...container.querySelectorAll('[role="menuitem"]')].some(i => i.textContent.startsWith('Goals'))).toBe(false);
+  act(() => [...container.querySelectorAll('[role="menuitem"]')].find(i => i.textContent.startsWith('Countdowns')).click());
+  expect(saved().layout[0]).toContain('countdowns');
+});
+
+test('Goals is archived: a saved dashboard that had it loads without it, its goals kept', async () => {
+  act(() => root.unmount());
+  const data = JSON.parse(localStorage.getItem('lifeos'));
+  data.data.layout = [['weather', 'goals'], ['schedule'], ['money']];
+  localStorage.setItem('lifeos', JSON.stringify(data));
+  root = createRoot(container);
+  await act(async () => {
+    root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><SpotifyProvider><App /></SpotifyProvider></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>);
+  });
+  expect(titles()).toEqual(['Weather', 'Schedule', 'Money']);
+  expect(saved().campaigns.length).toBeGreaterThan(0);
 });
 
 test('Skyrim theme renames things', () => {

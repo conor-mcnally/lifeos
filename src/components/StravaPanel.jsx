@@ -110,7 +110,7 @@ function NotConnected({ strava }) {
   return (
     <div className="space-y-3 py-1 text-center">
       <p className="text-sm text-ink-muted">
-        See your runs, rides and workouts here. Habits and goals can fill themselves in from Strava too.
+        See your runs, rides and workouts here. Habits can tick themselves from Strava too.
       </p>
       <button type="button" onClick={strava.openDialog} className={PRIMARY_BUTTON}>Connect Strava</button>
     </div>

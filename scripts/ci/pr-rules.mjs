@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // CI (pull requests): the rules in CONTRIBUTING.md that a computer can check.
+//   0. The description says what the change does
 //   1. Anything you can see changed → the description shows it (GIF, video or screenshot)
 //   2. No version bump: releases are made by the maintainer
 //   3. No private files: logins, tokens, real dashboard data
@@ -12,11 +13,18 @@ const changed = git('diff', '--name-only', `${BASE}...${HEAD}`).split('\n').filt
 const added = git('diff', '--name-only', '--diff-filter=A', `${BASE}...${HEAD}`).split('\n').filter(Boolean);
 const problems = [];
 
+// 0. Say what it does: some words of your own, beyond the template's comments
+const words = BODY.replace(/<!--[\s\S]*?-->/g, '').replace(/^#+ .*$/gm, '').replace(/- \[[ x]\].*$/gim, '')
+  .replace(/\*\*[^*]+\*\*/g, '').replace(/\s+/g, ' ').trim();
+if (words.length < 30) {
+  problems.push('The description is empty. Under "What it does", say in a sentence or two what this changes. For a bug fix, fill in "The bug" too: what went wrong, how to make it happen, and what happens now.');
+}
+
 // 1. Visible changes need a picture
 const VISIBLE = /^(src\/(?!test\/).+\.(jsx|css)|src\/(themes|copy|moodmeter|moodColours|emoji)\.js|site\/.+|index\.html|icon\/.+)$/;
 const visible = changed.filter(f => VISIBLE.test(f));
 const PICTURE = /!\[[^\]]*\]\([^)]+\)|<img\s|<video\s|github\.com\/user-attachments\/|\.(gif|png|jpe?g|webp|mp4|mov)\b/i;
-if (visible.length && !PICTURE.test(BODY)) {
+if (visible.length && !PICTURE.test(BODY.replace(/<!--[\s\S]*?-->/g, ''))) {
   problems.push(
     `This changes what LifeOS looks like (${visible.slice(0, 4).join(', ')}${visible.length > 4 ? '…' : ''}), but the description has no GIF, video or screenshot.\n` +
     '   Record your change (e.g. Kap on a Mac, ScreenToGif on Windows) and drag the file into the pull request description.\n' +

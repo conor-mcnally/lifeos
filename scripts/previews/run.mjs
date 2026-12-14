@@ -34,8 +34,8 @@ const URL = `http://localhost:${PORT}`;
 const pad = n => String(n).padStart(2, '0');
 const d = new Date();
 const MORNING = new Date(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:24:00`);
-const STILL_THEMES = ['Dark', 'Paper', 'Mocha', 'Sage', 'Rose', 'Terminal', 'Starship'];
-const GRID_THEMES = ['light', 'dark', 'paper', 'terminal', 'rose', 'starship'];
+const STILL_THEMES = ['Dark', 'Koda', 'Heist', 'Cottage', 'Arcade', 'Noir', 'Starship'];
+const GRID_THEMES = ['light', 'koda', 'heist', 'cottage', 'arcade', 'noir'];
 
 const reseed = () => execFileSync(process.execPath, [path.join(here, 'demo-data.mjs'), dataDir]);
 const ff = (...args) => execFileSync(ffmpeg, ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });

@@ -18,3 +18,12 @@
     @apply font-sans text-sm text-ink antialiased;
   }
 }
+
+/* The mood map's bubbles (components/MoodMap.jsx): moved every frame by script */
+.mood-bubble {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  will-change: transform;
+}
+.mood-bubble.is-selected {
+  box-shadow: 0 0 0 3px #fff, 0 4px 14px rgb(0 0 0 / 0.3);
+}

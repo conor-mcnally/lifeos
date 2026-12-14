@@ -60,7 +60,7 @@ test('Skyrim theme renames things', () => {
   expect(titles()).toContain('Active Quests');
 });
 
-test('mood: add the module, pick a mood, add a note, change it', () => {
+test('mood: add the module, pick a word on the map, add a note, change it', async () => {
   act(() => button(container.querySelector('header'), 'Customise').click());
   act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
   expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava']);
@@ -68,16 +68,36 @@ test('mood: add the module, pick a mood, add a note, change it', () => {
   act(() => button(container.querySelector('header'), 'Done').click());
 
   const mood = () => panel('Mood');
+  const map = () => mood().querySelector('[role="listbox"]');
+  const key = (k) => act(() => { map().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
+  const pressed = () => act(async () => { await new Promise(r => setTimeout(r, 200)); }); // the little press before it's chosen
   expect(mood().textContent).toContain('No moods this week');
-  act(() => mood().querySelector('[role="radio"][title="Good"]').click());
-  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 4, note: '' }]);
+  expect(map().querySelectorAll('[role="option"]')).toHaveLength(100);
+
+  // It opens in the middle of the chart; → is one step more pleasant
+  key('ArrowRight');
+  key('Enter');
+  await pressed();
+  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 3.2, note: '', word: 'Pleasant' }]);
+  expect(mood().textContent).toContain('Today you feelPleasantHigh energy · Pleasant');
+
   const note = mood().querySelector('input[aria-label="Mood note"]');
   act(() => note.focus());
   act(() => { Simulate.change(note, { target: { value: '  slept well ' } }); });
   act(() => note.blur());
-  act(() => mood().querySelector('[role="radio"][title="Great"]').click());
-  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 5, note: 'slept well' }]);
-  expect(mood().textContent).toContain('Week: 😄 5.0');
+
+  // Change: the map opens on today's word; ↓ is calmer
+  act(() => button(mood(), 'Change').click());
+  expect(button(mood(), 'Keep Pleasant')).toBeTruthy();
+  key('ArrowDown');
+  key('Enter');
+  await pressed();
+  expect(saved().moods).toEqual([{ date: '2026-12-09', score: 3.2, note: 'slept well', word: 'At ease' }]);
+  expect(mood().textContent).toContain('Mostly calm');
+
+  act(() => button(mood(), 'Clear').click());
+  expect(saved().moods).toEqual([{ date: '2026-12-09', score: null, note: 'slept well' }]); // the note stays
+  expect(map()).toBeTruthy();
 });
 
 test('today at a glance: shows the day, hides and comes back in Customise', () => {

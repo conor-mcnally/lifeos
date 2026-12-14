@@ -2,6 +2,7 @@
 // usage: node scripts/previews/demo-data.mjs <folder>   (replaces that folder)
 import fs from 'node:fs';
 import path from 'node:path';
+import { wordInfo } from '../../src/moodmeter.js';
 
 const dir = process.argv[2];
 const pad = n => String(n).padStart(2, '0');
@@ -51,9 +52,16 @@ for (let n = days; n >= 1; n--) {
     hrvStatus: 'BALANCED', bodyBattery: Math.round(between(55, 95)), stress: Math.round(between(22, 45)),
     activeCalories: Math.round(between(350, 900)), waterLitres: null,
   };
-  if (n <= 21) moods.push({ date, score: Math.max(1, Math.min(5, Math.round((sleepScore - 40) / 12 + between(-0.6, 0.6)))), note: notes[Math.floor(rnd() * notes.length)] });
+  if (n <= 21) {
+    // Better sleep, nicer words
+    const pool = sleepScore >= 80 ? ['Focused', 'Calm', 'Happy', 'Content', 'Motivated', 'Grateful']
+      : sleepScore >= 68 ? ['Content', 'Thoughtful', 'Mellow', 'Pleasant', 'Chill']
+        : ['Tired', 'Drained', 'Stressed', 'Restless', 'Uneasy'];
+    const word = pool[Math.floor(rnd() * pool.length)];
+    moods.push({ date, word, score: wordInfo(word).score, note: notes[Math.floor(rnd() * notes.length)] });
+  }
 }
-moods.push({ date: key(today), score: 4, note: 'Feeling good' });
+moods.push({ date: key(today), word: 'Focused', score: wordInfo('Focused').score, note: 'Feeling good' });
 
 const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
 const EVERY = [0, 1, 2, 3, 4, 5, 6], WEEKDAYS = [0, 1, 2, 3, 4];

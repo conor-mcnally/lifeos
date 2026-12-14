@@ -8,6 +8,7 @@ import {
 import { useSection, useStore } from '../store';
 import { addDays, dateKey, useNow } from '../time';
 import { MOODS } from './MoodPanel';
+import { wordInfo } from '../moodmeter';
 import { Panel } from './ui';
 
 // A look back over the last 7 days (or earlier weeks), compared with the week
@@ -18,7 +19,7 @@ export const REVIEW_SECTIONS = [
   { id: 'habits',   label: 'Habits',   about: 'Days done and your hit rate' },
   { id: 'health',   label: 'Health',   about: 'Steps, resting heart rate, stress' },
   { id: 'money',    label: 'Money',    about: 'This month so far' },
-  { id: 'mood',     label: 'Mood',     about: 'Your average mood' },
+  { id: 'mood',     label: 'Mood',     about: 'The words you felt most, and how pleasant on average' },
   { id: 'insights', label: 'Insights', about: 'Patterns across your history' },
 ];
 
@@ -162,14 +163,35 @@ function MoneySection({ treasury, keys }) {
   );
 }
 
-function MoodSection({ now, before }) {
+// The words picked most in these days, most first (ties: the latest)
+function topWords(moods, keys, n = 3) {
+  const counts = new Map();
+  for (const m of [...moods].filter(m => keys.includes(m.date)).sort((a, b) => b.date.localeCompare(a.date))) {
+    const w = wordInfo(m.word);
+    if (w) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+
+function MoodSection({ now, before, words }) {
   if (!now.days) return <p className="text-sm text-ink-muted">No moods logged for these days.</p>;
   const face = MOODS.find(m => m.score === Math.round(now.avg));
   return (
-    <p className="text-sm text-ink">
-      <span aria-hidden>{face?.emoji}</span> Averaged <span className="font-semibold">{now.avg.toFixed(1)}</span> / 5 over {now.days} days{' '}
-      <Delta now={now.avg} before={before.avg} digits={1} />
-    </p>
+    <>
+      {words.length > 0 && (
+        <div className="mb-1.5 flex flex-wrap gap-1.5" aria-label="Felt most">
+          {words.map(([w, count]) => (
+            <span key={w.word} className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: w.bg, color: w.fg }}>
+              {w.word}{count > 1 && <span className="opacity-70"> ×{count}</span>}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-sm text-ink">
+        <span aria-hidden>{face?.emoji}</span> Pleasantness averaged <span className="font-semibold">{now.avg.toFixed(1)}</span> / 5 over {now.days} days{' '}
+        <Delta now={now.avg} before={before.avg} digits={1} />
+      </p>
+    </>
   );
 }
 
@@ -282,7 +304,7 @@ export default function ReviewPanel() {
           )}
           {sections.mood && (
             <Section emoji="🙂" title="Mood">
-              <MoodSection now={moodSummary(days, keys)} before={moodSummary(days, prevKeys)} />
+              <MoodSection now={moodSummary(days, keys)} before={moodSummary(days, prevKeys)} words={topWords(state.moods, keys)} />
             </Section>
           )}
           {sections.insights && (

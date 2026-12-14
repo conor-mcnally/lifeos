@@ -55,27 +55,29 @@ const treasury = () => JSON.parse(localStorage.getItem('lifeos')).data.treasury;
 const type = (el, value) => act(() => { Simulate.change(el, { target: { value } }); });
 const dialog = () => document.querySelector('[role="dialog"]');
 
-test('subscriptions count among the expenses as a month\'s worth, and open their own window', async () => {
+test('subscriptions start empty, count among the expenses as a month\'s worth, and open their own window', async () => {
   await open();
-  // Netflix, Spotify, iCloud monthly, Amazon Prime £95 a year: £33.89 a month
-  expect(button('Subscriptions', container).textContent).toBe('Subscriptions4Netflix, Spotify and 2 more−£33.89›');
-  expect(container.textContent).toContain('Expenses−£1,213.89');
+  expect(button('Subscriptions', container).textContent).toBe('Subscriptionsadd each one£0›');
+  expect(container.textContent).toContain('Expenses−£1,180');
 
   // In Edit too, there's no total to type: it's the same button
   act(() => button('Edit', container).click());
   expect(container.querySelector('input[aria-label="Subscriptions amount"]')).toBeNull();
 
   act(() => button('Subscriptions', container).click());
-  expect(dialog().textContent).toContain('A month£33.89');
-  expect(dialog().textContent).toContain('A year£406.68');
-
-  // Add the gym, £5 a week: £21.67 a month
-  type(dialog().querySelector('input[aria-label="New subscription"]'), 'Gym');
-  type(dialog().querySelector('input[aria-label="Price"]'), '5');
-  act(() => { Simulate.change(dialog().querySelector('select[aria-label="How often it\'s charged"]'), { target: { value: 'week' } }); });
-  act(() => { Simulate.submit(dialog().querySelector('form')); });
-  expect(treasury().subscriptions.at(-1)).toMatchObject({ label: 'Gym', amount: 5, every: 'week' });
-  expect(dialog().textContent).toContain('A month£55.56');
+  expect(dialog().textContent).toContain('Add each subscription');
+  const add = (name, price, often) => {
+    type(dialog().querySelector('input[aria-label="New subscription"]'), name);
+    type(dialog().querySelector('input[aria-label="Price"]'), price);
+    act(() => { Simulate.change(dialog().querySelector('select[aria-label="How often it\'s charged"]'), { target: { value: often } }); });
+    act(() => { Simulate.submit(dialog().querySelector('form')); });
+  };
+  add('Netflix', '10.99', 'month');
+  add('Amazon Prime', '95', 'year');   // £7.92 a month
+  add('Gym', '5', 'week');             // £21.67 a month
+  expect(treasury().subscriptions.map(x => [x.label, x.amount, x.every])).toEqual([['Netflix', 10.99, 'month'], ['Amazon Prime', 95, 'year'], ['Gym', 5, 'week']]);
+  expect(dialog().textContent).toContain('A month£40.58');
+  expect(dialog().textContent).toContain('A year£486.96');
   expect(dialog().querySelector('input[aria-label="New subscription"]').value).toBe(''); // ready for the next
 
   // Added ones are plain text, not boxes to type in; ✎ opens one to change it
@@ -83,20 +85,20 @@ test('subscriptions count among the expenses as a month\'s worth, and open their
   expect(dialog().textContent).toContain('Gym£5 · weekly£21.67/mo');
 
   // Netflix becomes yearly at £99: £8.25 a month
-  const netflix = treasury().subscriptions.find(x => x.label === 'Netflix');
   act(() => dialog().querySelector('button[aria-label="Change Netflix"]').click());
   expect(dialog().querySelectorAll('input[aria-label="Subscription name"]')).toHaveLength(1);
   type(dialog().querySelector('input[aria-label="Netflix price"]'), '99');
   act(() => { Simulate.change(dialog().querySelector('select[aria-label="How often Netflix is charged"]'), { target: { value: 'year' } }); });
-  expect(treasury().subscriptions.find(x => x.id === netflix.id)).toMatchObject({ amount: 99, every: 'year' });
-  expect(dialog().textContent).toContain('A month£52.82');
+  expect(treasury().subscriptions[0]).toMatchObject({ amount: 99, every: 'year' });
   act(() => button('Done', dialog()).click());
   expect(dialog().textContent).toContain('Netflix£99 · yearly£8.25/mo');
+  expect(dialog().textContent).toContain('A month£37.84');
 
   act(() => dialog().querySelector('[aria-label="Close"]').click());
   expect(dialog()).toBeNull();
-  expect(container.textContent).toContain('Expenses−£1,232.82');
-  expect(container.textContent).toContain('Left this month−£1,232.82');
+  expect(button('Subscriptions', container).textContent).toBe('Subscriptions3Netflix, Amazon Prime and 1 more−£37.84›');
+  expect(container.textContent).toContain('Expenses−£1,217.84');
+  expect(container.textContent).toContain('Left this month−£1,217.84');
 });
 
 test('older data with a "Subscriptions" expense opens with it moved over', async () => {

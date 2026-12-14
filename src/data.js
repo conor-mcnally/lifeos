@@ -86,12 +86,7 @@ export const TREASURY = {
     { id: 1, label: "Rent",                amount: -900, fixed: true  },
     { id: 2, label: "Groceries",           amount: -280, fixed: false },
   ],
-  subscriptions: [
-    { id: 31, label: "Netflix",            amount: 10.99, every: "month" },
-    { id: 32, label: "Spotify",            amount: 11.99, every: "month" },
-    { id: 33, label: "iCloud",             amount: 2.99,  every: "month" },
-    { id: 34, label: "Amazon Prime",       amount: 95,    every: "year"  },
-  ],
+  subscriptions: [],                       // starts empty: you add your own
 };
 
 // --- COUNTDOWNS ---

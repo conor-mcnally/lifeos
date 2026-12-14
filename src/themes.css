@@ -679,12 +679,16 @@
   --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Exo 2', 'DM Sans', ui-sans-serif, sans-serif;
 
-  /* A sunset behind the header: dusky lilac down through pink to orange and gold */
-  --header-bg:    linear-gradient(180deg, #8a86c6 0%, #ae96d2 28%, #e3a2c4 55%, #f4b591 80%, #f8d496 100%);
-  --header-pad:   14px 20px;
+  /* The whole page is a sunset sky: dusky lilac at the top, through pink and
+     orange to gold at the horizon (the bottom of the window), with frosted
+     blocks so it glows through a little. The header's text sits on the lilac. */
+  --page-bg:      linear-gradient(180deg, #958dcb 0%, #b299d3 20%, #e2a5c5 45%, #f3b897 72%, #f7d49a 100%);
+  --card-bg:      rgb(255 251 248 / 0.88);
+  --card-blur:    10px;
+  --card-border:  rgb(255 255 255 / 0.6);
   --header-ink:   48 26 44;
-  --header-muted: 64 36 60;
-  --header-tone:  174 150 210;
+  --header-muted: 58 32 54;
+  --header-tone:  149 141 203;
   --card-shadow:  0 2px 10px -4px rgb(200 60 100 / 0.16);
 
   --radius-sm: 0.25rem;

@@ -43,12 +43,13 @@ What's new in each version, newest first. Installed copies (1.1.0 and later) upd
 ### Next version (not released yet)
 - **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, and a husky in profile under the aurora in the header.
 - **Whiskers:** a cat theme with attitude. "Oh, it's you", Daily Prowl, Things to Knock Off the Table, The Week, Judged, and a cat with a ball of yarn in the header.
-- **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and a sunset across the whole header, dusky lilac to pink to gold, with palms and a city skyline.
+- **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and the whole page is a sunset sky, dusky lilac down to gold, with a city skyline and palms along the bottom.
 - Five more new themes. **Lilac** and **Forest** change the colours. **Cottage**, **Arcade** and **Noir** also rename things for fun, like Little Rituals, Daily Combos and Open Cases.
 - The theme picker now groups the themes: Colours, and Themed (renames things too).
 - Themes can now style more of the page when it suits them: a backdrop behind the header, its own header text colours, and the blocks' background and borders.
 - The themed themes have subtle art in the header: a flowering vine with bees in Cottage (with vines climbing down the sides of the window too), pixel hearts and coins in Arcade, rain through the blinds in Noir, mountains in Skyrim, a blinking cursor in Terminal and a ringed planet in Starship.
 - Goals is put away for now while it's redesigned. Your goals are kept.
+- **Money:** add an expense straight away with **+ Add expense**, no Edit needed. Expenses can be a **one-off** (gone when the month ends, e.g. presents), **vary monthly** (back to £0 each month) or be **fixed monthly** (carried over).
 
 ### 1.2.0 · 14 Dec 2026
 - **Spotify:** a new module showing what's playing, how much you listened each day this week against last week, your top artists and tracks, and when you listen most. Needs Spotify Premium.
@@ -150,7 +151,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 **Follows the calendar automatically:**
 - **Schedule:** the block marked "Now" follows the clock.
 - **Habits:** the day dots run Monday to Sunday for the current week, with today ringed. They clear every Monday; streaks carry on across weeks.
-- **Money:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0. **Subscriptions** have their own row under Expenses: click it to list each one by name, with its price and how often it's charged (weekly, every 2 weeks, monthly, every 3 months or yearly). They count towards Expenses and what's left as what they come to a month (£95 a year is £7.92), and they carry over every month. The window also shows the yearly total and their share of your spending.
+- **Money:** shows the current month. Each new month starts with no pay logged. Add an expense with **+ Add expense** and say what happens to it next month: **one-off** expenses (like presents) go, **varies monthly** ones (like groceries) reset to £0, and **fixed monthly** ones (like rent) carry over. **Subscriptions** have their own row under Expenses: click it to list each one by name, with its price and how often it's charged (weekly, every 2 weeks, monthly, every 3 months or yearly). They count towards Expenses and what's left as what they come to a month (£95 a year is £7.92), and they carry over every month. The window also shows the yearly total and their share of your spending.
 - **Health:** logged values reset to 0 at midnight, and targets are kept.
 - **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.
 

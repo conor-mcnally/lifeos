@@ -275,39 +275,10 @@ function Palm({ x, y, s = 1, lean = 1 }) {
     </g>
   );
 }
-function Heist() {
-  const dusk = c('ink', 0.55);
-  // A city skyline along the horizon: [x, width, height]
-  const towers = [[632, 7, 22], [641, 9, 34], [652, 6, 28], [660, 10, 46], [672, 7, 38], [681, 5, 62], [688, 9, 44], [699, 12, 52], [713, 6, 34], [721, 9, 48], [732, 7, 30], [741, 11, 40], [754, 6, 26], [762, 9, 36], [773, 13, 30], [788, 7, 22], [797, 9, 18]];
-  return (
-    <>
-      <defs>
-        <radialGradient id="heist-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
-        </radialGradient>
-        <mask id="heist-sun-cuts" maskContentUnits="userSpaceOnUse">
-          <rect x="540" y="40" width="120" height="80" fill="#fff" />
-          {[0, 1, 2, 3, 4].map(i => <rect key={i} x="540" y={84 + i * 5.5} width="120" height={1.4 + i * 0.8} fill="#000" />)}
-        </mask>
-      </defs>
-      {/* the sun going down, with its glow */}
-      <circle cx="600" cy="104" r="70" fill="url(#heist-glow)" opacity="0.6" />
-      <circle cx="600" cy="104" r="30" fill="#fff0c2" opacity="0.75" mask="url(#heist-sun-cuts)" />
-      {/* skyline */}
-      {towers.map(([x, w, h]) => <rect key={x} x={x} y={110 - h} width={w} height={h} rx="0.6" fill={dusk} opacity="0.42" />)}
-      {/* palms */}
-      <Palm x={470} y={56} s={1.05} lean={-1} />
-      <Palm x={500} y={66} s={0.85} lean={-1} />
-      <Palm x={850} y={50} s={1.1} />
-    </>
-  );
-}
-
-const ART = { heist: Heist, whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
+const ART = { whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
 // Themes whose header has a backdrop (--header-bg in themes.css)
-const ON_BACKDROP = new Set(['heist']);
+const ON_BACKDROP = new Set([]);
 
 export default function HeaderArt() {
   const [theme] = useSection('theme');
@@ -368,13 +339,51 @@ function SideVine({ flip }) {
   );
 }
 
+// ── Heist: the horizon along the bottom of the window ──
+// The sun going down, a city skyline and palms, in silhouette, behind the
+// blocks (the sky itself is the page's backdrop, --page-bg in themes.css).
+function HeistHorizon() {
+  const dusk = c('ink', 0.5);
+  const towers = [[700, 16, 60], [718, 12, 92], [732, 20, 74], [754, 10, 124], [766, 18, 88], [786, 24, 108], [812, 12, 70], [826, 20, 96], [848, 14, 58], [864, 22, 80], [888, 12, 50], [902, 16, 64], [920, 10, 40]];
+  return (
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
+      <defs>
+        <radialGradient id="heist-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
+        </radialGradient>
+        <mask id="heist-sun-cuts" maskContentUnits="userSpaceOnUse">
+          <rect x="500" y="120" width="200" height="90" fill="#fff" />
+          {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x="500" y={168 + i * 6} width="200" height={1.6 + i * 0.9} fill="#000" />)}
+        </mask>
+      </defs>
+      <circle cx="600" cy="200" r="150" fill="url(#heist-glow)" opacity="0.55" />
+      <circle cx="600" cy="200" r="62" fill="#fff0c2" opacity="0.7" mask="url(#heist-sun-cuts)" />
+      {towers.map(([x, w, h]) => <rect key={x} x={x} y={200 - h} width={w} height={h} rx="1" fill={dusk} opacity="0.4" />)}
+      <Palm x={250} y={96} s={2} lean={-1} />
+      <Palm x={300} y={118} s={1.6} lean={-1} />
+      <Palm x={1010} y={90} s={2.1} />
+    </svg>
+  );
+}
+
+// Art across the page, behind the blocks: Cottage's side vines, Heist's horizon
 export function PageArt() {
   const [theme] = useSection('theme');
-  if (theme !== 'cottage') return null;
-  return (
-    <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
-      <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
-      <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
-    </div>
-  );
+  if (theme === 'cottage') {
+    return (
+      <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
+        <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
+        <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
+      </div>
+    );
+  }
+  if (theme === 'heist') {
+    return (
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[34vh]">
+        <HeistHorizon />
+      </div>
+    );
+  }
+  return null;
 }

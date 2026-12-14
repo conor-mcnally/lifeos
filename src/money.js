@@ -25,8 +25,27 @@ export const subscriptionsTotal = (subs) => pence((subs ?? []).reduce((s, x) => 
 export const monthSpend = (treasury) =>
   pence(treasury.expenses.reduce((s, e) => s + e.amount, 0) - subscriptionsTotal(treasury.subscriptions));
 
+// What happens to an expense when a new month starts:
+//   once    one-off: just this month, then it's gone (it stays in that month's archive)
+//   varies  every month but the amount changes: back to £0 (groceries)
+//   fixed   the same every month: carried over as it is (rent)
+// Saved as `once: true` or `fixed: true`; neither means varies.
+export const KINDS = [
+  { id: 'once',   label: 'One-off',        about: 'Just this month, then it goes (e.g. presents)' },
+  { id: 'varies', label: 'Varies monthly', about: 'Every month, back to £0 when a month starts (e.g. groceries)' },
+  { id: 'fixed',  label: 'Fixed monthly',  about: 'The same every month, carried over (e.g. rent)' },
+];
+export const kindOf = (expense) => (expense.once ? 'once' : expense.fixed ? 'fixed' : 'varies');
+export function withKind(expense, kind) {
+  const { once, ...rest } = expense;
+  return { ...rest, fixed: kind === 'fixed', ...(kind === 'once' ? { once: true } : {}) };
+}
+
 // A new month: varying expenses go back to £0; fixed ones and subscriptions carry over
 export const resetForNewMonth = (expense) => (expense.fixed ? expense : { ...expense, amount: 0 });
+
+// The expenses a new month starts with: one-offs gone, the rest reset or carried over
+export const nextMonthExpenses = (expenses) => expenses.filter(e => !e.once).map(resetForNewMonth);
 
 // Older data: subscriptions were one expense called "Subscriptions" (whose
 // amount you totalled yourself). It becomes the subscriptions list, its total

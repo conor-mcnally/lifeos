@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
-import { EVERY, every, monthly, monthSpend, subscriptionsTotal } from '../money';
+import { EVERY, every, KINDS, kindOf, monthly, monthSpend, subscriptionsTotal, withKind } from '../money';
 import { AddButton, DateField, InlineEdit, Modal, named, NumberField, Panel, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
@@ -103,7 +103,51 @@ function PayForm({ month, sources, onAdd, onClose }) {
 
 const amountTone = (amount) => (amount === 0 ? 'text-ink-faint' : amount < -200 ? 'text-danger' : 'text-warn');
 
-// An expense in Edit: name, fixed or varies, amount
+// Add an expense straight away: name, amount, and whether it's a one-off
+// (the usual), varies monthly or is fixed monthly
+function ExpenseForm({ onAdd, onClose }) {
+  const [label, setLabel] = useState('');
+  const [amount, setAmount] = useState('');
+  const [kind, setKind] = useState('once');
+  const value = Number(amount);
+  const valid = label.trim() !== '' && amount.trim() !== '' && Number.isFinite(value) && value >= 0;
+  const submit = (e) => {
+    e.preventDefault();
+    if (!valid) return;
+    onAdd(withKind({ id: newId(), label: label.trim(), amount: -value }, kind));
+    onClose();
+  };
+  return (
+    <form onSubmit={submit} onKeyDown={e => { if (e.key === 'Escape') onClose(); }} className="mt-2 space-y-2 rounded-lg bg-subtle p-2">
+      <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="What happens to it next month">
+        {KINDS.map(k => (
+          <button
+            key={k.id}
+            type="button"
+            role="radio"
+            aria-checked={kind === k.id}
+            title={k.about}
+            onClick={() => setKind(k.id)}
+            className={`${CHIP} ${kind === k.id ? 'bg-accent text-on-accent' : 'bg-surface text-ink-muted hover:text-ink'}`}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-1.5">
+        <TextField value={label} onChange={setLabel} placeholder="e.g. Christmas presents" aria-label="Expense" autoFocus className="w-0 flex-1" />
+        <span className="text-ink-muted">£</span>
+        <TextField value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" aria-label="Amount" className="w-20 text-right tabular-nums" />
+        <button type="submit" disabled={!valid} className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-on-accent transition-opacity disabled:opacity-40">
+          Add
+        </button>
+      </div>
+      <p className="text-[11px] text-ink-faint">{KINDS.find(k => k.id === kind).about}.</p>
+    </form>
+  );
+}
+
+// An expense in Edit: name, what happens to it next month, amount
 function EditExpense({ expense: e, onChange, onRemove, focusId }) {
   const set = (patch) => onChange({ ...e, ...patch });
   return (
@@ -116,15 +160,15 @@ function EditExpense({ expense: e, onChange, onRemove, focusId }) {
         autoFocus={e.id === focusId}
         className="w-0 flex-1"
       />
-      <button
-        type="button"
-        onClick={() => set({ fixed: !e.fixed })}
-        aria-pressed={e.fixed}
-        title={e.fixed ? 'Fixed: carried over every month' : 'Varies: resets to £0 each month'}
-        className={`shrink-0 ${CHIP} ${e.fixed ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'}`}
+      <select
+        value={kindOf(e)}
+        onChange={ev => onChange(withKind(e, ev.target.value))}
+        aria-label={`What happens to ${e.label || 'this expense'} next month`}
+        title={KINDS.find(k => k.id === kindOf(e)).about}
+        className={`${EVERY_FIELD} w-[7.6rem] shrink-0`}
       >
-        {e.fixed ? 'Fixed' : 'Varies'}
-      </button>
+        {KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
+      </select>
       <span className="text-ink-muted">£</span>
       <NumberField
         min={0}
@@ -144,7 +188,11 @@ function ViewExpense({ expense: e, onChange }) {
     <div className={ROW}>
       <span className="flex min-w-0 items-center gap-2 text-ink-muted">
         <span className="truncate">{e.label}</span>
-        {e.fixed && <span className="shrink-0 rounded-full bg-subtle px-1.5 text-xs text-ink-faint">fixed</span>}
+        {kindOf(e) !== 'varies' && (
+          <span className="shrink-0 rounded-full bg-subtle px-1.5 text-xs text-ink-faint" title={KINDS.find(k => k.id === kindOf(e)).about}>
+            {kindOf(e) === 'once' ? 'one-off' : 'fixed'}
+          </span>
+        )}
       </span>
       <span className={`font-medium tabular-nums ${amountTone(e.amount)}`}>
         <InlineEdit
@@ -334,6 +382,7 @@ export default function TreasuryPanel() {
   const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
+  const [adding, setAdding] = useState(false); // the add-expense form
   const [focusId, setFocusId] = useState(null); // newly added expense, to focus its name
   const [subsOpen, setSubsOpen] = useState(false);
   const copy = useCopy();
@@ -449,10 +498,21 @@ export default function TreasuryPanel() {
         <SubscriptionsRow subs={subs} onOpen={() => setSubsOpen(true)} />
       </div>
 
-      {editing && (
+      {editing ? (
         <AddButton onClick={() => { const id = newId(); setFocusId(id); setList('expenses', list => [...list, { id, label: '', amount: 0, fixed: false }]); }}>
           Add expense
         </AddButton>
+      ) : (
+        <>
+          {adding && <ExpenseForm onAdd={e => setList('expenses', list => [...list, e])} onClose={() => setAdding(false)} />}
+          <button
+            type="button"
+            onClick={() => setAdding(a => !a)}
+            className="mt-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
+          >
+            {adding ? 'Cancel' : '+ Add expense'}
+          </button>
+        </>
       )}
 
       {subsOpen && <SubscriptionsDialog treasury={treasury} setTreasury={setTreasury} onClose={() => setSubsOpen(false)} />}

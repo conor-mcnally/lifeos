@@ -11,7 +11,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
-import { resetForNewMonth, withSubscriptions } from './money';
+import { nextMonthExpenses, withSubscriptions } from './money';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'lifeos';
@@ -248,12 +248,12 @@ export function rollover(state, now = new Date()) {
   if (state.treasury.month !== month) {
     next = {
       ...next,
-      // New month: no pay logged yet; fixed costs carry over, variable ones restart at £0
+      // New month: no pay logged yet; fixed costs carry over, variable ones restart at £0, one-offs go
       treasury: {
         ...state.treasury,
         month,
         pay: [],
-        expenses: state.treasury.expenses.map(resetForNewMonth),
+        expenses: nextMonthExpenses(state.treasury.expenses),
       },
       archive: { ...next.archive, treasury: [...next.archive.treasury, state.treasury] },
     };

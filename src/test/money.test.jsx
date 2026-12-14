@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { act, Simulate } from 'react-dom/test-utils';
 import { StoreProvider } from '../store';
 import TreasuryPanel from '../components/TreasuryPanel';
-import { monthly, monthSpend, resetForNewMonth, subscriptionsTotal, withSubscriptions } from '../money';
+import { kindOf, monthly, monthSpend, nextMonthExpenses, resetForNewMonth, subscriptionsTotal, withKind, withSubscriptions } from '../money';
 
 test('what each comes to a month, and the month\'s spending', () => {
   expect(monthly({ amount: 5, every: 'week' })).toBe(21.67);
@@ -106,4 +106,30 @@ test('older data with a "Subscriptions" expense opens with it moved over', async
   await open({ version: 12, savedAt: new Date().toISOString(), data: state });
   expect(button('Subscriptions', container).textContent).toBe('Subscriptions1Not listed yet−£64›');
   expect(container.textContent).toContain('Expenses−£964');
+});
+
+test('one-offs go when the month ends; varying ones reset; fixed ones carry over', () => {
+  const expenses = [
+    { id: 1, label: 'Rent', amount: -900, fixed: true },
+    { id: 2, label: 'Groceries', amount: -180, fixed: false },
+    { id: 3, label: "Eszter's presents", amount: -120, fixed: false, once: true },
+  ];
+  expect(expenses.map(kindOf)).toEqual(['fixed', 'varies', 'once']);
+  expect(nextMonthExpenses(expenses)).toEqual([
+    { id: 1, label: 'Rent', amount: -900, fixed: true },
+    { id: 2, label: 'Groceries', amount: 0, fixed: false },
+  ]);
+  expect(withKind(expenses[2], 'fixed')).toEqual({ id: 3, label: "Eszter's presents", amount: -120, fixed: true });
+});
+
+test('+ Add expense works without Edit, and starts as a one-off', async () => {
+  await open();
+  act(() => button('+ Add expense', container).click());
+  expect(container.querySelector('[role="radio"][aria-checked="true"]').textContent).toBe('One-off');
+  type(container.querySelector('input[aria-label="Expense"]'), "Eszter's presents");
+  type(container.querySelector('input[aria-label="Amount"]'), '120');
+  act(() => { Simulate.submit(container.querySelector('input[aria-label="Expense"]').form); });
+  expect(treasury().expenses.at(-1)).toMatchObject({ label: "Eszter's presents", amount: -120, once: true, fixed: false });
+  expect(container.textContent).toContain("Eszter's presentsone-off−£120");
+  expect(button('+ Add expense', container)).toBeTruthy(); // the form closed
 });

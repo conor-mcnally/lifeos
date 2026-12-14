@@ -28,6 +28,8 @@ const TUNING = {
   TEXT_WIDTH: 0.8,   // longest a word may be, as a share of the bubble
 };
 
+const LABEL_SPACE = 28; // room at the top for the quadrant's name
+
 export default function MoodMap({ start, onChoose, className = '' }) {
   const box = useRef(null);
   const bubbleEls = useRef([]);
@@ -111,10 +113,15 @@ export default function MoodMap({ start, onChoose, className = '' }) {
       let moving = false;
       if (mode === 'follow' && mouse) {
         // The mouse's place in the box is a place on the chart: left edge =
-        // first column, right edge = last. That point slides under the mouse.
+        // first column, right edge = last. That point slides under the mouse,
+        // but never so near the edge that the big word there gets cut off
+        // (or hides under the quadrant's name at the top).
         const u = clamp01((mouse.x - W * T.EDGE) / (W * (1 - 2 * T.EDGE)));
         const v = clamp01((mouse.y - H * T.EDGE) / (H * (1 - 2 * T.EDGE)));
-        const tx = mouse.x - (min + u * (max - min)); const ty = mouse.y - (min + v * (max - min));
+        const R = (base * T.FOCUS_SCALE) / 2 + 6;
+        const ax = Math.min(Math.max(mouse.x, R), W - R);
+        const ay = Math.min(Math.max(mouse.y, R + LABEL_SPACE), H - R);
+        const tx = ax - (min + u * (max - min)); const ty = ay - (min + v * (max - min));
         offset.x += (tx - offset.x) * T.FOLLOW; offset.y += (ty - offset.y) * T.FOLLOW;
         if (Math.abs(tx - offset.x) > 0.3 || Math.abs(ty - offset.y) > 0.3) moving = true;
       } else if (mode === 'snap' && target) {
@@ -181,9 +188,11 @@ export default function MoodMap({ start, onChoose, className = '' }) {
       mouse = local(e); mode = 'follow'; wake();
     };
     const leave = () => { mouse = null; mode = 'rest'; wake(); };
+    // The word under the mouse; in a corner the mouse can be just past it,
+    // so then the word you're on
     const click = (e) => {
       const p = local(e);
-      const hit = hitTest(p.x, p.y);
+      const hit = hitTest(p.x, p.y) || (mode === 'follow' ? selected : null);
       if (hit) pick(hit);
     };
 

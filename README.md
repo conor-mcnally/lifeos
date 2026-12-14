@@ -36,6 +36,55 @@ If you have a version before 1.1.0, install 1.1.0 by hand once, the same way as 
 
 **Had it when it was called Conor-OS (v1.0.0 or v1.0.1)?** LifeOS is a separate app and starts with fresh data. Install it as above, then remove the old one: on a Mac, drag **Conor-OS** from Applications to the Bin; on Windows, uninstall **Conor-OS** in Settings → Apps.
 
+## Changelog
+
+What's new in each version, newest first. Installed copies (1.1.0 and later) update themselves.
+
+### Next version (not released yet)
+- Five new themes. **Lilac** and **Forest** change the colours. **Cottage**, **Arcade** and **Noir** also rename things for fun, like Little Rituals, Daily Combos and Open Cases.
+- The theme picker now groups the themes: Colours, and Themed (renames things too).
+- Goals is put away for now while it's redesigned. Your goals are kept.
+
+### 1.2.0 · 14 Dec 2026
+- **Spotify:** a new module showing what's playing, how much you listened each day this week against last week, your top artists and tracks, and when you listen most. Needs Spotify Premium.
+- **Mood:** a new mood picker with 100 feelings on a map. Move the mouse over it to explore, then click a word. It takes its colours from your theme.
+- **Money:** add each subscription by name, with how often it's charged (weekly to yearly). LifeOS works out what they cost each month.
+- Fixed: windows opened from inside a module now cover the whole app.
+
+### 1.1.1 · 14 Dec 2026
+- LifeOS has its own app icon.
+- **Profile picture:** click the square next to your name to pick an animal or upload a photo.
+- **Tasks:** set the priority as you add one (Tab, then ↑ ↓, then Enter), and change any task's priority from a menu.
+
+### 1.1.0 · 13 Dec 2026
+- **Updates itself:** new versions download in the background, then a **Restart to update** button installs them. Your data is kept.
+- **Strava:** a new module with your week, the last 8 weeks and your latest activities. Habits can tick themselves on days you work out.
+
+### 1.0.6 · 12 Dec 2026
+- Windows: a Garmin sync left running can no longer block an update.
+
+### 1.0.5 · 10 Dec 2026
+- Fixed: the sleep bars in the weekly review were invisible.
+
+### 1.0.4 · 9 Dec 2026
+- Google Calendar: clearer setup steps.
+
+### 1.0.3 · 9 Dec 2026
+- Google Calendar: pasting the public address now tells you to use the secret one instead.
+
+### 1.0.2 · 8 Dec 2026
+- Conor/OS is now **LifeOS**: a fresh app that starts with new data.
+- Duolingo and Chess.com streaks in Habits.
+
+### 1.0.1 · 8 Dec 2026
+- Fixed: the footer showed the wrong version.
+- Step-by-step install instructions for Mac and Windows.
+
+### 1.0.0 · 8 Dec 2026
+- First release, for Mac and Windows: habits with streaks, health with Garmin, your schedule with iCloud and Google calendars, tasks, money, weather, countdowns, mood, a weekly review and Today at a glance. Everything is saved on your computer, with automatic backups.
+
+---
+
 Everything below is for running it from the code.
 
 ---

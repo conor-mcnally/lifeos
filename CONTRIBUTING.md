@@ -72,6 +72,9 @@ adding a GIF is enough to turn it green.
   happened and what to do next.
 - **Old data keeps working.** If you change how something is saved, upgrade
   older data in `src/store.jsx` (`migrate`) and test it.
+- **Changelog.** If users will notice your change, add a short, plain line
+  under "Next version" in the README's Changelog, e.g. "Tasks: drag to
+  reorder them". It becomes the release notes.
 - **Small pull requests** are reviewed and merged faster than big ones.
 
 ## Licence
@@ -81,6 +84,7 @@ contribution is shared under the same licence.
 
 ## Releases
 
-Only the maintainer releases (`npm run release`). Installed copies update
+Only the maintainer releases (`npm run release`), which turns the
+Changelog's "Next version" list into the release notes. Installed copies update
 themselves from GitHub releases, so a merge to `main` doesn't reach anyone's
 computer until a release is made.

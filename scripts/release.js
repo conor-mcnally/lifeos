@@ -1,8 +1,13 @@
 #!/usr/bin/env node
-// npm run release -- "What changed"
+// npm run release              (notes from the README's Changelog)
+// npm run release -- "Notes"   (or say them here)
 // Builds the Mac and Windows apps for the version in package.json and
 // publishes them as a GitHub release. Copies of the app that are already
 // installed download it and offer "Restart to update".
+//
+// With no notes, the README Changelog's "Next version" list becomes this
+// version's notes, and the README is updated (that list is filed under the
+// version and today's date, with a fresh empty "Next version") and pushed.
 //
 // Before running: bump the version, e.g.  npm version minor --no-git-tag-version
 const { execFileSync, execSync } = require('child_process');
@@ -12,7 +17,35 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const { version } = require('../package.json');
 const tag = `v${version}`;
-const notes = process.argv.slice(2).join(' ') || `LifeOS ${version}`;
+const README = path.join(root, 'README.md');
+const NEXT = '### Next version (not released yet)';
+const NOTHING = '- Nothing yet.';
+
+// The Changelog's "Next version" list: { start, end, bullets } in the README
+function nextVersion(readme) {
+  const start = readme.indexOf(NEXT);
+  if (start === -1) return null;
+  const rest = readme.slice(start + NEXT.length);
+  const end = start + NEXT.length + rest.search(/\n### |\n---|\n## /);
+  const bullets = readme.slice(start + NEXT.length, end).trim();
+  return { start, end, bullets: bullets === NOTHING ? '' : bullets };
+}
+
+let notes = process.argv.slice(2).join(' ');
+let fileChangelog = null;
+if (!notes) {
+  const readme = fs.readFileSync(README, 'utf8');
+  const next = nextVersion(readme);
+  if (!next?.bullets) fail(`No notes: add what changed under "${NEXT}" in the README's Changelog, or run: npm run release -- "What changed"`);
+  notes = next.bullets;
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  fileChangelog = () => {
+    const updated = `${readme.slice(0, next.start)}${NEXT}\n${NOTHING}\n\n### ${version} · ${date}\n${next.bullets}\n${readme.slice(next.end)}`;
+    fs.writeFileSync(README, updated);
+    execFileSync('git', ['commit', '-m', `Changelog: ${version}`, '--', 'README.md'], { cwd: root, stdio: 'inherit' });
+    execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: root, stdio: 'inherit' });
+  };
+}
 const run = (cmd) => execSync(cmd, { cwd: root, stdio: 'inherit' });
 
 function fail(message) {
@@ -41,4 +74,5 @@ const missing = files.filter(f => !fs.existsSync(f));
 if (missing.length) fail(`Build files missing: ${missing.map(f => path.basename(f)).join(', ')}`);
 
 execFileSync('gh', ['release', 'create', tag, ...files, '--title', `LifeOS ${version}`, '--notes', notes], { cwd: root, stdio: 'inherit' });
+if (fileChangelog) fileChangelog();
 console.log(`\nReleased ${tag}. Installed apps (1.1.0 and later) download it by themselves within a few hours, or on next launch, and offer "Restart to update".`);

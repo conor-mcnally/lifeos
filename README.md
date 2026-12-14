@@ -72,8 +72,10 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
   - tap **Log today** on a habit (or click a past day's dot if you forgot); habits show a streak too
   - habits get an emoji picked from their name (e.g. Morning run → 🏃); choose your own in Edit, or leave it empty for the automatic one
   - **Duolingo and Chess.com streaks:** in Habits → Edit, enter your usernames under "Streaks from other apps". Each shows its streak, this week's days and whether today's done. Duolingo's is its own streak; Chess.com has no public streak, so it counts the days in a row you finished a game. Only your username is sent, to read your public profile
-  - type a new task and press Enter
+  - type a new task and press Enter (or press **N** anywhere to jump straight there)
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
+  - set your payday under Money (**+ Set your payday**) to see how many days are left and about how much you can spend a day
+  - add your birthday in the profile picture menu
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them
   - click the square next to your name for a profile picture: pick an animal or upload a photo (it's cropped to a small square and kept in your data)

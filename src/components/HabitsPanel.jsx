@@ -3,7 +3,7 @@ import { useCopy } from '../copy';
 import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
 import { doneDays, milestone } from '../habits';
-import { celebrate } from './Celebrate';
+import { celebrateOnce } from './Celebrate';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
 import { SERVICES, summarise, useOnlineStreak } from '../streaks';
 import { activeDays, SPORTS, sportLabel, useStrava } from '../strava';
@@ -124,7 +124,7 @@ export default function HabitsPanel() {
     const after = { ...habit, pips: habit.pips.map((on, i) => (i === today ? true : on)) };
     const m = milestone(streakFrom(doneDays(after, week, archive), now));
     if (!m) return;
-    celebrate({
+    celebrateOnce(`habit-${habit.id}-${m.days}`, now.toDateString(), {
       big: m.big,
       emoji: m.big ? '🏆' : '🔥',
       title: m.big ? `${m.days} days of ${habit.label}!` : `${m.weeks} ${m.weeks === 1 ? 'week' : 'weeks'} of ${habit.label}!`,

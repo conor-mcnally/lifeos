@@ -5,7 +5,14 @@ import React, { useEffect, useState } from 'react';
 //   celebrate({ emoji: '🔥', title: '2 weeks of Morning run!', text: '14 days in a row', big })
 // Big ones are larger, with confetti, and stay a little longer.
 const EVENT = 'lifeos:celebrate';
-export const celebrate = (detail) => window.dispatchEvent(new CustomEvent(EVENT, { detail }));
+// Celebrations asked for while the app is still starting up (before the
+// pop-up is listening) wait here, so they aren't lost
+let listening = false;
+let waiting = null;
+export const celebrate = (detail) => {
+  if (listening) window.dispatchEvent(new CustomEvent(EVENT, { detail }));
+  else waiting = detail;
+};
 
 // Celebrate something once a day at most (e.g. a birthday, however often
 // the app is opened that day). `key` names it, `day` is today's date key.
@@ -26,7 +33,9 @@ export default function Celebrations() {
   useEffect(() => {
     const on = (e) => setShown({ ...e.detail, key: Date.now() });
     window.addEventListener(EVENT, on);
-    return () => window.removeEventListener(EVENT, on);
+    listening = true;
+    if (waiting) { setShown({ ...waiting, key: Date.now() }); waiting = null; }
+    return () => { listening = false; window.removeEventListener(EVENT, on); };
   }, []);
 
   useEffect(() => {

@@ -184,3 +184,39 @@ test('+ on Groceries takes "£4.50", and says so when it is not an amount', asyn
   expect(input()).toBeNull();
   expect(treasury().expenses.find(e => e.label === 'Groceries').amount).toBe(-284.5);
 });
+
+test('payday: the next one, by each rule', async () => {
+  const { nextPayday, daysUntil, describePayday } = await import('../money');
+  const at = (s) => new Date(`${s}T09:00:00`);
+  const key = (d) => d.toLocaleDateString('en-CA');
+  // The last Thursday of the month (the user's own pay)
+  expect(key(nextPayday({ rule: 'lastWeekday', weekday: 4 }, at('2026-12-14')))).toBe('2026-12-31');
+  expect(key(nextPayday({ rule: 'lastWeekday', weekday: 4 }, at('2027-01-01')))).toBe('2027-01-28');
+  // The 25th, moved to the Friday before when it's a weekend (25 Apr 2027 is a Sunday)
+  expect(key(nextPayday({ rule: 'date', day: 25 }, at('2027-04-02')))).toBe('2027-04-23');
+  // The 31st in a short month is its last day
+  expect(key(nextPayday({ rule: 'date', day: 31 }, at('2027-02-02')))).toBe('2027-02-26'); // 28 Feb 2027 is a Sunday
+  // Last working day: 31 Jan 2027 is a Sunday
+  expect(key(nextPayday({ rule: 'lastWorking' }, at('2027-01-10')))).toBe('2027-01-29');
+  // Every 4 weeks from a day you were paid; today counts
+  expect(key(nextPayday({ rule: 'every', weeks: 4, from: '2026-11-20' }, at('2026-12-14')))).toBe('2026-12-18');
+  expect(key(nextPayday({ rule: 'every', weeks: 2, from: '2026-12-04' }, at('2026-12-18')))).toBe('2026-12-18');
+  expect(nextPayday(null)).toBeNull();
+  expect(daysUntil(at('2026-12-31'), at('2026-12-14'))).toBe(17);
+  expect(describePayday({ rule: 'lastWeekday', weekday: 4 })).toBe('the last Thursday of the month');
+  expect(describePayday({ rule: 'date', day: 22 })).toBe('the 22nd of each month');
+  expect(describePayday({ rule: 'date', day: 11 })).toBe('the 11th of each month');
+});
+
+test('Money: set your payday, see the countdown and a daily budget', async () => {
+  await open();
+  const money = () => container.textContent;
+  act(() => [...container.querySelectorAll('button')].find(b => b.textContent === '+ Set your payday').click());
+  const rule = container.querySelector('select[aria-label="How you\'re paid"]');
+  act(() => { Simulate.change(rule, { target: { value: 'lastWeekday' } }); });
+  act(() => { Simulate.change(container.querySelector('select[aria-label="Day of the week"]'), { target: { value: '4' } }); });
+  act(() => { Simulate.submit(rule.closest('form')); });
+  expect(treasury().payday).toEqual({ rule: 'lastWeekday', day: 25, weekday: 4 });
+  expect(money()).toMatch(/Payday in \d+ days? · \w{3} \d+ \w{3}/);
+  expect(container.querySelector('[title^="Paid the last Thursday of the month"]')).toBeTruthy();
+});

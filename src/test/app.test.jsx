@@ -211,3 +211,25 @@ test('notes: add the module, write something, and it is saved', () => {
   expect(saved().notes.text).toBe('Plumber 07700 900123');
   expect(panel('Notes').textContent).toMatch(/Edited \d\d:\d\d/);
 });
+
+test('quick add: N anywhere jumps to the new-task box, but not while typing', () => {
+  const box = container.querySelector('input[aria-label="New task"]');
+  act(() => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); });
+  expect(document.activeElement).toBe(box);
+  // Typing an n in another box does nothing special
+  const note = container.querySelector('textarea, input:not([aria-label="New task"])');
+  act(() => note.focus());
+  act(() => { note.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); });
+  expect(document.activeElement).toBe(note);
+  expect(panel('Tasks').textContent).toContain('press N anywhere');
+});
+
+test('streak milestones: every week, and a big one every 50 days', async () => {
+  const { milestone } = await import('../habits');
+  expect(milestone(6)).toBeNull();
+  expect(milestone(7)).toMatchObject({ big: false, weeks: 1, text: '1 week in a row (7 days). Keep it going!' });
+  expect(milestone(21)).toMatchObject({ big: false, weeks: 3 });
+  expect(milestone(50)).toMatchObject({ big: true, text: "50 days in a row. That's 7 weeks and 1 day!" });
+  expect(milestone(350)).toMatchObject({ big: true, text: "350 days in a row. That's 50 weeks!" });
+  expect(milestone(0)).toBeNull();
+});

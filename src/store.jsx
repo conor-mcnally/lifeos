@@ -39,6 +39,7 @@ export function defaultState(now = new Date()) {
     glance:     { show: true },           // Today at a glance strip under the header
     moods:      [],                       // { date, score 1–5, note }, one per day
     notes:      { text: '' },             // Quick notes: { text, editedAt }
+    moodNudge:  { time: '19:00' },        // Ask "How was today?" from this time if no mood yet ('' = off)
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     streaks:    { duolingo: '', chess: '' }, // usernames shown under Habits (empty = hidden)
     strava:     { units: 'km' },         // Strava block settings: 'km' | 'mi'

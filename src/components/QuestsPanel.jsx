@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { Panel, RemoveButton, TextField } from './ui';
@@ -11,6 +11,21 @@ export default function QuestsPanel() {
   const [draftPriority, setDraftPriority] = useState('soon'); // kept for the next task too
   const input = useRef(null);
   const copy = useCopy();
+
+  // Quick add: press N anywhere (when not typing) to jump to the new-task box
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key.toLowerCase() !== 'n' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const t = e.target;
+      if (t?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="listbox"]')) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      input.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      input.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const doneCount = quests.filter(q => q.done).length;
 
@@ -89,8 +104,10 @@ export default function QuestsPanel() {
           />
           <PriorityPicker value={draftPriority} onChange={setDraftPriority} onEnter={addQuest} label="New task's priority" />
         </div>
-        <p className={`mt-1 h-4 text-[11px] text-ink-faint transition-opacity ${draft.trim() ? 'opacity-100' : 'opacity-0'}`} aria-hidden>
-          <kbd className="font-sans">Enter</kbd> to add · <kbd className="font-sans">Tab</kbd> then <kbd className="font-sans">↑ ↓</kbd> for priority
+        <p className="mt-1 h-4 text-[11px] text-ink-faint" aria-hidden>
+          {draft.trim()
+            ? <><kbd className="font-sans">Enter</kbd> to add · <kbd className="font-sans">Tab</kbd> then <kbd className="font-sans">↑ ↓</kbd> for priority</>
+            : <span className="opacity-70">Tip: press <kbd className="rounded border border-line px-1 font-sans">N</kbd> anywhere to add a task</span>}
         </p>
       </form>
 

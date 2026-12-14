@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { OPEN_MOOD } from './Glance';
 import { useCopy } from '../copy';
 import { useSection } from '../store';
 import { addDays, dateKey, useNow } from '../time';
@@ -45,6 +46,20 @@ export default function MoodPanel() {
   const [note, setNote] = useState(null); // text being typed, or null
   const chosen = describe(entry, theme);
   const [review, setReview] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [nudge, setNudge] = useSection('moodNudge');
+  const top = useRef(null);
+
+  // "How was today?" in the strip under the header opens the picker here
+  useEffect(() => {
+    const open = () => {
+      setEditing(false);
+      setChanging(true);
+      top.current?.closest('section')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    };
+    window.addEventListener(OPEN_MOOD, open);
+    return () => window.removeEventListener(OPEN_MOOD, open);
+  }, []);
   // The map only opens when asked: a closed block looks calmer on the dashboard
   const picking = changing;
 
@@ -85,8 +100,29 @@ export default function MoodPanel() {
   const logged = week.filter(d => d.mood).length;
 
   return (
-    <Panel title={copy.mood} delay={0.1}>
-      {picking ? (
+    <Panel title={copy.mood} delay={0.1} editing={editing} onToggleEdit={() => setEditing(e => !e)}>
+      <div ref={top} />
+      {editing ? (
+        <div className="space-y-2 text-sm">
+          <label className="flex items-center gap-2 text-ink">
+            <input type="checkbox" checked={Boolean(nudge?.time)} onChange={e => setNudge({ time: e.target.checked ? '19:00' : '' })} className="accent-[rgb(var(--accent))]" />
+            Remind me in the evening if I haven't picked a mood
+          </label>
+          {nudge?.time && (
+            <label className="flex items-center gap-2 pl-6 text-ink-muted">
+              From
+              <input
+                type="time"
+                value={nudge.time}
+                onChange={e => e.target.value && setNudge({ time: e.target.value })}
+                aria-label="Reminder time"
+                className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-sm text-ink outline-none focus:border-accent"
+              />
+            </label>
+          )}
+          <p className="text-xs text-ink-faint">The reminder shows in {copy.glance.toLowerCase()} under the header. Click it to choose your mood.</p>
+        </div>
+      ) : picking ? (
         <>
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <p className="text-sm text-ink-muted">How are you feeling today?</p>

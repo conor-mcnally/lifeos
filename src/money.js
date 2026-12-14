@@ -73,3 +73,73 @@ export function withSubscriptions(treasury, newId) {
     subscriptions,
   };
 }
+
+// ── Payday ──────────────────────────────────────────────────
+// When you're paid, saved as treasury.payday:
+//   { rule: 'date', day: 25 }               the 25th (the Friday before, if it's a weekend)
+//   { rule: 'lastWorking' }                 the last weekday of the month
+//   { rule: 'lastWeekday', weekday: 4 }     the last Thursday (0 Sunday … 6 Saturday)
+//   { rule: 'every', weeks: 2, from: '2026-12-04' }   every 2 weeks from a day you were paid
+export const PAYDAY_RULES = [
+  { id: 'date',        label: 'Same date each month' },
+  { id: 'lastWorking', label: 'Last working day of the month' },
+  { id: 'lastWeekday', label: 'Last … of the month' },
+  { id: 'every',       label: 'Every few weeks' },
+];
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const atNoon = (y, m, d) => new Date(y, m, d, 12);
+const toFriday = (d) => {
+  const dow = d.getDay();
+  if (dow === 6) d.setDate(d.getDate() - 1);
+  if (dow === 0) d.setDate(d.getDate() - 2);
+  return d;
+};
+
+// Payday in a given month (y, m), by the rule
+function paydayIn(payday, y, m) {
+  const last = new Date(y, m + 1, 0).getDate();
+  if (payday.rule === 'date') return toFriday(atNoon(y, m, Math.min(Math.max(1, Number(payday.day) || 1), last)));
+  if (payday.rule === 'lastWorking') return toFriday(atNoon(y, m, last));
+  if (payday.rule === 'lastWeekday') {
+    const d = atNoon(y, m, last);
+    d.setDate(last - ((d.getDay() - (Number(payday.weekday) || 0) + 7) % 7));
+    return d;
+  }
+  return null;
+}
+
+// The next payday on or after today (a Date at noon), or null if not set up
+export function nextPayday(payday, today = new Date()) {
+  if (!payday?.rule) return null;
+  const start = atNoon(today.getFullYear(), today.getMonth(), today.getDate());
+  if (payday.rule === 'every') {
+    const weeks = Math.max(1, Number(payday.weeks) || 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(payday.from ?? '')) return null;
+    const [y, m, d] = payday.from.split('-').map(Number);
+    const step = weeks * 7;
+    const days = Math.round((start - atNoon(y, m - 1, d)) / 864e5);
+    const ahead = days <= 0 ? 0 : Math.ceil(days / step) * step;
+    return atNoon(y, m - 1, d + ahead);
+  }
+  for (let i = 0; i < 3; i++) {
+    const d = paydayIn(payday, start.getFullYear(), start.getMonth() + i);
+    if (d && d >= start) return d;
+  }
+  return null;
+}
+
+// Whole days from today to a date (0 = today)
+export const daysUntil = (date, today = new Date()) =>
+  Math.round((atNoon(date.getFullYear(), date.getMonth(), date.getDate()) - atNoon(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
+
+// How a payday rule reads: "the last Thursday of the month"
+export function describePayday(payday) {
+  switch (payday?.rule) {
+    case 'date': { const n = Number(payday.day) || 1; const th = [, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'; return `the ${n}${th} of each month`; }
+    case 'lastWorking': return 'the last working day of the month';
+    case 'lastWeekday': return `the last ${WEEKDAYS[Number(payday.weekday) || 0]} of the month`;
+    case 'every': { const w = Math.max(1, Number(payday.weeks) || 1); return w === 1 ? 'every week' : `every ${w} weeks`; }
+    default: return '';
+  }
+}

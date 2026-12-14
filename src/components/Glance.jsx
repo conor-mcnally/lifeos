@@ -5,7 +5,8 @@ import { eventEmoji } from '../emoji';
 import { useGarmin } from '../garmin';
 import { fromServer, routineOn, startOfDay } from '../schedule';
 import { useStore } from '../store';
-import { dayIndex, useNow } from '../time';
+import { dateKey, dayIndex, useNow } from '../time';
+import { wordInfo } from '../moodmeter';
 import { describe, round, useForecast } from '../weather';
 import { nextDate } from './CountdownsPanel';
 
@@ -111,6 +112,28 @@ function CountdownChip({ countdowns, now }) {
   );
 }
 
+// In the evening, if today has no mood yet: a nudge that opens the picker
+export const OPEN_MOOD = 'lifeos:open-mood';
+function MoodNudgeChip({ state, now }) {
+  const time = state.moodNudge?.time;
+  if (!time || !state.layout.flat().includes('mood')) return null;
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (hhmm < time) return null;
+  const today = (state.moods ?? []).find(m => m.date === dateKey(now));
+  if (today && (wordInfo(today.word) || today.score != null)) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN_MOOD))}
+      title="Choose today's mood"
+      className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent transition-colors hover:bg-accent hover:text-on-accent"
+    >
+      <span aria-hidden>🌙</span>
+      How was today?
+    </button>
+  );
+}
+
 export default function Glance({ customising }) {
   const { state, setState } = useStore();
   const copy = useCopy();
@@ -141,6 +164,7 @@ export default function Glance({ customising }) {
       <HabitsChip habits={state.habits} now={now} />
       <TasksChip quests={state.quests} />
       <CountdownChip countdowns={state.countdowns} now={now} />
+      <MoodNudgeChip state={state} now={now} />
       {customising && (
         <button
           type="button"

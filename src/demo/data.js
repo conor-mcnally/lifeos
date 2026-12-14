@@ -202,13 +202,14 @@ export function makeDemo(nowArg = new Date()) {
     review: { sections: { sleep: true, habits: true, health: true, money: true, mood: true, insights: true } },
     glance: { show: true },
     moods,
+    notes: { text: 'Plumber: 07700 900123 (Thurs AM)\nGift ideas for Sam: running vest, that ramen cookbook\nCheck the boiler pressure before the weekend', editedAt: now.toISOString() },
     weather: { place: { name: 'London', detail: 'England, United Kingdom', lat: 51.5072, lon: -0.1276 } },
     streaks: { duolingo: '', chess: '' },
     strava: { units: 'km' },
     layout: [
       ['weather', 'habits', 'health', 'strava'],
       ['schedule', 'mood', 'tasks', 'spotify'],
-      ['review', 'money', 'countdowns'],
+      ['review', 'money', 'countdowns', 'notes'],
     ],
     archive: { habits: archiveHabits, treasury: [], vitals: vitalsArchive },
   };

@@ -16,6 +16,7 @@ import QuestsPanel from './components/QuestsPanel';
 import TreasuryPanel from './components/TreasuryPanel';
 import StravaPanel from './components/StravaPanel';
 import SpotifyPanel from './components/SpotifyPanel';
+import NotesPanel from './components/NotesPanel';
 
 // `title` is the key of the module's name in copy.js, so themes can rename it
 export const MODULES = {
@@ -30,4 +31,5 @@ export const MODULES = {
   mood:     { title: 'mood',     Component: MoodPanel,      about: 'How you feel each day' },
   strava:   { title: 'strava',   Component: StravaPanel,    about: 'Runs, rides and workouts from Strava' },
   spotify:  { title: 'spotify',  Component: SpotifyPanel,   about: 'What you play, and your week in music' },
+  notes:    { title: 'notes',    Component: NotesPanel,     about: 'A scratchpad for anything to remember' },
 };

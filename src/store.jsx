@@ -38,6 +38,7 @@ export function defaultState(now = new Date()) {
     review:     { sections: { sleep: true, habits: true, health: true, money: true, mood: false, insights: true } },
     glance:     { show: true },           // Today at a glance strip under the header
     moods:      [],                       // { date, score 1–5, note }, one per day
+    notes:      { text: '' },             // Quick notes: { text, editedAt }
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     streaks:    { duolingo: '', chess: '' }, // usernames shown under Habits (empty = hidden)
     strava:     { units: 'km' },         // Strava block settings: 'km' | 'mi'

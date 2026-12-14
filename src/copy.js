@@ -30,6 +30,7 @@ export const PLAIN = {
   mood:        'Mood',
   strava:      'Strava',
   spotify:     'Spotify',
+  notes:       'Notes',
   review:      'Weekly review',
   glance:      'Today at a glance',
   newCountdown:'New countdown',

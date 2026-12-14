@@ -102,7 +102,7 @@ test('the theme picker groups plain colours and themes that rename things', () =
 test('mood: add the module, pick a word on the map, add a note, change it', async () => {
   act(() => button(container.querySelector('header'), 'Customise').click());
   act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
-  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava', 'SpotifyWhat you play, and your week in music']);
+  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava', 'SpotifyWhat you play, and your week in music', 'NotesA scratchpad for anything to remember']);
   act(() => container.querySelector('[role="menuitem"]').click());
   act(() => button(container.querySelector('header'), 'Done').click());
 
@@ -198,4 +198,16 @@ test('mood: the year in review shows each day in its colour', async () => {
   act(() => dialog.querySelector('[aria-label="Previous year"]').click());
   expect(dialog.textContent).toContain('1 day logged');
   act(() => root.unmount()); host.remove();
+});
+
+test('notes: add the module, write something, and it is saved', () => {
+  act(() => button(container.querySelector('header'), 'Customise').click());
+  act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
+  act(() => [...container.querySelectorAll('[role="menuitem"]')].find(i => i.textContent.startsWith('Notes')).click());
+  act(() => button(container.querySelector('header'), 'Done').click());
+  const box = container.querySelector('textarea[aria-label="Notes"]');
+  expect(box.placeholder).toBe('Phone numbers, ideas, things to remember…');
+  act(() => { Simulate.change(box, { target: { value: 'Plumber 07700 900123' } }); });
+  expect(saved().notes.text).toBe('Plumber 07700 900123');
+  expect(panel('Notes').textContent).toMatch(/Edited \d\d:\d\d/);
 });

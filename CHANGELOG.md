@@ -5,7 +5,8 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- **Hero:** a comic-book theme. Suit up! Inked panels with a hard shadow, Bangers headings, Missions, Mission Briefing, Previously On…, The Hero Fund, a POW! in the header, and the page is newsprint halftone with speed rays and a comic city skyline.
+- **Scrambler:** an adventure-bike theme for touring and trails. Ride on: The Route, Riding Weather, Under the Helmet, Pit Stops and The Tank (+ Fill the tank), a scrambler kicking up dust in the header, and the page a golden-hour ride through the hills with a gravel road winding off to the horizon.
 
 ### 1.3.0 · 14 Dec 2026
 - **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, with a husky in profile in the header, and the whole page a winter night: stars, an aurora and the moon above, snowy ridges and pines along the bottom.

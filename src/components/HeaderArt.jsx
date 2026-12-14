@@ -92,6 +92,61 @@ function Arcade() {
   );
 }
 
+// ── Hero: a comic "POW!" burst with a few motion lines ──
+// A jagged star: points alternate between an outer and inner radius
+const burst = (cx, cy, r1, r2, n, rnd) => Array.from({ length: n * 2 }, (_, i) => {
+  const a = (i / (n * 2)) * Math.PI * 2;
+  const r = i % 2 ? r2 * (0.9 + rnd() * 0.2) : r1 * (0.85 + rnd() * 0.3);
+  return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r * 0.72).toFixed(1)}`;
+}).join(' ');
+function Hero() {
+  const rnd = seeded(77);
+  return (
+    <g transform="rotate(-6 760 56)">
+      {[0, 1, 2].map(i => <line key={i} x1={640 - i * 6} y1={40 + i * 14} x2={688 - i * 4} y2={40 + i * 14} stroke="#16141c" strokeWidth="2.5" strokeLinecap="round" opacity="0.55" />)}
+      <polygon points={burst(760, 56, 62, 34, 12, rnd)} fill="#f4ba00" stroke="#16141c" strokeWidth="2.5" strokeLinejoin="round" />
+      <text x="760" y="68" textAnchor="middle" fontFamily="Bangers, var(--font-display)" fontSize="34" letterSpacing="1.5" fill="#c81e28" stroke="#16141c" strokeWidth="1.2" paintOrder="stroke">POW!</text>
+    </g>
+  );
+}
+
+// ── Scrambler: a little adventure bike kicking up dust on a trail ──
+// Drawn in a 100×60 box: knobbly wheels, a tank, a flat tan seat, high pipe
+function Bike({ x, y, s = 1, ink = '#2a2a22' }) {
+  const wheel = (cx) => (
+    <g>
+      <circle cx={cx} cy="45" r="13" fill="none" stroke={ink} strokeWidth="4" strokeDasharray="2.2 1.4" />
+      <circle cx={cx} cy="45" r="10.5" fill="none" stroke={ink} strokeWidth="1.6" />
+      {[0, 45, 90, 135].map(a => <line key={a} x1={cx} y1="34.5" x2={cx} y2="55.5" stroke={ink} strokeWidth="0.6" transform={`rotate(${a} ${cx} 45)`} />)}
+      <circle cx={cx} cy="45" r="2" fill={ink} />
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {wheel(18)}{wheel(82)}
+      <path d="M18,45 L46,37" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      <path d="M6,33 Q16,24 30,28" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="42" y="29" width="20" height="13" rx="2" fill={ink} />
+      <path d="M40,24 Q48,13 63,17 L67,25 Q54,28 40,28 Z" fill="#b44816" stroke={ink} strokeWidth="1.5" />
+      <path d="M20,22 L42,23 L41,28 L19,27 Z" fill="#8a6a46" stroke={ink} strokeWidth="1.2" />
+      <path d="M52,38 Q40,34 30,30 L14,28" fill="none" stroke="#9a9488" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M66,18 L82,45" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      <path d="M66,18 L64,9 M58,10 L70,8" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="72" cy="20" r="4.2" fill="#f2e3b8" stroke={ink} strokeWidth="1.6" />
+      <path d="M72,33 Q82,28 92,34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+    </g>
+  );
+}
+function Scrambler() {
+  return (
+    <>
+      <path d="M330,92 C450,70 520,98 640,86 S820,72 940,88" fill="none" stroke={c('line-strong', 0.5)} strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />
+      {[[648, 80, 9], [632, 84, 6], [620, 80, 4]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={c('line-strong', 0.18)} />)}
+      <Bike x={655} y={28} s={0.95} />
+    </>
+  );
+}
+
 // ── Noir: light through venetian blinds (the rain is on the page) ──
 function Noir() {
   return (
@@ -279,7 +334,7 @@ function Palm({ x, y, s = 1, lean = 1 }) {
     </g>
   );
 }
-const ART = { whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
+const ART = { hero: Hero, scrambler: Scrambler, whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
 // Themes whose header has a backdrop (--header-bg in themes.css)
 const ON_BACKDROP = new Set([]);
@@ -522,7 +577,67 @@ function StarshipSpace() {
   );
 }
 
-const PAGE_SCENES = { whiskers: WhiskersRoom, arcade: ArcadeGrid, noir: NoirCity, skyrim: SkyrimNight, starship: StarshipSpace };
+// Hero: comic speed rays from the top corner, and an inked city skyline
+// (water towers, lit windows) along the bottom
+function HeroCity() {
+  const rnd = seeded(91);
+  const rays = Array.from({ length: 28 }, (_, i) => {
+    const a0 = (i / 28) * (Math.PI / 2); const a1 = a0 + (Math.PI / 2) / 56;
+    const R = 2000;
+    return `M1240,-40 L${1240 - Math.cos(a0) * R},${-40 + Math.sin(a0) * R} L${1240 - Math.cos(a1) * R},${-40 + Math.sin(a1) * R} Z`;
+  });
+  const buildings = [];
+  for (let x = -10; x < 1210;) {
+    const w = 46 + rnd() * 74; const h = 60 + rnd() * 150;
+    buildings.push([x, w, h, rnd() < 0.25]); x += w - 2;
+  }
+  return (
+    <Scene align="xMidYMax">
+      {rays.map((d, i) => <path key={i} d={d} fill="#e9c24a" opacity="0.13" />)}
+      {buildings.map(([x, w, h, tower]) => (
+        <g key={x}>
+          <rect x={x} y={800 - h} width={w} height={h} fill="#1e4fa0" stroke="#16141c" strokeWidth="3" />
+          {Array.from({ length: Math.floor((h - 20) / 24) * Math.floor((w - 10) / 20) }, (_, k) => {
+            const cols = Math.floor((w - 10) / 20);
+            const wx = x + 10 + (k % cols) * 20; const wy = 800 - h + 14 + Math.floor(k / cols) * 24;
+            return rnd() < 0.3 ? <rect key={k} x={wx} y={wy} width="8" height="11" fill="#f4ba00" stroke="#16141c" strokeWidth="1.5" /> : null;
+          })}
+          {tower && (
+            <g stroke="#16141c" strokeWidth="2.5">
+              <line x1={x + w / 2 - 12} y1={800 - h} x2={x + w / 2 - 12} y2={800 - h - 16} />
+              <line x1={x + w / 2 + 12} y1={800 - h} x2={x + w / 2 + 12} y2={800 - h - 16} />
+              <rect x={x + w / 2 - 16} y={800 - h - 40} width="32" height="26" fill="#c81e28" />
+              <path d={`M${x + w / 2 - 18},${800 - h - 40} L${x + w / 2},${800 - h - 52} L${x + w / 2 + 18},${800 - h - 40} Z`} fill="#16141c" />
+            </g>
+          )}
+        </g>
+      ))}
+    </Scene>
+  );
+}
+
+// Scrambler: a low sun over layered mountains and mesas, and a gravel road
+// winding off to the horizon
+function ScramblerRoad() {
+  const rnd = seeded(23);
+  return (
+    <Scene align="xMidYMax">
+      <circle cx="860" cy="330" r="70" fill="#fbe7b6" opacity="0.8" />
+      <circle cx="860" cy="330" r="120" fill="#fbe7b6" opacity="0.25" />
+      <path d="M0,420 L90,360 L170,392 L280,318 L390,380 L470,340 L560,388 L680,300 L790,372 L900,330 L1010,384 L1110,336 L1200,370 L1200,800 L0,800 Z" fill="#a9b3b8" opacity="0.55" />
+      <path d="M0,470 L120,470 L140,440 L260,440 L280,472 L520,476 L540,450 L700,450 L716,478 L980,482 L1000,456 L1110,456 L1130,484 L1200,484 L1200,800 L0,800 Z" fill="#c98f5a" opacity="0.7" />
+      <path d="M0,560 C200,520 360,548 520,532 S860,500 1200,540 L1200,800 L0,800 Z" fill="#8f8a58" />
+      <path d="M0,650 C240,610 460,640 700,620 S1040,600 1200,630 L1200,800 L0,800 Z" fill="#6f7444" />
+      <path d="M560,800 C600,720 700,690 650,640 S620,580 700,560 C640,575 610,600 630,640 S560,720 470,800 Z" fill="#e8d6b0" opacity="0.9" />
+      {Array.from({ length: 26 }, (_, i) => {
+        const x = rnd() * 1200; const y = 600 + rnd() * 190; const r = 4 + rnd() * 9;
+        return <ellipse key={i} cx={x} cy={y} rx={r * 1.4} ry={r} fill="#535a32" opacity="0.6" />;
+      })}
+    </Scene>
+  );
+}
+
+const PAGE_SCENES = { hero: HeroCity, scrambler: ScramblerRoad, whiskers: WhiskersRoom, arcade: ArcadeGrid, noir: NoirCity, skyrim: SkyrimNight, starship: StarshipSpace };
 
 // Art across the page, behind the blocks: each themed theme's scene
 export function PageArt() {

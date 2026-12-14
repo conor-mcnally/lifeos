@@ -741,3 +741,100 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 }
+
+/* ── Hero (themed) ─────────────────────────────────────────── */
+/* A comic book: newsprint, bold ink outlines, red, blue and yellow, and
+   blocks drawn like panels with a hard shadow. Bangers for the headings. */
+[data-theme="hero"] {
+  color-scheme: light;
+
+  --page:        246 238 218;
+  --surface:     255 251 240;
+  --subtle:      244 234 210;
+  --line:        216 202 172;
+  --line-strong: 26 24 32;
+
+  --ink:         22 20 28;
+  --ink-muted:   62 56 66;
+  --ink-faint:   94 86 92;
+
+  --accent:      200 30 40;
+  --accent-soft: 252 224 214;
+  --on-accent:   255 255 255;
+
+  --success:     20 116 58;  --success-soft: 218 240 222;
+  --warn:        146 92 0;   --warn-soft:    252 236 190;
+  --danger:      184 22 32;  --danger-soft:  252 222 220;
+
+  --bar-ice:     30 98 200;
+  --bar-fire:    222 50 38;
+  --bar-void:    118 58 168;
+  --bar-storm:   18 146 136;
+  --bar-gold:    244 186 0;
+
+  --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bangers', 'DM Sans', ui-sans-serif, sans-serif;
+  --card-shadow:  4px 4px 0 0 #16141c;
+
+  --radius-sm: 1px;
+  --radius:    2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+
+  /* Newsprint with halftone dots; the blocks are inked panels */
+  --page-bg:      radial-gradient(rgb(30 98 200 / 0.11) 1.3px, transparent 1.8px) 0 0 / 12px 12px, linear-gradient(180deg, #f8f1de 0%, #f4e8c8 100%);
+  --card-bg:      rgb(255 251 240);
+  --card-border:  #16141c;
+  --card-border-width: 2px;
+}
+/* Bangers has one weight and runs tight: no fake bold, a little more room */
+[data-theme="hero"] .font-display { font-weight: 400; letter-spacing: 0.04em; }
+
+/* ── Scrambler (themed) ────────────────────────────────────── */
+/* An adventure ride at golden hour: sand, khaki and tan leather, a
+   burnt-orange accent, condensed badge-style headings */
+[data-theme="scrambler"] {
+  color-scheme: light;
+
+  --page:        240 231 212;
+  --surface:     251 247 238;
+  --subtle:      242 234 216;
+  --line:        222 208 182;
+  --line-strong: 150 130 100;
+
+  --ink:         36 36 28;
+  --ink-muted:   76 70 56;
+  --ink-faint:   102 94 76;
+
+  --accent:      172 66 18;
+  --accent-soft: 250 232 216;
+  --on-accent:   255 255 255;
+
+  --success:     66 100 36;  --success-soft: 226 236 208;
+  --warn:        146 94 0;   --warn-soft:    250 234 196;
+  --danger:      172 38 28;  --danger-soft:  250 222 214;
+
+  --bar-ice:     72 118 146;
+  --bar-fire:    204 96 40;
+  --bar-void:    124 94 66;
+  --bar-storm:   98 124 70;
+  --bar-gold:    214 160 40;
+
+  --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald', 'DM Sans', ui-sans-serif, sans-serif;
+  --card-shadow:  0 1px 2px 0 rgb(80 60 30 / 0.08), 0 8px 24px -14px rgb(80 60 30 / 0.3);
+
+  --radius-sm: 0.125rem;
+  --radius:    0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+
+  /* A warm morning sky over the hills (the scene is on the page) */
+  --page-bg:      linear-gradient(180deg, #f6e6c8 0%, #f1dcc0 40%, #e9d3b2 70%, #d9c29b 100%);
+  --card-bg:      rgb(251 247 238 / 0.9);
+  --card-blur:    8px;
+  --card-border:  rgb(150 130 100 / 0.4);
+}
+[data-theme="scrambler"] .font-display { letter-spacing: 0.03em; }

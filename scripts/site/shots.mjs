@@ -66,7 +66,7 @@ await page.waitForTimeout(2500);
 
 const panel = (title) => page.locator('section').filter({ has: page.locator('h2 > span:first-child', { hasText: new RegExp(`^${title}`) }) }).first();
 // Pick a theme the way you would, with the theme picker (so its button says the right name)
-const THEME_NAMES = { light: 'Light', dark: 'Dark', paper: 'Paper', sage: 'Sage', lilac: 'Lilac', forest: 'Forest', skyrim: 'Skyrim', terminal: 'Terminal', starship: 'Starship', koda: 'Koda', whiskers: 'Whiskers', heist: 'Heist', cottage: 'Cottage', arcade: 'Arcade', noir: 'Noir' };
+const THEME_NAMES = { light: 'Light', dark: 'Dark', paper: 'Paper', sage: 'Sage', lilac: 'Lilac', forest: 'Forest', skyrim: 'Skyrim', terminal: 'Terminal', starship: 'Starship', koda: 'Koda', whiskers: 'Whiskers', heist: 'Heist', hero: 'Hero', scrambler: 'Scrambler', cottage: 'Cottage', arcade: 'Arcade', noir: 'Noir' };
 const theme = async (id) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('header button[aria-haspopup="dialog"]:not([aria-label])').click();
@@ -79,7 +79,7 @@ const shot = async (locator, name, opts = {}) => { await locator.scrollIntoViewI
 fs.mkdirSync(IMG, { recursive: true });
 
 // The whole dashboard in each theme (the page's theme switcher)
-for (const t of ['light', 'dark', 'paper', 'sage', 'lilac', 'forest', 'skyrim', 'terminal', 'starship', 'koda', 'whiskers', 'heist', 'cottage', 'arcade', 'noir']) {
+for (const t of ['light', 'dark', 'paper', 'sage', 'lilac', 'forest', 'skyrim', 'terminal', 'starship', 'koda', 'whiskers', 'heist', 'hero', 'scrambler', 'cottage', 'arcade', 'noir']) {
   await theme(t);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: save(`dashboard-${t}.jpg`), type: 'jpeg', quality: 82 });

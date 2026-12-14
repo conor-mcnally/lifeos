@@ -131,6 +131,88 @@ export const THEMES = [
     },
   },
   {
+    // Comic-book superheroes: an original take, no real characters or logos
+    id: 'hero',
+    name: 'Hero',
+    copy: {
+      titleBeforeName: () => 'Suit up, ',
+
+      habits:      'Daily Training',
+      habitLog:    'Train',
+      habitLogged: 'Heroic!',
+      addHabit:    'Add training',
+      newHabit:    'New training',
+
+      health:      'Power Levels',
+      steps:       'On patrol',
+      sleep:       'Recharge',
+      water:       'Hydration',
+      calories:    'Fuel',
+
+      schedule:    'Mission Briefing',
+      weather:     'City Watch',
+      countdowns:  'Coming Soon',
+      mood:        'Inner Monologue',
+      review:      'Previously On…',
+      glance:      'The signal',
+      newCountdown:'Next big event',
+
+      tasks:       'Missions',
+      newTaskHint: 'Add a mission…',
+
+      money:       'The Hero Fund',
+      moneyIn:     'Funds in',
+      logPay:      '+ Log payday',
+      expenses:    'Spent',
+      left:        'Left in the fund',
+      leftNote:    "Funds in so far, minus what's been spent this month",
+
+      streak:      (days) => `${days}-issue run`,
+      noStreak:    'Origin story',
+    },
+  },
+  {
+    // Adventure motorbikes: touring, trails and the open road (no makes or logos)
+    id: 'scrambler',
+    name: 'Scrambler',
+    copy: {
+      titleBeforeName: () => 'Ride on, ',
+
+      habits:      'Daily Miles',
+      habitLog:    'Ride it',
+      habitLogged: 'Dusted',
+      addHabit:    'Add a ride',
+      newHabit:    'New ride',
+
+      health:      'Rider Check',
+      steps:       'On foot',
+      sleep:       'Camp rest',
+      water:       'Water bottle',
+      calories:    'Fuel',
+
+      schedule:    'The Route',
+      weather:     'Riding Weather',
+      countdowns:  'Trips Ahead',
+      mood:        'Under the Helmet',
+      review:      'Trip Log',
+      glance:      'The gauges',
+      newCountdown:'Next trip',
+
+      tasks:       'Pit Stops',
+      newTaskHint: 'Add a pit stop…',
+
+      money:       'The Tank',
+      moneyIn:     'Filled up',
+      logPay:      '+ Fill the tank',
+      expenses:    'Burned',
+      left:        'Left in the tank',
+      leftNote:    "Filled up so far, minus what's been burned this month",
+
+      streak:      (days) => `${days}-day ride`,
+      noStreak:    'Parked up',
+    },
+  },
+  {
     id: 'skyrim',
     name: 'Skyrim',
     copy: {

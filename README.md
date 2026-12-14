@@ -113,6 +113,10 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 
 Contributions are welcome. See **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short: show your change with a GIF or screenshots in the pull request (`npm run demo` gives you made-up data to record), add tests, and wait for every check to pass. Each pull request is tested, built, and opened as a real packaged app on Mac and Windows before it can merge.
 
+## Licence
+
+LifeOS is open source under the [MIT licence](LICENSE): free to use, change and share, as long as the copyright notice stays with it.
+
 ## Product page
 
 The public page at [conor-mcnally.github.io/lifeos](https://conor-mcnally.github.io/lifeos/) lives in `site/`, with a live demo: the real dashboard built with `VITE_DEMO=1`, running in the browser on made-up data (`src/demo/`). It's published by GitHub Actions whenever `main` changes.

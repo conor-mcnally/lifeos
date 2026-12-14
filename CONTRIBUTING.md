@@ -64,6 +64,11 @@ adding a GIF is enough to turn it green.
   older data in `src/store.jsx` (`migrate`) and test it.
 - **Small pull requests** are reviewed and merged faster than big ones.
 
+## Licence
+
+LifeOS is [MIT licensed](LICENSE). By opening a pull request you agree your
+contribution is shared under the same licence.
+
 ## Releases
 
 Only the maintainer releases (`npm run release`). Installed copies update

@@ -209,7 +209,7 @@ export function makeDemo(nowArg = new Date()) {
     layout: [
       ['weather', 'habits', 'health', 'strava'],
       ['schedule', 'mood', 'tasks', 'spotify'],
-      ['review', 'money', 'countdowns', 'notes'],
+      ['review', 'money', 'mail', 'countdowns', 'notes'],
     ],
     archive: { habits: archiveHabits, treasury: [], vitals: vitalsArchive },
   };
@@ -223,5 +223,23 @@ export function makeDemo(nowArg = new Date()) {
     },
     strava: { syncedAt: now.toISOString(), since: key(start), athlete: { id: 1, name: 'Alex' }, activities },
     spotify: { syncedAt: now.toISOString(), plays, top, nowPlaying },
+    mail: (() => {
+      const minsAgo = (m) => new Date(now.getTime() - m * 60000).toISOString();
+      const msg = (id, from, subject, mins, important = false) => ({ id, from, subject, at: minsAgo(mins), important, link: 'https://mail.google.com' });
+      return {
+        accounts: [
+          { id: 'personal', provider: 'gmail', label: 'Personal', email: 'alex@example.com', connected: true, syncedAt: minsAgo(2), unread: 6, messages: [
+            msg('p1', 'Sam Lee', 'Saturday? Thinking ramen then the cinema', 18, true),
+            msg('p2', 'Tesco', 'Your delivery is booked for Thursday', 95),
+            msg('p3', 'Strava', 'You set a new 5k best 🎉', 260),
+            msg('p4', 'Mum', 'Christmas plans', 1500, true),
+          ] },
+          { id: 'work', provider: 'outlook', label: 'Work', email: 'alex@work.example', connected: true, syncedAt: minsAgo(2), unread: 3, messages: [
+            { ...msg('w1', 'Priya Shah', 'Q1 planning: agenda for Monday', 42, true), link: 'https://outlook.office.com' },
+            { ...msg('w2', 'IT Service Desk', 'Your laptop refresh is ready', 330), link: 'https://outlook.office.com' },
+          ] },
+        ],
+      };
+    })(),
   };
 }

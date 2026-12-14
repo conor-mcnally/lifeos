@@ -35,6 +35,10 @@ export function installDemo() {
     'GET /spotify/now': () => json(demo.spotify.nowPlaying()),
     'POST /spotify/sync': () => json({ ok: true, added: 0, plays: demo.spotify.plays.length }),
 
+    'GET /mail/status': () => json({ providers: { gmail: { name: 'Gmail', hasApp: true, clientId: 'demo' }, outlook: { name: 'Outlook', hasApp: true, clientId: 'demo' } }, accounts: demo.mail.accounts.map(({ messages, unread, ...a }) => a) }),
+    'GET /mail/data': () => json(demo.mail),
+    'POST /mail/sync': () => json({ ok: true, accounts: Object.fromEntries(demo.mail.accounts.map(a => [a.id, { ok: true, unread: a.unread }])) }),
+
     'GET /app/info': () => json({ error: 'Not the desktop app' }, 404),
   };
 

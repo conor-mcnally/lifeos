@@ -102,7 +102,7 @@ test('the theme picker groups plain colours and themes that rename things', () =
 test('mood: add the module, pick a word on the map, add a note, change it', async () => {
   act(() => button(container.querySelector('header'), 'Customise').click());
   act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
-  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava', 'SpotifyWhat you play, and your week in music', 'NotesA scratchpad for anything to remember']);
+  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava', 'SpotifyWhat you play, and your week in music', 'NotesA scratchpad for anything to remember', 'MailUnread email from Gmail and Outlook']);
   act(() => container.querySelector('[role="menuitem"]').click());
   act(() => button(container.querySelector('header'), 'Done').click());
 

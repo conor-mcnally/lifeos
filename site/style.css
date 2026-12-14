@@ -189,3 +189,31 @@ h1 { font-size: clamp(2.6rem, 6.2vw, 4.4rem); font-weight: 700; letter-spacing: 
 .foot { padding: 34px 0 44px; color: var(--muted); font-size: .9rem; }
 .foot-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .foot .brand { font-size: .95rem; }
+
+/* "New in…" badges on features */
+.badge {
+  display: inline-block; margin-left: 8px; padding: .18em .6em; border-radius: 999px; vertical-align: middle;
+  background: var(--accent-soft); color: var(--accent); font-size: .72rem; font-weight: 650; letter-spacing: .02em; text-transform: none;
+}
+.badge-next { margin: 0 0 10px; background: #fde9dd; color: #9a4a1c; }
+
+/* What's new: a card per version */
+.whats-new { padding: 96px 0 40px; }
+.releases { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 36px; align-items: start; }
+.release.is-next { grid-column: 1 / -1; }
+.release.is-next ul { columns: 2; column-gap: 36px; }
+.release.is-next li { break-inside: avoid; }
+@media (max-width: 760px) { .release.is-next ul { columns: 1; } }
+@media (max-width: 760px) { .releases { grid-template-columns: 1fr; } }
+.release { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.release.is-next { border-color: #f6c9ae; background: linear-gradient(180deg, #fff8f3, var(--surface)); }
+.release header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.release-tag { padding: .2em .7em; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .8rem; font-weight: 650; }
+.release.is-next .release-tag { background: #e0743a; }
+.release-date { color: var(--faint); font-size: .85rem; }
+.release ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .94rem; }
+.release li { margin-top: 6px; }
+.release li strong { color: var(--ink); font-weight: 600; }
+.older-releases { margin-top: 18px; }
+.older-releases summary { cursor: pointer; text-align: center; color: var(--accent); font-weight: 600; }
+.whats-new > .note { margin-top: 22px; }

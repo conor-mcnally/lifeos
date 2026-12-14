@@ -47,5 +47,5 @@ The "Pull request rules" check stays red until there's a picture here.
 - [ ] Looks right in a light and a dark theme
 - [ ] Nothing personal in screenshots or code (logins, tokens, real data)
 - [ ] README updated if how something works changed
-- [ ] Added a line under **Next version** in the README's Changelog, if users will notice this change
+- [ ] Added a line under **Next version** in CHANGELOG.md, if users will notice this change
 - [ ] Didn't change the version in package.json

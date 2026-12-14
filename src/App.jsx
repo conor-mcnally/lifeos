@@ -10,6 +10,7 @@ import StravaDialog from './components/StravaDialog';
 import SpotifyDialog from './components/SpotifyDialog';
 import { StravaSync } from './strava';
 import { PageArt } from './components/HeaderArt';
+import Celebrations from './components/Celebrate';
 
 export default function App() {
   const [customising, setCustomising] = useState(false);
@@ -40,6 +41,7 @@ export default function App() {
       <StravaDialog />
       <SpotifyDialog />
       <StravaSync />
+      <Celebrations />
     </div>
   );
 }

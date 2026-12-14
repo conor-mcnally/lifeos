@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
-import { doneDays } from '../habits';
+import { doneDays, milestone } from '../habits';
+import { celebrate } from './Celebrate';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
 import { SERVICES, summarise, useOnlineStreak } from '../streaks';
 import { activeDays, SPORTS, sportLabel, useStrava } from '../strava';
@@ -115,6 +116,22 @@ export default function HabitsPanel() {
   const togglePip = (id, day) =>
     update(id, h => ({ pips: h.pips.map((on, i) => (i === day ? !on : on)) }));
 
+  // Logging today: if that makes a milestone streak, celebrate it
+  const logToday = (habit) => {
+    const wasDone = habit.pips[today];
+    togglePip(habit.id, today);
+    if (wasDone) return;
+    const after = { ...habit, pips: habit.pips.map((on, i) => (i === today ? true : on)) };
+    const m = milestone(streakFrom(doneDays(after, week, archive), now));
+    if (!m) return;
+    celebrate({
+      big: m.big,
+      emoji: m.big ? '🏆' : '🔥',
+      title: m.big ? `${m.days} days of ${habit.label}!` : `${m.weeks} ${m.weeks === 1 ? 'week' : 'weeks'} of ${habit.label}!`,
+      text: m.text,
+    });
+  };
+
   return (
     <Panel
       title={copy.habits}
@@ -186,7 +203,7 @@ export default function HabitsPanel() {
                 ) : (
                   <LogButton
                     done={habit.pips[today]}
-                    onClick={() => togglePip(habit.id, today)}
+                    onClick={() => logToday(habit)}
                     label={copy.habitLog}
                     doneLabel={copy.habitLogged}
                     title={habit.pips[today] ? 'Done today (click to undo)' : `Mark ${habit.label} as done today`}

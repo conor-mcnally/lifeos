@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { celebrateOnce } from './Celebrate';
 import { useCopy } from '../copy';
 import { useSection } from '../store';
 import ThemePicker from './ThemePicker';
 import AvatarPicker from './AvatarPicker';
 import HeaderArt from './HeaderArt';
-import { useNow } from '../time';
+import { dateKey, useNow } from '../time';
 import { InlineEdit } from './ui';
 
 export default function Header({ customising, onCustomise }) {
@@ -17,6 +18,13 @@ export default function Header({ customising, onCustomise }) {
   const pad = n => String(n).padStart(2, '0');
   const timeStr = `${pad(time.getHours())}:${pad(time.getMinutes())}:${pad(time.getSeconds())}`;
   const dateStr = `${days[time.getDay()]}, ${time.getDate()} ${months[time.getMonth()]} ${time.getFullYear()}`;
+  const today = dateKey(time);
+  const birthday = Boolean(hero.birthday) && today.slice(5) === hero.birthday;
+  const greeting = birthday ? 'Happy birthday, ' : copy.titleBeforeName(time.getHours());
+
+  useEffect(() => {
+    if (birthday) celebrateOnce('birthday', today, { big: true, emoji: '🎂', title: `Happy birthday${hero.name ? `, ${hero.name}` : ''}!`, text: 'Hope it\'s a great one.' });
+  }, [birthday, today, hero.name]);
 
   return (
     <header className="app-header relative z-30 flex items-center justify-between gap-4 rounded-xl">
@@ -27,7 +35,7 @@ export default function Header({ customising, onCustomise }) {
         <AvatarPicker />
         <div>
           <h1 className="header-ink font-display text-xl font-semibold tracking-tight">
-            {hero.name ? copy.titleBeforeName(time.getHours()) : copy.titleBeforeName(time.getHours()).replace(/,?\s*$/, ' ')}
+            {hero.name ? greeting : greeting.replace(/,?\s*$/, ' ')}
             <InlineEdit
               value={hero.name}
               onSave={name => setHero(h => ({ ...h, name }))}
@@ -37,6 +45,7 @@ export default function Header({ customising, onCustomise }) {
             >
               {hero.name || '· Add your name'}
             </InlineEdit>
+            {birthday && <span aria-hidden> 🎂</span>}
           </h1>
           <div className="header-muted text-sm">
             <InlineEdit

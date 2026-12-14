@@ -25,8 +25,13 @@ export function Avatar({ avatar, name, className = 'size-11 rounded-xl text-lg' 
 const OPTION = 'rounded-lg ring-2 transition';
 
 // The header picture: click it to choose an animal or upload a photo
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const BIRTHDAY_FIELD = 'rounded-md border border-line-strong bg-surface px-1.5 py-1 text-xs text-ink outline-none focus:border-accent';
+
 export default function AvatarPicker() {
   const [hero, setHero] = useSection('hero');
+  // Saved as "MM-DD"; either part empty clears it
+  const setBirthday = (month, day) => setHero(h => ({ ...h, birthday: month && day ? `${month}-${day}` : '' }));
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(null);
   const box = useRef(null);
@@ -129,6 +134,34 @@ export default function AvatarPicker() {
             <input ref={fileInput} type="file" accept="image/*" onChange={upload} className="hidden" aria-label="Upload a photo" />
           </div>
           {error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
+
+          {/* Birthday (day and month only): the header wishes you a happy one */}
+          <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-xs">
+            <span className="font-medium text-ink-muted">Birthday</span>
+            <select
+              value={hero.birthday?.slice(3) ?? ''}
+              onChange={e => setBirthday(hero.birthday?.slice(0, 2) || '01', e.target.value)}
+              aria-label="Birthday day"
+              className={BIRTHDAY_FIELD}
+            >
+              <option value="">Day</option>
+              {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')).map(d => <option key={d} value={d}>{Number(d)}</option>)}
+            </select>
+            <select
+              value={hero.birthday?.slice(0, 2) ?? ''}
+              onChange={e => setBirthday(e.target.value, hero.birthday?.slice(3) || '01')}
+              aria-label="Birthday month"
+              className={BIRTHDAY_FIELD}
+            >
+              <option value="">Month</option>
+              {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>)}
+            </select>
+            {hero.birthday && (
+              <button type="button" onClick={() => setHero(h => ({ ...h, birthday: '' }))} className="rounded px-1 text-ink-faint hover:text-ink">
+                Clear
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

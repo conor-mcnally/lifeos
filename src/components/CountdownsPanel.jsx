@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { celebrateOnce } from './Celebrate';
 import { useCopy } from '../copy';
 import { eventEmoji } from '../emoji';
 import { useList } from '../store';
@@ -25,6 +26,21 @@ const daysBetween = (from, to) => Math.round((midnight(to) - midnight(from)) / D
 
 function CountdownRow({ item, days, date }) {
   const past = days < 0;
+  // The day itself: the row lights up and says so
+  if (days === 0) {
+    return (
+      <div className="my-1 flex items-center gap-3 rounded-lg bg-accent-soft px-2 py-2.5">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-lg" aria-hidden>
+          {(item.icon && item.icon.trim()) || eventEmoji(item.label)}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-semibold text-ink">{item.label} is today!</div>
+          <div className="text-xs text-ink-muted">{item.yearly ? 'Enjoy it. Back next year.' : 'Enjoy it.'}</div>
+        </div>
+        <span aria-hidden className="shrink-0 text-xl">🎉</span>
+      </div>
+    );
+  }
   const when = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
 
   return (
@@ -98,6 +114,15 @@ export default function CountdownsPanel() {
     .map(r => ({ ...r, days: daysBetween(today, r.date) }))
     // Upcoming soonest first, then past ones (most recent first)
     .sort((a, b) => (a.days < 0) - (b.days < 0) || (a.days < 0 ? b.days - a.days : a.days - b.days));
+
+  // Once a day, a little celebration for each countdown that's today
+  const todayKey = dateKey(today);
+  const dueToday = rows.filter(r => r.days === 0).map(r => r.item);
+  useEffect(() => {
+    for (const item of dueToday) {
+      celebrateOnce(`countdown-${item.id}`, todayKey, { big: true, emoji: (item.icon && item.icon.trim()) || eventEmoji(item.label), title: `${item.label} is today!`, text: 'The countdown\'s over. Enjoy it!' });
+    }
+  }, [todayKey, dueToday.map(i => i.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleEdit = () => {
     // Drop ones you added but never finished (no name or no date)

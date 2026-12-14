@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.5.0 · 14 Dec 2026
 - **Payday countdown** in Money: set how you're paid (the same date each month, the last working day, the last Thursday or any weekday of the month, or every few weeks) and it shows "Payday in 6 days" and about how much you can spend a day until then.
 - **Evening mood reminder:** if you haven't picked a mood by the evening, the strip under the header asks "How was today?". Click it to choose. Pick the time (or turn it off) in Mood → Edit.
 - **Streak milestones:** a cheer for every whole week of a habit streak, and a big one with confetti every 50 days.

@@ -2,6 +2,7 @@ import React from 'react';
 import { useCopy } from '../copy';
 import { useSection } from '../store';
 import ThemePicker from './ThemePicker';
+import AvatarPicker from './AvatarPicker';
 import { useNow } from '../time';
 import { InlineEdit } from './ui';
 
@@ -19,9 +20,7 @@ export default function Header({ customising, onCustomise }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-accent font-display text-lg font-semibold text-on-accent">
-          {hero.name ? hero.name.charAt(0).toUpperCase() : '👋'}
-        </div>
+        <AvatarPicker />
         <div>
           <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
             {hero.name ? copy.titleBeforeName(time.getHours()) : copy.titleBeforeName(time.getHours()).replace(/,?\s*$/, ' ')}

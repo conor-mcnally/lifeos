@@ -54,7 +54,7 @@ test('customise: remove a module, then add it back', () => {
 });
 
 test('Skyrim theme renames things', () => {
-  act(() => container.querySelector('header button[aria-haspopup="dialog"]').click());
+  act(() => container.querySelector('header button[aria-haspopup="dialog"]:not([aria-label])').click());
   act(() => [...container.querySelectorAll('[role="dialog"] > div > button')].find(b => b.lastElementChild.textContent.startsWith('Skyrim')).click());
   expect(document.documentElement.dataset.theme).toBe('skyrim');
   expect(titles()).toContain('Active Quests');

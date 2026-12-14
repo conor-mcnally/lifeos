@@ -20,6 +20,7 @@ const { cleanUp: cleanUpUpdates, createUpdater } = require('./updater.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+const ICON = path.join(ROOT, 'icon', 'icon.png');
 const PREFERRED_PORT = 47321;   // fixed, so the browser-side cache keeps the same address
 const SMOKE_TEST = process.env.LIFEOS_SMOKE_TEST === '1'; // load, report, quit (used to check builds)
 
@@ -88,6 +89,7 @@ function openWindow(url) {
     show: !SMOKE_TEST,
     backgroundColor: '#f5f5f4',
     autoHideMenuBar: true,
+    ...(app.isPackaged ? {} : { icon: ICON }), // Windows/Linux taskbar when run from the repo
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
 
@@ -131,6 +133,8 @@ if (!app.requestSingleInstanceLock()) {
         { role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
       ]));
     }
+    // The installed app gets its icon from the build; run from the repo, show it too
+    if (!app.isPackaged && process.platform === 'darwin') app.dock.setIcon(ICON);
     const port = await startServer();
     const url = `http://127.0.0.1:${port}/`;
     mainWindow = openWindow(url);

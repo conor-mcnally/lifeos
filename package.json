@@ -21,7 +21,8 @@
     "dist:mac": "vite build && electron-builder --mac",
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js",
-    "previews": "playwright install chromium && node scripts/previews/run.mjs"
+    "previews": "playwright install chromium && node scripts/previews/run.mjs",
+    "icon": "node scripts/icon.mjs"
   },
   "browserslist": {
     "production": [
@@ -86,7 +87,8 @@
           ]
         }
       ],
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "icon": "icon/icon.png"
     },
     "win": {
       "target": [
@@ -96,7 +98,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "icon/icon.png"
     },
     "nsis": {
       "oneClick": true,

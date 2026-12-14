@@ -73,6 +73,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
+  - click the square next to your name for a profile picture: pick an animal or upload a photo (it's cropped to a small square and kept in your data)
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
 - **Today at a glance**: a strip under the header with last night's sleep, the weather, what's on now or next, habits done today, urgent tasks and your nearest countdown. Hide it or bring it back in Customise.
 - **Weather**: pick your town (or use your location) the first time; it shows now, the next 12 hours and 3 days, from [Open-Meteo](https://open-meteo.com) (free, no account; only the place is sent). Edit changes the place.
@@ -115,6 +116,8 @@ electron/updates.cjs       ← checks GitHub for a newer release, picks this com
 electron/updater.cjs       ← downloads, checks and installs it (Restart to update)
 scripts/release.js         ← build both apps and publish a GitHub release
 scripts/previews/          ← remake the README previews in docs/ (npm run previews)
+scripts/icon.mjs           ← npm run icon: icon/icon.svg → icon/icon.png
+icon/                      ← the app icon (the builds make the Mac and Windows icons from icon.png)
 server/routes.js           ← local routes: data file, backups, Garmin, Strava, calendars (this computer only)
 server/paths.js            ← the data folder (~/.lifeos)
 server/state.js            ← your data file
@@ -140,6 +143,7 @@ src/
   layout.js                ← which modules show where; move / add / remove
   modules.js               ← the list of modules (panels)
   emoji.js                 ← picks an emoji for a habit from its name
+  avatars.js               ← the animal profile pictures; shrinks an uploaded photo
   review.js                ← weekly review maths and insights
   weather.js               ← Open-Meteo forecast, shared and cached
   habits.js                ← which days each habit was done
@@ -151,6 +155,7 @@ src/
     UpdateBanner.jsx       ← update progress and "Restart to update" in the desktop app
     ui.jsx                 ← shared Panel, ProgressBar, form fields
     Header.jsx             ← live clock + title
+    AvatarPicker.jsx       ← your profile picture and its picker
     WeatherPanel.jsx       ← forecast (Open-Meteo)
     CountdownsPanel.jsx    ← days until your dates
     HabitsPanel.jsx        ← weekly habit tracker

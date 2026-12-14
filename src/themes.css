@@ -347,3 +347,77 @@
   --font-display: var(--font-body);
   --card-shadow:  none;
 }
+
+/* ── Lilac ─────────────────────────────────────────────────── */
+/* Soft lavender and white, rounded and gentle */
+[data-theme="lilac"] {
+  color-scheme: light;
+
+  --page:        247 245 252;
+  --surface:     254 253 255;
+  --subtle:      241 237 250;
+  --line:        230 225 243;
+  --line-strong: 208 200 230;
+
+  --ink:         44 38 64;
+  --ink-muted:   88 80 116;
+  --ink-faint:   100 92 128;
+
+  --accent:      108 80 196;
+  --accent-soft: 238 232 252;
+  --on-accent:   255 255 255;
+
+  --success:     34 116 80;   --success-soft: 226 245 236;
+  --warn:        146 88 12;   --warn-soft:    251 240 218;
+  --danger:      178 46 80;   --danger-soft:  252 230 236;
+
+  --bar-ice:     110 140 230;
+  --bar-fire:    240 130 110;
+  --bar-void:    150 110 220;
+  --bar-storm:   80 170 170;
+  --bar-gold:    225 175 80;
+
+  --font-body:    'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --card-shadow:  0 2px 10px -3px rgb(80 60 140 / 0.12);
+
+  --radius-sm: 0.3rem;
+  --radius:    0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.1rem;
+}
+
+/* ── Forest ────────────────────────────────────────────────── */
+/* Deep moss green with cream text and warm gold: cosy, not neon */
+[data-theme="forest"] {
+  color-scheme: dark;
+
+  --page:        16 24 19;
+  --surface:     23 33 27;
+  --subtle:      30 43 35;
+  --line:        41 57 47;
+  --line-strong: 62 82 68;
+
+  --ink:         234 230 212;
+  --ink-muted:   188 192 172;
+  --ink-faint:   162 170 150;
+
+  --accent:      214 178 96;
+  --accent-soft: 52 50 30;
+  --on-accent:   16 24 19;
+
+  --success:     132 202 142; --success-soft: 26 50 34;
+  --warn:        232 182 92;  --warn-soft:    56 46 22;
+  --danger:      238 132 112; --danger-soft:  64 30 26;
+
+  --bar-ice:     110 160 200;
+  --bar-fire:    222 132 82;
+  --bar-void:    162 142 204;
+  --bar-storm:   100 182 150;
+  --bar-gold:    214 178 96;
+
+  --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Lora', Georgia, serif;
+  --card-shadow:  none;
+}

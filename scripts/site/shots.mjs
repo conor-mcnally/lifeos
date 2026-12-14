@@ -65,13 +65,21 @@ await page.addStyleTag({ content: '[data-demo-bar]{display:none!important}' });
 await page.waitForTimeout(2500);
 
 const panel = (title) => page.locator('section').filter({ has: page.locator('h2 > span:first-child', { hasText: new RegExp(`^${title}`) }) }).first();
-const theme = async (id) => { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, id); await page.waitForTimeout(300); };
+// Pick a theme the way you would, with the theme picker (so its button says the right name)
+const THEME_NAMES = { light: 'Light', dark: 'Dark', paper: 'Paper', sage: 'Sage', lilac: 'Lilac', forest: 'Forest', skyrim: 'Skyrim', terminal: 'Terminal' };
+const theme = async (id) => {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('header button[aria-haspopup="dialog"]:not([aria-label])').click();
+  await page.locator('[role="dialog"][aria-label="Choose a theme"] button', { hasText: new RegExp(`Habits${THEME_NAMES[id]}✓?$`) }).click();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(400);
+};
 const save = (name) => path.join(IMG, name);
 const shot = async (locator, name, opts = {}) => { await locator.scrollIntoViewIfNeeded(); await page.waitForTimeout(200); await locator.screenshot({ path: save(name), ...opts }); console.log('  ', name); };
 fs.mkdirSync(IMG, { recursive: true });
 
 // The whole dashboard in each theme (the page's theme switcher)
-for (const t of ['light', 'dark', 'paper', 'sage', 'skyrim', 'terminal']) {
+for (const t of ['light', 'dark', 'paper', 'sage', 'lilac', 'forest', 'skyrim', 'terminal']) {
   await theme(t);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: save(`dashboard-${t}.jpg`), type: 'jpeg', quality: 82 });
@@ -121,6 +129,13 @@ await page.mouse.move(0, 0);
 
 // Spotify in dark
 await shot(panel('Spotify'), 'spotify.png');
+
+// The theme picker, open (to check it; not on the page)
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.locator('header button[aria-haspopup="dialog"]:not([aria-label])').click();
+await page.waitForTimeout(300);
+await page.locator('[role="dialog"][aria-label="Choose a theme"]').screenshot({ path: path.join(os.tmpdir(), 'lifeos-theme-picker.png') });
+await page.keyboard.press('Escape');
 
 // Profile picture picker (header), in light
 await theme('light');

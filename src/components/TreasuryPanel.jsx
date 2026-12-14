@@ -204,6 +204,48 @@ function EverySelect({ value, onChange, label }) {
   );
 }
 
+// One subscription in the window: plain text, or the fields while you change it
+function SubscriptionRow({ sub: x, editing, onEdit, onDone, onChange, onRemove }) {
+  const set = (patch) => onChange({ ...x, ...patch });
+  if (editing) {
+    return (
+      <div
+        className="flex items-center gap-1.5 rounded-lg bg-accent-soft/60 p-1.5"
+        onKeyDown={e => {
+          if (e.key === 'Enter' && e.target.tagName !== 'SELECT') { e.preventDefault(); onDone(); }
+          if (e.key === 'Escape') { e.stopPropagation(); onDone(); }
+        }}
+      >
+        <TextField value={x.label} onChange={v => set({ label: v })} aria-label="Subscription name" placeholder="Name" autoFocus className="w-0 min-w-[7rem] flex-1 py-1 text-sm" />
+        <span className="text-xs text-ink-muted">£</span>
+        <NumberField min={0} value={x.amount} onChange={v => set({ amount: v })} aria-label={`${x.label || 'Subscription'} price`} className="w-[4.5rem] py-1 text-right text-sm" />
+        <EverySelect value={every(x).id} onChange={v => set({ every: v })} label={`How often ${x.label || 'it'} is charged`} />
+        <button type="button" onClick={onDone} className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Done</button>
+      </div>
+    );
+  }
+  return (
+    <div className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-subtle">
+      <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-baseline gap-2 text-left" title={`Change ${x.label || 'this subscription'}`}>
+        <span className="truncate text-sm text-ink">{x.label || <span className="text-ink-faint">Unnamed</span>}</span>
+        <span className="shrink-0 text-xs tabular-nums text-ink-muted">{money(x.amount)} · {every(x).label.toLowerCase()}</span>
+      </button>
+      <span className="w-20 shrink-0 text-right text-sm tabular-nums text-ink" title="What it comes to a month">
+        {money(monthly(x))}<span className="text-xs text-ink-faint">/mo</span>
+      </span>
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`Change ${x.label || 'subscription'}`}
+        className="flex size-6 items-center justify-center rounded text-xs text-ink-faint opacity-60 hover:bg-surface hover:text-accent group-hover:opacity-100"
+      >
+        ✎
+      </button>
+      <RemoveButton label={x.label || 'subscription'} onClick={onRemove} />
+    </div>
+  );
+}
+
 // The subscriptions window: each one's name, price and how often it's
 // charged, what it comes to a month, and the totals
 function SubscriptionsDialog({ treasury, setTreasury, onClose }) {
@@ -211,6 +253,7 @@ function SubscriptionsDialog({ treasury, setTreasury, onClose }) {
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [often, setOften] = useState('month');
+  const [editingId, setEditingId] = useState(null);
   const nameField = useRef(null);
 
   const setSubs = (fn) => setTreasury(t => ({ ...t, subscriptions: fn(t.subscriptions) }));
@@ -250,34 +293,34 @@ function SubscriptionsDialog({ treasury, setTreasury, onClose }) {
       </div>
 
       {subs.length > 0 ? (
-        <div className="space-y-1">
-          <div className="flex gap-1.5 px-0.5 text-[11px] font-medium text-ink-faint">
-            <span className="flex-1">Name</span><span className="w-[5.25rem] text-right">Price</span>
-            <span className="w-[7.5rem]">How often</span><span className="w-16 text-right">A month</span><span className="w-6" />
-          </div>
+        <div className="space-y-0.5">
           {subs.map(x => (
-            <div key={x.id} className="flex items-center gap-1.5">
-              <TextField value={x.label} onChange={v => update(x.id, { label: v })} aria-label="Subscription" placeholder="Name" className="w-0 min-w-[7rem] flex-1 py-1 text-sm" />
-              <span className="text-xs text-ink-muted">£</span>
-              <NumberField min={0} value={x.amount} onChange={v => update(x.id, { amount: v })} aria-label={`${x.label || 'Subscription'} price`} className="w-[4.5rem] py-1 text-right text-sm" />
-              <EverySelect value={every(x).id} onChange={v => update(x.id, { every: v })} label={`How often ${x.label || 'it'} is charged`} />
-              <span className="w-16 text-right text-xs tabular-nums text-ink-muted" title="What it comes to a month">{money(monthly(x))}</span>
-              <RemoveButton label={x.label || 'subscription'} onClick={() => setSubs(list => list.filter(y => y.id !== x.id))} />
-            </div>
+            <SubscriptionRow
+              key={x.id}
+              sub={x}
+              editing={editingId === x.id}
+              onEdit={() => setEditingId(x.id)}
+              onDone={() => { setEditingId(null); nameField.current?.focus(); }}
+              onChange={next => update(x.id, next)}
+              onRemove={() => setSubs(list => list.filter(y => y.id !== x.id))}
+            />
           ))}
         </div>
       ) : (
         <p className="text-sm text-ink-muted">Add each subscription: what it's called, what it costs and how often you're charged. LifeOS works out what they come to each month.</p>
       )}
 
-      <form onSubmit={add} className="mt-3 flex items-center gap-1.5 rounded-lg bg-subtle p-2">
-        <TextField ref={nameField} value={label} onChange={setLabel} placeholder="e.g. Netflix" aria-label="New subscription" autoFocus className="w-0 min-w-[7rem] flex-1 py-1 text-sm" />
-        <span className="text-xs text-ink-muted">£</span>
-        <TextField value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" aria-label="Price" className="w-[4.5rem] py-1 text-right text-sm tabular-nums" />
-        <EverySelect value={often} onChange={setOften} label="How often it's charged" />
-        <button type="submit" disabled={!valid} className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-on-accent transition-opacity disabled:opacity-40">
-          Add
-        </button>
+      <form onSubmit={add} className="mt-3 rounded-lg border border-dashed border-line-strong p-2">
+        <div className="mb-1.5 text-xs font-medium text-ink-muted">Add a subscription</div>
+        <div className="flex items-center gap-1.5">
+          <TextField ref={nameField} value={label} onChange={setLabel} placeholder="e.g. Netflix" aria-label="New subscription" autoFocus onFocus={() => setEditingId(null)} className="w-0 min-w-[7rem] flex-1 py-1 text-sm" />
+          <span className="text-xs text-ink-muted">£</span>
+          <TextField value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" aria-label="Price" className="w-[4.5rem] py-1 text-right text-sm tabular-nums" />
+          <EverySelect value={often} onChange={setOften} label="How often it's charged" />
+          <button type="submit" disabled={!valid} className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-on-accent transition-opacity disabled:opacity-40">
+            Add
+          </button>
+        </div>
       </form>
       <p className="mt-2 text-xs text-ink-faint">
         Subscriptions carry over every month and count towards your expenses as what they come to a month: £95 a year counts as {money(95 / 12)}, £5 a week as {money((5 * 52) / 12)}.

@@ -78,12 +78,20 @@ test('subscriptions count among the expenses as a month\'s worth, and open their
   expect(dialog().textContent).toContain('A month£55.56');
   expect(dialog().querySelector('input[aria-label="New subscription"]').value).toBe(''); // ready for the next
 
+  // Added ones are plain text, not boxes to type in; ✎ opens one to change it
+  expect(dialog().querySelectorAll('input[aria-label="Subscription name"]')).toHaveLength(0);
+  expect(dialog().textContent).toContain('Gym£5 · weekly£21.67/mo');
+
   // Netflix becomes yearly at £99: £8.25 a month
   const netflix = treasury().subscriptions.find(x => x.label === 'Netflix');
+  act(() => dialog().querySelector('button[aria-label="Change Netflix"]').click());
+  expect(dialog().querySelectorAll('input[aria-label="Subscription name"]')).toHaveLength(1);
   type(dialog().querySelector('input[aria-label="Netflix price"]'), '99');
   act(() => { Simulate.change(dialog().querySelector('select[aria-label="How often Netflix is charged"]'), { target: { value: 'year' } }); });
   expect(treasury().subscriptions.find(x => x.id === netflix.id)).toMatchObject({ amount: 99, every: 'year' });
   expect(dialog().textContent).toContain('A month£52.82');
+  act(() => button('Done', dialog()).click());
+  expect(dialog().textContent).toContain('Netflix£99 · yearly£8.25/mo');
 
   act(() => dialog().querySelector('[aria-label="Close"]').click());
   expect(dialog()).toBeNull();

@@ -111,7 +111,14 @@ test('mood: add the module, pick a word on the map, add a note, change it', asyn
   const key = (k) => act(() => { map().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
   const pressed = () => act(async () => { await new Promise(r => setTimeout(r, 200)); }); // the little press before it's chosen
   expect(mood().textContent).toContain('No moods this week');
+  // Closed until you ask: no bubbles sitting on the dashboard
+  expect(map()).toBeNull();
+  act(() => button(mood(), 'Choose a mood').click());
   expect(map().querySelectorAll('[role="option"]')).toHaveLength(100);
+  // Not now closes it again
+  act(() => button(mood(), 'Not now').click());
+  expect(map()).toBeNull();
+  act(() => button(mood(), 'Choose a mood').click());
 
   // It opens in the middle of the chart; → is one step more pleasant
   key('ArrowRight');
@@ -136,7 +143,9 @@ test('mood: add the module, pick a word on the map, add a note, change it', asyn
 
   act(() => button(mood(), 'Clear').click());
   expect(saved().moods).toEqual([{ date: '2026-12-09', score: null, note: 'slept well' }]); // the note stays
-  expect(map()).toBeTruthy();
+  // Back to closed, ready to choose again
+  expect(map()).toBeNull();
+  expect(button(mood(), 'Choose a mood')).toBeTruthy();
 });
 
 test('today at a glance: shows the day, hides and comes back in Customise', () => {
@@ -164,4 +173,29 @@ test('a new user is asked their name', () => {
   act(() => input.blur());
   expect(h1().textContent).toBe('Good morning, Sam');
   expect(container.querySelector('header').textContent).toContain('S');
+});
+
+test('mood: the year in review shows each day in its colour', async () => {
+  const { MoodYear } = await import('../components/MoodPanel');
+  const { createRoot } = await import('react-dom/client');
+  const theme = { surface: [255, 255, 255], subtle: [240, 240, 240], ink: [20, 20, 20], danger: [200, 40, 40], warn: [200, 150, 0], success: [30, 130, 60], 'bar-ice': [40, 100, 200] };
+  const moods = [
+    { date: '2026-12-01', word: 'Content', score: 3.6, note: '' },
+    { date: '2026-12-03', word: 'Content', score: 3.6, note: 'quiet day' },
+    { date: '2026-12-05', word: 'Focused', score: 3.4, note: '' },
+    { date: '2025-06-01', word: 'Joyful', score: 4.6, note: '' },
+  ];
+  const host = document.createElement('div'); document.body.appendChild(host);
+  const root = createRoot(host);
+  act(() => root.render(<MoodYear open onClose={() => {}} moods={moods} today="2026-12-09" theme={theme} />));
+  const dialog = document.querySelector('[role="dialog"]');
+  expect(dialog.textContent).toContain('3 days logged');
+  expect(dialog.querySelector('[aria-label="Thu 3 Dec: Content · quiet day"]')).toBeTruthy();
+  expect(dialog.querySelector('[aria-label="Wed 9 Dec: not logged"]')).toBeTruthy();
+  expect(dialog.querySelector('[aria-label="Thu 31 Dec: still to come"]')).toBeTruthy();
+  expect(dialog.textContent).toContain('This month you felt most Content (2) and Focused');
+  // Back a year
+  act(() => dialog.querySelector('[aria-label="Previous year"]').click());
+  expect(dialog.textContent).toContain('1 day logged');
+  act(() => root.unmount()); host.remove();
 });

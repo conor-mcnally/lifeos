@@ -5,6 +5,7 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- **Mood:** the map stays closed until you click **Choose a mood**, so the block looks calm on the dashboard. **Year in review** shows every day of the year as a square in that day's mood colour (hover for the word and note), what you felt most this month, and earlier years.
 - **Money:** amounts are read the way you type them: "£4.50", "2,10" and "1,200" all work now, everywhere you type money. The quick **+** stays open and turns red if it can't read what you typed, instead of quietly doing nothing. Typing a new total in Edit, or making an expense fixed, now clears its old "what went in" breakdown.
 - **Hero:** a comic-book theme. Suit up! Inked panels with a hard shadow, Bangers headings, Missions, Mission Briefing, Previously On…, The Hero Fund, a POW! in the header, and the page is newsprint halftone with speed rays and a comic city skyline.
 - **Scrambler:** an adventure-bike theme for touring and trails. Ride on: The Route, Riding Weather, Under the Helmet, Pit Stops and The Tank (+ Fill the tank), a scrambler kicking up dust in the header, and the page a golden-hour ride through the hills with a gravel road winding off to the horizon.

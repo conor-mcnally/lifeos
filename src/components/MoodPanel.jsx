@@ -3,9 +3,9 @@ import { useCopy } from '../copy';
 import { useSection } from '../store';
 import { addDays, dateKey, useNow } from '../time';
 import { quadrantLabel, wordInfo } from '../moodmeter';
-import { paint, useMoodTheme } from '../moodColours';
+import { paint, quadrantInk, useMoodTheme } from '../moodColours';
 import MoodMap from './MoodMap';
-import { Panel } from './ui';
+import { Modal, Panel } from './ui';
 
 // Today's mood, picked from the mood meter map (see MoodMap), with an
 // optional note. One entry per day, kept forever in `moods`:
@@ -44,7 +44,9 @@ export default function MoodPanel() {
   const [changing, setChanging] = useState(false);
   const [note, setNote] = useState(null); // text being typed, or null
   const chosen = describe(entry, theme);
-  const picking = changing || !chosen;
+  const [review, setReview] = useState(false);
+  // The map only opens when asked: a closed block looks calmer on the dashboard
+  const picking = changing;
 
   // Set fields on today's entry (creating it if needed)
   const setToday = (patch) => setMoods(list => {
@@ -88,14 +90,27 @@ export default function MoodPanel() {
         <>
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <p className="text-sm text-ink-muted">How are you feeling today?</p>
-            {chosen && (
-              <button type="button" onClick={() => setChanging(false)} className="rounded px-1 text-xs font-medium text-ink-muted hover:bg-subtle hover:text-ink">
-                Keep {chosen.text}
-              </button>
-            )}
+            <button type="button" onClick={() => setChanging(false)} className="rounded px-1 text-xs font-medium text-ink-muted hover:bg-subtle hover:text-ink">
+              {chosen ? `Keep ${chosen.text}` : 'Not now'}
+            </button>
           </div>
           <MoodMap start={entry?.word ?? lastWord} onChoose={choose} className="h-72" />
         </>
+      ) : !chosen ? (
+        <button
+          type="button"
+          onClick={() => setChanging(true)}
+          className="group flex w-full items-center gap-3 rounded-lg text-left"
+        >
+          <span aria-hidden className="size-12 shrink-0 rounded-full border-2 border-dashed border-line-strong transition-colors group-hover:border-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs text-ink-muted">Today</span>
+            <span className="block font-display text-xl font-semibold text-ink">How are you feeling?</span>
+          </span>
+          <span className="shrink-0 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity group-hover:opacity-90">
+            Choose a mood
+          </span>
+        </button>
       ) : (
         <div className="flex items-center gap-3">
           {chosen.emoji ? (
@@ -142,10 +157,119 @@ export default function MoodPanel() {
             </div>
           ))}
         </div>
-        <div className="text-right text-xs text-ink-muted">
-          {mostly ? <span title={`Mostly ${quadrantLabel(mostly).toLowerCase()} this week`}>Mostly {SHORT[mostly]}</span> : logged ? `${logged} logged this week` : 'No moods this week'}
+        <div className="flex flex-col items-end gap-1 text-right text-xs text-ink-muted">
+          <button type="button" onClick={() => setReview(true)} className="rounded px-1 font-medium text-accent hover:bg-accent-soft">
+            Year in review
+          </button>
+          <span>{mostly ? <span title={`Mostly ${quadrantLabel(mostly).toLowerCase()} this week`}>Mostly {SHORT[mostly]}</span> : logged ? `${logged} logged this week` : 'No moods this week'}</span>
         </div>
       </div>
+      <MoodYear open={review} onClose={() => setReview(false)} moods={moods} today={today} theme={theme} />
     </Panel>
+  );
+}
+
+// ── Year in review: every day of a year as a square in that day's colour ──
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const QUADS = ['yellow', 'green', 'red', 'blue'];
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// The quadrant felt most, and the words felt most, across some entries
+function summarise(entries) {
+  const quads = {}; const words = {};
+  for (const e of entries) {
+    const w = wordInfo(e.word);
+    if (!w) continue;
+    quads[w.quad] = (quads[w.quad] ?? 0) + 1;
+    words[w.word] = (words[w.word] ?? 0) + 1;
+  }
+  return {
+    mostly: Object.entries(quads).sort((a, b) => b[1] - a[1])[0]?.[0],
+    top: Object.entries(words).sort((a, b) => b[1] - a[1]).slice(0, 3),
+  };
+}
+
+export function MoodYear({ open, onClose, moods, today, theme }) {
+  const [year, setYear] = useState(Number(today.slice(0, 4)));
+  const byDate = new Map(moods.map(m => [m.date, m]));
+  const inYear = moods.filter(m => m.date.startsWith(`${year}-`) && describe(m, theme));
+  const month = today.slice(0, 7);
+  const thisMonth = summarise(moods.filter(m => m.date.startsWith(month)));
+  const yearSummary = summarise(inYear);
+  const first = moods.map(m => Number(m.date.slice(0, 4))).sort()[0] ?? year;
+  return (
+    <Modal open={open} onClose={onClose} id="mood-year" title="Year in review" className="max-w-[44rem]">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setYear(y => y - 1)} disabled={year <= first} aria-label="Previous year" className="rounded px-2 text-ink-muted hover:bg-subtle disabled:opacity-30">‹</button>
+          <span className="w-12 text-center font-display text-lg font-semibold tabular-nums text-ink">{year}</span>
+          <button type="button" onClick={() => setYear(y => y + 1)} disabled={year >= Number(today.slice(0, 4))} aria-label="Next year" className="rounded px-2 text-ink-muted hover:bg-subtle disabled:opacity-30">›</button>
+        </div>
+        <p className="text-xs text-ink-muted">
+          {inYear.length} {inYear.length === 1 ? 'day' : 'days'} logged
+          {yearSummary.mostly && <> · mostly {SHORT[yearSummary.mostly]}</>}
+        </p>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="border-separate border-spacing-[3px]" aria-label={`Moods in ${year}`}>
+          <thead>
+            <tr>
+              <th />
+              {Array.from({ length: 31 }, (_, d) => (
+                <th key={d} scope="col" className="text-[9px] font-normal text-ink-faint">{(d + 1) % 5 === 0 || d === 0 ? d + 1 : ''}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {MONTHS.map((name, m) => {
+              const days = new Date(year, m + 1, 0).getDate();
+              return (
+                <tr key={name}>
+                  <th scope="row" className="pr-1.5 text-left text-xs font-medium text-ink-muted">{name}</th>
+                  {Array.from({ length: 31 }, (_, d) => {
+                    if (d >= days) return <td key={d} />;
+                    const date = `${year}-${pad2(m + 1)}-${pad2(d + 1)}`;
+                    const entry = byDate.get(date);
+                    const mood = describe(entry, theme);
+                    const future = date > today;
+                    const label = `${dayName(date)}: ${mood ? mood.text : future ? 'still to come' : 'not logged'}${entry?.note ? ` · ${entry.note}` : ''}`;
+                    return (
+                      <td key={d} className="p-0">
+                        <span
+                          title={label}
+                          aria-label={label}
+                          role="img"
+                          className={`block size-3.5 rounded-[3px] ${mood ? '' : future ? 'border border-dashed border-line' : 'bg-subtle'} ${date === today ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`}
+                          style={mood ? { background: mood.bg ?? `rgb(var(--line-strong))` } : undefined}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted" aria-label="Colours">
+        {QUADS.map(q => (
+          <span key={q} className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full" style={{ background: quadrantInk(theme, q) }} />
+            {quadrantLabel(q)}
+          </span>
+        ))}
+      </div>
+
+      {thisMonth.top.length > 0 && (
+        <p className="mt-4 border-t border-line pt-3 text-sm text-ink-muted">
+          <span className="font-medium text-ink">This month</span> you felt most{' '}
+          {thisMonth.top.map(([word, n], i) => (
+            <span key={word}>{i > 0 && (i === thisMonth.top.length - 1 ? ' and ' : ', ')}<span className="font-medium text-ink">{word}</span>{n > 1 ? ` (${n})` : ''}</span>
+          ))}.
+        </p>
+      )}
+    </Modal>
   );
 }

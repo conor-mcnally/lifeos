@@ -600,6 +600,13 @@
   --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --card-shadow:  0 0 0 1px rgb(132 196 240 / 0.04);
 
+  /* The whole page is a winter night: charcoal-navy easing to slate at the
+     horizon, with frosted dark blocks so the aurora glows through a little */
+  --page-bg:      linear-gradient(180deg, #0a0f16 0%, #0e1620 38%, #152130 72%, #1c2b3b 100%);
+  --card-bg:      rgb(21 27 34 / 0.86);
+  --card-blur:    10px;
+  --card-border:  rgb(132 196 240 / 0.12);
+
   --radius-sm: 2px;
   --radius:    3px;
   --radius-md: 4px;

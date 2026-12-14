@@ -41,7 +41,7 @@ If you have a version before 1.1.0, install 1.1.0 by hand once, the same way as 
 What's new in each version, newest first. Installed copies (1.1.0 and later) update themselves.
 
 ### Next version (not released yet)
-- **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, and a husky in profile under the aurora in the header.
+- **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, with a husky in profile in the header, and the whole page a winter night: stars, an aurora and the moon above, snowy ridges and pines along the bottom.
 - **Whiskers:** a cat theme with attitude. "Oh, it's you", Daily Prowl, Things to Knock Off the Table, The Week, Judged, and a cat with a ball of yarn in the header.
 - **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and the whole page is a sunset sky, dusky lilac down to gold, with a city skyline and palms along the bottom.
 - Five more new themes. **Lilac** and **Forest** change the colours. **Cottage**, **Arcade** and **Noir** also rename things for fun, like Little Rituals, Daily Combos and Open Cases.

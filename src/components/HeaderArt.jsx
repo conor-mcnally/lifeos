@@ -190,7 +190,6 @@ function KodaProfile({ x, y, s = 1 }) {
   );
 }
 function Koda() {
-  const rnd = seeded(14);
   return (
     <>
       <defs>
@@ -201,22 +200,45 @@ function Koda() {
         <mask id="koda-fade" maskContentUnits="userSpaceOnUse">
           <rect x="-60" y="-60" width="130" height="110" fill="url(#koda-fade-grad)" />
         </mask>
-        <linearGradient id="koda-aurora" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="rgb(var(--bar-storm))" stopOpacity="0" />
-          <stop offset="0.35" stopColor="rgb(var(--bar-storm))" stopOpacity="0.22" />
-          <stop offset="0.65" stopColor="rgb(var(--accent))" stopOpacity="0.2" />
-          <stop offset="1" stopColor="rgb(var(--bar-void))" stopOpacity="0" />
-        </linearGradient>
       </defs>
-      <path d="M260,48 C380,14 470,58 600,30 S820,8 960,40" stroke="url(#koda-aurora)" strokeWidth="16" fill="none" strokeLinecap="round" />
-      <path d="M300,62 C420,34 520,70 640,46 S840,26 940,52" stroke="url(#koda-aurora)" strokeWidth="7" fill="none" strokeLinecap="round" opacity="0.7" />
-      {Array.from({ length: 40 }, (_, i) => (
-        <circle key={i} cx={240 + rnd() * 720} cy={rnd() * H} r={rnd() < 0.25 ? 1.2 : 0.7} fill={c('ink', 0.4)} className={i % 6 ? undefined : 'art-twinkle'} />
-      ))}
-      {/* a crescent moon */}
-      <path d="M716,14 a12,12 0 1,0 10,20 a9.5,9.5 0 1,1 -10,-20 Z" fill={c('ink', 0.32)} />
       <KodaProfile x={600} y={52} s={1} />
     </>
+  );
+}
+
+// ── Koda's sky, across the whole page: stars, an aurora and the moon above,
+// snowy ridges and pines along the bottom (behind the blocks) ──
+function KodaSky() {
+  const rnd = seeded(21);
+  const ridge = (points, fill) => <path d={`M0,800 ${points.map(([x, y]) => `L${x},${y}`).join(' ')} L1200,800 Z`} fill={fill} />;
+  const far = [[0, 640], [90, 600], [170, 628], [260, 570], [340, 612], [430, 586], [520, 632], [610, 590], [700, 618], [800, 560], [880, 604], [970, 582], [1060, 620], [1140, 596], [1200, 610]];
+  const near = [[0, 700], [120, 668], [230, 690], [340, 652], [470, 694], [590, 670], [720, 700], [850, 660], [980, 690], [1100, 664], [1200, 684]];
+  const yNear = (x) => { for (let i = 1; i < near.length; i++) if (x <= near[i][0]) { const [x0, y0] = near[i - 1]; const [x1, y1] = near[i]; return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0); } return 690; };
+  const pine = (x, h) => { const y = yNear(x) + 4; return <path key={x} d={`M${x},${y - h} L${x - h * 0.28},${y - h * 0.45} L${x - h * 0.16},${y - h * 0.45} L${x - h * 0.36},${y} L${x + h * 0.36},${y} L${x + h * 0.16},${y - h * 0.45} L${x + h * 0.28},${y - h * 0.45} Z`} fill="#070b10" opacity="0.9" />; };
+  return (
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+      <defs>
+        <linearGradient id="koda-aurora" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="rgb(var(--bar-storm))" stopOpacity="0" />
+          <stop offset="0.3" stopColor="rgb(var(--bar-storm))" stopOpacity="0.5" />
+          <stop offset="0.6" stopColor="rgb(var(--accent))" stopOpacity="0.45" />
+          <stop offset="1" stopColor="rgb(var(--bar-void))" stopOpacity="0" />
+        </linearGradient>
+        <filter id="koda-aurora-blur" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+      </defs>
+      {Array.from({ length: 90 }, (_, i) => (
+        <circle key={i} cx={rnd() * 1200} cy={rnd() * 520} r={rnd() < 0.15 ? 1.4 : 0.8} fill="#dfe8f2" opacity={0.25 + rnd() * 0.4} className={i % 9 ? undefined : 'art-twinkle'} />
+      ))}
+      <g filter="url(#koda-aurora-blur)" opacity="0.55">
+        <path d="M-40,170 C160,90 320,220 560,140 S920,60 1240,150" stroke="url(#koda-aurora)" strokeWidth="46" fill="none" />
+        <path d="M-40,240 C200,170 380,280 640,210 S1000,150 1240,230" stroke="url(#koda-aurora)" strokeWidth="22" fill="none" opacity="0.7" />
+      </g>
+      <path d="M392,22 a22,22 0 1,0 18,37 a18,18 0 1,1 -18,-37 Z" fill="#dfe8f2" opacity="0.5" />
+      {ridge(far, '#1f2d3c')}
+      {far.filter(([, y]) => y < 600).map(([x, y]) => <path key={x} d={`M${x - 24},${y + 18} L${x},${y} L${x + 24},${y + 18} L${x + 12},${y + 14} L${x},${y + 20} L${x - 12},${y + 14} Z`} fill="#cfdbe6" opacity="0.35" />)}
+      {ridge(near, '#0e151d')}
+      {[40, 70, 96, 300, 326, 520, 548, 575, 780, 806, 1020, 1050, 1078, 1150].map((x, i) => pine(x, 34 + (i % 3) * 12))}
+    </svg>
   );
 }
 
@@ -375,6 +397,13 @@ export function PageArt() {
       <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
         <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
         <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
+      </div>
+    );
+  }
+  if (theme === 'koda') {
+    return (
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+        <KodaSky />
       </div>
     );
   }

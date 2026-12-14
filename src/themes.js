@@ -39,15 +39,55 @@ export const THEMES = [
       tasks:       'The Hunt',
       newTaskHint: 'Track something down…',
 
-      money:       'The Cache',
+      money:       'The Treat Jar',
       moneyIn:     'Stashed',
       logPay:      '+ Stash it',
       expenses:    'Spent',
-      left:        'Left in the cache',
+      left:        'Left in the jar',
       leftNote:    "Stashed so far, minus what's been spent this month",
 
       streak:      (days) => `${days}-day trail`,
       noStreak:    'Fresh snow',
+    },
+  },
+  {
+    id: 'whiskers',
+    name: 'Whiskers',
+    copy: {
+      titleBeforeName: () => "Oh, it's you, ",
+
+      habits:      'Daily Prowl',
+      habitLog:    'Pounce',
+      habitLogged: 'Pounced',
+      addHabit:    'Add a prowl',
+      newHabit:    'New prowl',
+
+      health:      'Grooming',
+      steps:       'Prowling',
+      sleep:       'Cat naps',
+      water:       'Water dish',
+      calories:    'Snacks',
+
+      schedule:    'Nap Schedule',
+      weather:     'Window Watch',
+      countdowns:  'Worth Waking Up For',
+      mood:        'Purrs & Hisses',
+      review:      'The Week, Judged',
+      glance:      'One eye open',
+      newCountdown:'Something worth waking up for',
+
+      tasks:       'Things to Knock Off the Table',
+      newTaskHint: 'Something to knock off the table…',
+
+      money:       'The Food Bowl',
+      moneyIn:     'Served',
+      logPay:      '+ Top up',
+      expenses:    'Scratched out',
+      left:        'Left in the bowl',
+      leftNote:    "Served so far, minus what's been scratched out this month",
+
+      streak:      (days) => `${days}-day prowl`,
+      noStreak:    'Napping',
     },
   },
   {

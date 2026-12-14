@@ -220,7 +220,49 @@ function Koda() {
   );
 }
 
-const ART = { koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
+// ── Whiskers: a sleek cat sitting with her tail curled, and a ball of yarn
+// whose thread trails across the header ──
+function Cat({ x, y, s = 1 }) {
+  const fur = c('ink', 0.62);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* tail, curling round */}
+      <path d="M13,30 Q32,33 31,16 Q30,5 39,1" stroke={fur} strokeWidth="4.2" fill="none" strokeLinecap="round" />
+      {/* body */}
+      <path d="M-15,31 Q-21,10 -10,-4 Q-2,-11 7,-5 Q17,6 15,31 Z" fill={fur} />
+      {/* head and ears */}
+      <circle cx="3" cy="-14" r="9.5" fill={fur} />
+      <path d="M-5.5,-19 L-4,-31 L2.5,-22.5 Z M5,-23 L11.5,-31 L12,-18.5 Z" fill={fur} />
+      {/* gold eye, and whiskers */}
+      <path d="M6.5,-15.5 Q9,-17.4 11.5,-15.6 Q9,-13.8 6.5,-15.5 Z" fill={c('bar-gold', 0.95)} />
+      <path d="M8.8,-16.6 v2.2" stroke={c('ink', 0.8)} strokeWidth="0.9" />
+      <path d="M12,-11 L22,-13 M12,-10 L22,-9.5 M12,-9 L21,-6" stroke={c('ink', 0.4)} strokeWidth="0.6" />
+    </g>
+  );
+}
+function Whiskers() {
+  return (
+    <>
+      {/* the yarn's thread, wandering over to the cat */}
+      <path d="M392,72 C430,96 470,40 520,66 S600,92 640,62 S708,62 744,87" stroke={c('accent', 0.4)} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      <g transform="translate(380 66)">
+        <circle r="11" fill={c('accent', 0.28)} stroke={c('accent', 0.5)} strokeWidth="1" />
+        <path d="M-9,-5 Q0,2 9,-6 M-10,1 Q0,8 10,0 M-6,-9 Q-2,0 -4,10 M3,-10 Q7,0 4,10" stroke={c('accent', 0.55)} strokeWidth="0.9" fill="none" />
+      </g>
+      <Cat x={760} y={52} s={1.15} />
+      {/* a few faint paw prints where she's been */}
+      {[[690, 92, 70], [668, 84, 110], [646, 94, 70]].map(([px2, py, r]) => (
+        <g key={px2} transform={`rotate(${r} ${px2} ${py})`} fill={c('ink', 0.12)}>
+          <ellipse cx={px2} cy={py + 2} rx="3.2" ry="2.6" />
+          <circle cx={px2 - 3.4} cy={py - 2} r="1.3" /><circle cx={px2 - 1.1} cy={py - 3.8} r="1.3" />
+          <circle cx={px2 + 1.1} cy={py - 3.8} r="1.3" /><circle cx={px2 + 3.4} cy={py - 2} r="1.3" />
+        </g>
+      ))}
+    </>
+  );
+}
+
+const ART = { whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
 export default function HeaderArt() {
   const [theme] = useSection('theme');

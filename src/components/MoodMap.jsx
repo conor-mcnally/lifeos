@@ -13,7 +13,8 @@ import { quadrantColour, quadrantLabel, WORDS, wordAt, wordInfo } from '../moodm
 // stops whenever everything has settled.
 
 const TUNING = {
-  SPACING: 0.24,     // bubble spacing as a share of the width (smaller = more showing)
+  SPACING: 0.24,     // bubble spacing as a share of the width (smaller = more showing)…
+  MAX_SPACING: 92,   // …but no more than this (px), so a wider box shows more words, not bigger ones
   QUAD_GAP: 0.35,    // extra gap between quadrants, as a share of the spacing
   BASE_SIZE: 0.97,   // bubble size as a share of the spacing (1 = touching)
   FOCUS_SCALE: 1.6,  // how big the word you're on gets
@@ -76,7 +77,7 @@ export default function MoodMap({ start, onChoose, className = '' }) {
       const w = el.clientWidth || 360; const h = el.clientHeight || 300; // (0 in tests)
       if (w === W && h === H) return;
       W = w; H = h;
-      S = W * T.SPACING; base = S * T.BASE_SIZE; gap = S * T.QUAD_GAP;
+      S = Math.min(W * T.SPACING, T.MAX_SPACING); base = S * T.BASE_SIZE; gap = S * T.QUAD_GAP;
       F = { x: W / 2, y: H / 2 };
       for (const b of bubbles) {
         b.wx = S * (b.col + 0.5) + (b.col >= 5 ? gap : 0);

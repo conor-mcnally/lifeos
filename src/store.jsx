@@ -11,6 +11,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
+import { resetForNewMonth } from './money';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'lifeos';
@@ -249,7 +250,7 @@ export function rollover(state, now = new Date()) {
         ...state.treasury,
         month,
         pay: [],
-        expenses: state.treasury.expenses.map(e => (e.fixed ? e : { ...e, amount: 0 })),
+        expenses: state.treasury.expenses.map(resetForNewMonth),
       },
       archive: { ...next.archive, treasury: [...next.archive.treasury, state.treasury] },
     };

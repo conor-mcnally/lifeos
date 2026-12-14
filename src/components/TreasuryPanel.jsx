@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
+import { monthly, startListing, stopListing, withItems } from '../money';
 import { AddButton, DateField, InlineEdit, named, NumberField, Panel, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
@@ -100,12 +101,189 @@ function PayForm({ month, sources, onAdd, onClose }) {
   );
 }
 
+const amountTone = (amount) => (amount === 0 ? 'text-ink-faint' : amount < -200 ? 'text-danger' : 'text-warn');
+
+// What's in an expense, e.g. each subscription: "Netflix  £10.99", "Amazon Prime  £90/yr"
+function ItemList({ items }) {
+  if (!items.length) return <p className="py-1 pl-3 text-xs text-ink-faint">Nothing listed yet. Add them in Edit.</p>;
+  return (
+    <ul className="mb-1 ml-1 border-l border-line pl-3">
+      {items.map(i => (
+        <li key={i.id} className="flex justify-between gap-2 py-0.5 text-xs text-ink-muted">
+          <span className="truncate">{i.label || 'Unnamed'}</span>
+          <span className="shrink-0 tabular-nums">
+            {i.yearly ? <>{money(i.amount)}/yr <span className="text-ink-faint">({money(monthly(i))}/mo)</span></> : money(i.amount)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Editing what's in an expense
+function ItemEditor({ expense, onChange, focusId, setFocusId }) {
+  const items = expense.items;
+  const set = (next) => onChange(withItems(expense, next));
+  const update = (id, patch) => set(items.map(i => (i.id === id ? { ...i, ...patch } : i)));
+  const add = () => { const id = newId(); setFocusId(id); set([...items, { id, label: '', amount: 0 }]); };
+  return (
+    <div className="mb-1.5 ml-1 border-l border-line pl-3">
+      {items.map(i => (
+        <div key={i.id} className="flex items-center gap-1.5 py-0.5 text-sm">
+          <TextField
+            value={i.label}
+            onChange={label => update(i.id, { label })}
+            aria-label={`Name, in ${expense.label}`}
+            placeholder="e.g. Netflix"
+            autoFocus={i.id === focusId}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            className="w-0 flex-1 py-0.5 text-xs"
+          />
+          <span className="text-xs text-ink-muted">£</span>
+          <NumberField
+            min={0}
+            value={i.amount}
+            onChange={amount => update(i.id, { amount })}
+            aria-label={`${i.label || 'Item'} amount`}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            className="w-16 py-0.5 text-right text-xs"
+          />
+          <button
+            type="button"
+            onClick={() => update(i.id, { yearly: !i.yearly })}
+            aria-pressed={Boolean(i.yearly)}
+            title={i.yearly ? 'Paid yearly: counts a twelfth each month. Click for monthly' : 'Paid monthly. Click if it\'s paid yearly'}
+            className={`w-9 shrink-0 ${CHIP} px-0 text-center ${i.yearly ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'}`}
+          >
+            {i.yearly ? '/yr' : '/mo'}
+          </button>
+          <RemoveButton label={i.label || 'item'} onClick={() => set(items.filter(x => x.id !== i.id))} />
+        </div>
+      ))}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <button type="button" onClick={add} className="rounded px-1 text-xs font-medium text-accent hover:bg-accent-soft">+ Add one</button>
+        <button type="button" onClick={() => onChange(stopListing(expense))} title="Go back to one amount (keeps the total)" className="rounded px-1 text-xs text-ink-faint hover:text-ink">
+          Just use the total
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// An expense in Edit: name, fixed or varies, amount (or the total of what's listed)
+function EditExpense({ expense: e, onChange, onRemove, focusId, setFocusId }) {
+  const set = (patch) => onChange({ ...e, ...patch });
+  const listIt = () => {
+    const id = newId();
+    const listed = startListing(e, newId);
+    setFocusId(id);
+    onChange(withItems(listed, [...listed.items, { id, label: '', amount: 0 }]));
+  };
+  return (
+    <div>
+      <div className={ROW}>
+        <TextField
+          value={e.label}
+          onChange={label => set({ label })}
+          aria-label="Expense"
+          placeholder="New expense"
+          autoFocus={e.id === focusId}
+          className="w-0 flex-1"
+        />
+        <button
+          type="button"
+          onClick={() => set({ fixed: !e.fixed })}
+          aria-pressed={e.fixed}
+          title={e.fixed ? 'Fixed: carried over every month' : 'Varies: resets to £0 each month'}
+          className={`shrink-0 ${CHIP} ${e.fixed ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'}`}
+        >
+          {e.fixed ? 'Fixed' : 'Varies'}
+        </button>
+        {e.items ? (
+          <span className="w-[5.6rem] shrink-0 text-right tabular-nums text-ink-muted" title="The total of what's listed below">
+            {money(e.amount)}
+          </span>
+        ) : (
+          <>
+            <span className="text-ink-muted">£</span>
+            <NumberField
+              min={0}
+              value={Math.abs(e.amount)}
+              onChange={n => set({ amount: -n })}
+              aria-label={`${e.label} amount`}
+              className="w-20 text-right"
+            />
+          </>
+        )}
+        <RemoveButton label={e.label} onClick={onRemove} />
+      </div>
+      {e.items ? (
+        <ItemEditor expense={e} onChange={onChange} focusId={focusId} setFocusId={setFocusId} />
+      ) : (
+        <button type="button" onClick={listIt} className="-mt-1 mb-1 rounded px-1 text-[11px] text-ink-faint hover:bg-accent-soft hover:text-accent">
+          + List what's in it{/subscri/i.test(e.label) ? ' (each subscription)' : ''}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// An expense normally: click the amount to change it, or, if it lists what's
+// in it, click it to unfold the list
+function ViewExpense({ expense: e, onChange, open, onToggle }) {
+  const tags = (
+    <>
+      {e.items && <span className="shrink-0 rounded-full bg-subtle px-1.5 text-xs text-ink-faint">{e.items.length}</span>}
+      {e.fixed && <span className="shrink-0 rounded-full bg-subtle px-1.5 text-xs text-ink-faint">fixed</span>}
+    </>
+  );
+  const shown = e.amount === 0 ? money(0) : `−${money(e.amount)}`;
+
+  if (e.items) {
+    return (
+      <div>
+        <button type="button" onClick={onToggle} aria-expanded={open} className={`${ROW} w-full rounded text-left hover:bg-subtle/60`}>
+          <span className="flex min-w-0 items-center gap-2 text-ink-muted">
+            <span aria-hidden className={`text-[9px] text-ink-faint transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
+            <span className="truncate">{e.label}</span>
+            {tags}
+          </span>
+          <span className={`font-medium tabular-nums ${amountTone(e.amount)}`}>{shown}</span>
+        </button>
+        {open && <ItemList items={e.items} />}
+      </div>
+    );
+  }
+  return (
+    <div className={ROW}>
+      <span className="flex min-w-0 items-center gap-2 text-ink-muted">
+        <span className="truncate">{e.label}</span>
+        {tags}
+      </span>
+      <span className={`font-medium tabular-nums ${amountTone(e.amount)}`}>
+        <InlineEdit
+          type="number"
+          min={0}
+          value={Math.abs(e.amount)}
+          onSave={n => onChange({ ...e, amount: -n })}
+          label={`${e.label} amount`}
+          inputClassName="w-20 text-right"
+        >
+          {shown}
+        </InlineEdit>
+      </span>
+    </div>
+  );
+}
+
 export default function TreasuryPanel() {
   const [treasury, setTreasury] = useSection('treasury');
   const [archive] = useSection('archive');
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
-  const [focusId, setFocusId] = useState(null); // newly added expense, to focus its name
+  const [focusId, setFocusId] = useState(null); // newly added expense or item, to focus its name
+  const [open, setOpen] = useState(() => new Set()); // expenses showing what's in them
+  const toggleOpen = (id) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const copy = useCopy();
 
   const range = monthRange(treasury.month);
@@ -126,6 +304,7 @@ export default function TreasuryPanel() {
   const updateIn = (key, id, patch) => setList(key, list => list.map(x => (x.id === id ? { ...x, ...patch } : x)));
   const removeFrom = (key, id) => setList(key, list => list.filter(x => x.id !== id));
   const addPay = (entry) => setList('pay', list => [...list, { id: newId(), ...entry }]);
+  const replaceExpense = (next) => setList('expenses', list => list.map(x => (x.id === next.id ? next : x)));
 
   return (
     <Panel
@@ -134,7 +313,12 @@ export default function TreasuryPanel() {
       editing={editing}
       onToggleEdit={() => {
         // Expenses added but never named (and still £0) are dropped
-        if (editing) setList('expenses', list => list.filter(e => named(e) || e.amount !== 0));
+        // (and listed items with no name and no amount)
+        if (editing) {
+          setList('expenses', list => list
+            .filter(e => named(e) || e.amount !== 0)
+            .map(e => (e.items ? withItems(e, e.items.filter(i => named(i) || i.amount !== 0)) : e)));
+        }
         setFocusId(null);
         setEditing(x => !x);
       }}
@@ -209,63 +393,18 @@ export default function TreasuryPanel() {
       </div>
 
       <div className="mt-1 divide-y divide-line">
-        {treasury.expenses.map(e =>
-          editing ? (
-            <div key={e.id} className={ROW}>
-              <TextField
-                value={e.label}
-                onChange={label => updateIn('expenses', e.id, { label })}
-                aria-label="Expense"
-                placeholder="New expense"
-                autoFocus={e.id === focusId}
-                className="w-0 flex-1"
-              />
-              <button
-                type="button"
-                onClick={() => updateIn('expenses', e.id, { fixed: !e.fixed })}
-                aria-pressed={e.fixed}
-                title={e.fixed ? 'Fixed: carried over every month' : 'Varies: resets to £0 each month'}
-                className={`shrink-0 ${CHIP} ${e.fixed ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-muted'}`}
-              >
-                {e.fixed ? 'Fixed' : 'Varies'}
-              </button>
-              <span className="text-ink-muted">£</span>
-              <NumberField
-                min={0}
-                value={Math.abs(e.amount)}
-                onChange={n => updateIn('expenses', e.id, { amount: -n })}
-                aria-label={`${e.label} amount`}
-                className="w-20 text-right"
-              />
-              <RemoveButton label={e.label} onClick={() => removeFrom('expenses', e.id)} />
-            </div>
-          ) : (
-            <div key={e.id} className={ROW}>
-              <span className="flex min-w-0 items-center gap-2 text-ink-muted">
-                <span className="truncate">{e.label}</span>
-                {e.fixed && (
-                  <span className="shrink-0 rounded-full bg-subtle px-1.5 text-xs text-ink-faint">fixed</span>
-                )}
-              </span>
-              <span
-                className={`font-medium tabular-nums ${
-                  e.amount === 0 ? 'text-ink-faint' : e.amount < -200 ? 'text-danger' : 'text-warn'
-                }`}
-              >
-                <InlineEdit
-                  type="number"
-                  min={0}
-                  value={Math.abs(e.amount)}
-                  onSave={n => updateIn('expenses', e.id, { amount: -n })}
-                  label={`${e.label} amount`}
-                  inputClassName="w-20 text-right"
-                >
-                  {e.amount === 0 ? money(0) : `−${money(e.amount)}`}
-                </InlineEdit>
-              </span>
-            </div>
-          )
-        )}
+        {treasury.expenses.map(e => (editing ? (
+          <EditExpense
+            key={e.id}
+            expense={e}
+            onChange={replaceExpense}
+            onRemove={() => removeFrom('expenses', e.id)}
+            focusId={focusId}
+            setFocusId={setFocusId}
+          />
+        ) : (
+          <ViewExpense key={e.id} expense={e} onChange={replaceExpense} open={open.has(e.id)} onToggle={() => toggleOpen(e.id)} />
+        )))}
       </div>
 
       {editing && (

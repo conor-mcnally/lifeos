@@ -78,12 +78,18 @@ export const CAMPAIGNS = [
 // expenses: amounts are negative.
 //   fixed: true  → same every month (rent, subscriptions), carried over as-is
 //   fixed: false → varies (shopping), reset to £0 each month
+//   items: optional list of what's in it; then amount is their total (see money.js)
 export const TREASURY = {
   pay: [],
   expenses: [
     { id: 1, label: "Rent",                amount: -900, fixed: true  },
     { id: 2, label: "Groceries",           amount: -280, fixed: false },
-    { id: 3, label: "Subscriptions",       amount: -64,  fixed: true  },
+    { id: 3, label: "Subscriptions",       amount: -33.47, fixed: true, items: [
+      { id: 31, label: "Netflix",          amount: 10.99 },
+      { id: 32, label: "Spotify",          amount: 11.99 },
+      { id: 33, label: "iCloud",           amount: 2.99 },
+      { id: 34, label: "Amazon Prime",     amount: 90, yearly: true },
+    ] },
   ],
 };
 

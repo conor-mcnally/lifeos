@@ -95,7 +95,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 **Follows the calendar automatically:**
 - **Schedule:** the block marked "Now" follows the clock.
 - **Habits:** the day dots run Monday to Sunday for the current week, with today ringed. They clear every Monday; streaks carry on across weeks.
-- **Money:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0.
+- **Money:** shows the current month. Each new month starts with no pay logged. Fixed expenses such as rent carry over, and variable ones reset to £0. An expense can list what's in it: in Edit, press **List what's in it** under Subscriptions and add each one by name (Netflix £10.99, Amazon Prime £90 a year…). The total adds itself up, yearly ones count as a twelfth a month, and clicking Subscriptions unfolds the list.
 - **Health:** logged values reset to 0 at midnight, and targets are kept.
 - **Archive:** each finished day of vitals, week of habits and month of money is kept in `archive`, which is included in exports.
 
@@ -154,6 +154,7 @@ src/
   habits.js                ← which days each habit was done
   streaks.js               ← Duolingo / Chess.com streaks for the Habits panel
   strava.jsx               ← Strava connection, activity maths, habits and goals from Strava
+  money.js                 ← expenses that list what's in them (e.g. each subscription)
   spotify.jsx              ← Spotify connection, the week's listening maths, what's playing
   components/
     Dashboard.jsx          ← the module columns and Customise mode

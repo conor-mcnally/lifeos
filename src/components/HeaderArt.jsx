@@ -146,69 +146,76 @@ function Starship() {
   );
 }
 
-// ── Koda: a paw-print trail through falling snow, and Koda himself ──
-// (a white, black and grey Siberian husky with icy blue eyes)
-function paw(x, y, angle, alpha) {
+// ── Koda: a husky in profile under a faint aurora, moon and snow ──
+// Side on, facing right: black over the crown and down the back of the neck,
+// grey through the middle, white muzzle, cheek and throat, upright ears and
+// icy blue eyes. A sleek, handsome wolf of a dog; the neck fades into the night.
+// (Fixed colours: they're a husky's, not the theme's.)
+const HUSKY = { rim: '#8d99a6', grey: '#76828f', black: '#22282f', white: '#e6ebef', ear: '#b4bec8', nose: '#0b0e12', eye: '#b4e0ff', iris: '#5aa6e2' };
+const HUSKY_PATHS = {
+  head: 'M-46,46 Q-47,10 -34,-8 L-27,-17 L-18,-48 L-6,-26 Q6,-27 14,-19 Q21,-13 30,-11 L44,-7.5 Q50,-6 49,-1.5 L43,2.5 Q34,9 24,11.5 Q12,15 8,26 Q4,37 3,46 Z',
+  farEar: 'M-33,-12 L-30,-43 L-21,-24 Z',
+  cap: 'M-50,40 Q-50,8 -34,-8 L-27,-17 L-18,-48 L-6,-26 Q6,-27 14,-19 Q17,-16.5 19.5,-13.5 Q10,-6.5 2,-5.5 Q-12,-1 -20,12 Q-26,24 -28,40 Z',
+  white: 'M15,-15 Q22,-12 30,-11 L44,-7.5 Q50,-6 49,-1.5 L43,2.5 Q34,9 24,11.5 Q12,15 8,26 Q4,37 3,48 L-22,48 Q-20,28 -13,14 Q-5,3 4,-6 Q9,-11 15,-15 Z',
+  ear: 'M-21,-21 L-17,-40 L-10,-26 Z',
+  nose: 'M43.5,-7.8 Q50,-6 49,-1.5 L44.5,-1 Q43,-4.5 43.5,-7.8 Z',
+  mouth: 'M49,-1.2 L43,2.6 Q36,6.8 28,9',
+};
+function KodaProfile({ x, y, s = 1 }) {
+  const k = HUSKY;
+  const p = HUSKY_PATHS;
   return (
-    <g key={`p${x}`} transform={`rotate(${angle} ${x} ${y})`} fill={c('ink', alpha)}>
-      <ellipse cx={x} cy={y + 2.5} rx="4.6" ry="3.8" />
-      <ellipse cx={x - 5.2} cy={y - 3} rx="1.8" ry="2.3" />
-      <ellipse cx={x - 1.8} cy={y - 5.6} rx="1.8" ry="2.4" />
-      <ellipse cx={x + 1.8} cy={y - 5.6} rx="1.8" ry="2.4" />
-      <ellipse cx={x + 5.2} cy={y - 3} rx="1.8" ry="2.3" />
-    </g>
-  );
-}
-// Koda: white face and muzzle, a charcoal cap sweeping round his eyes with
-// little white eyebrows, light grey ears with pink insides, pale icy blue
-// eyes, and his tongue out. (Fixed colours: they're his, not the theme's.)
-const KODA = { white: '#f7f8fa', line: '#c9d0d7', cap: '#30363d', ear: '#9ba4ad', pink: '#eaaab6', eye: '#d8eef9', iris: '#6aa6d6', dark: '#1d2227', tongue: '#e98ea6' };
-function Husky({ x, y, s = 1 }) {
-  const k = KODA;
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {/* ears */}
-      <path d="M-21,-8 L-19,-36 L-5,-19 Z M21,-8 L19,-36 L5,-19 Z" fill={k.ear} />
-      <path d="M-17,-13 L-17,-29 L-9,-19 Z M17,-13 L17,-29 L9,-19 Z" fill={k.pink} />
-      {/* white face */}
-      <path d="M-22,-6 Q-24,14 -12,22 Q0,30 12,22 Q24,14 22,-6 Q20,-21 0,-22 Q-20,-21 -22,-6 Z" fill={k.white} stroke={k.line} strokeWidth="0.8" />
-      {/* the charcoal cap, sweeping round each eye, with the white stripe between */}
-      <path d="M-21,-5 Q-21,-19 -7,-21.5 L-2.2,-21.5 L-2.2,-9 Q-6,-9.5 -10,-8 Q-14.5,-6 -15.5,-1.5 Q-16,2.5 -18.5,3 Q-21.5,1 -21,-5 Z" fill={k.cap} />
-      <path d="M21,-5 Q21,-19 7,-21.5 L2.2,-21.5 L2.2,-9 Q6,-9.5 10,-8 Q14.5,-6 15.5,-1.5 Q16,2.5 18.5,3 Q21.5,1 21,-5 Z" fill={k.cap} />
-      <ellipse cx="-9.5" cy="-13.5" rx="3" ry="1.8" fill={k.white} />
-      <ellipse cx="9.5" cy="-13.5" rx="3" ry="1.8" fill={k.white} />
-      {/* pale icy blue eyes */}
-      {[-8.5, 8.5].map(ex => (
-        <g key={ex}>
-          <ellipse cx={ex} cy="-3.5" rx="3.9" ry="2.7" fill={k.eye} stroke={k.dark} strokeWidth="0.8" />
-          <circle cx={ex} cy="-3.5" r="1.9" fill="none" stroke={k.iris} strokeWidth="0.9" />
-          <circle cx={ex} cy="-3.5" r="0.9" fill={k.dark} />
-          <circle cx={ex + 1} cy="-4.4" r="0.55" fill="#fff" />
-        </g>
-      ))}
-      {/* nose, smile and tongue */}
-      <path d="M-3.8,6 Q0,4 3.8,6 Q2.2,10.2 0,10.7 Q-2.2,10.2 -3.8,6 Z" fill={k.dark} />
-      <path d="M2.2,14.2 Q3.4,19.5 5.6,18.6 Q7.4,17.6 6.4,13.8 Z" fill={k.tongue} />
-      <path d="M0,10.7 v2.4 M0,13.1 Q-3.4,16.2 -7,14.6 M0,13.1 Q3.4,16.2 7,14.6" stroke={k.dark} strokeWidth="1.1" fill="none" strokeLinecap="round" />
+    <g transform={`translate(${x} ${y}) scale(${s})`} mask="url(#koda-fade)">
+      <defs>
+        <clipPath id="koda-head"><path d={p.head} /></clipPath>
+        {/* soft edges between black, grey and white, like fur */}
+        <filter id="koda-fur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" /></filter>
+      </defs>
+      <path d={p.farEar} fill={k.black} stroke={k.rim} strokeWidth="0.9" strokeLinejoin="round" />
+      <path d={p.head} fill={k.grey} />
+      <g clipPath="url(#koda-head)">
+        <path d={p.cap} fill={k.black} filter="url(#koda-fur)" />
+        <path d={p.white} fill={k.white} filter="url(#koda-fur)" />
+      </g>
+      <path d={p.head} fill="none" stroke={k.rim} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d={p.ear} fill={k.ear} opacity="0.5" />
+      {/* icy blue eye */}
+      <path d="M7.5,-11.5 Q13.5,-15.6 19.5,-12.2 Q13.5,-8.4 7.5,-11.5 Z" fill={k.eye} stroke={k.nose} strokeWidth="0.9" />
+      <circle cx="13.7" cy="-11.9" r="2" fill="none" stroke={k.iris} strokeWidth="1" />
+      <circle cx="13.7" cy="-11.9" r="0.95" fill={k.nose} />
+      <circle cx="14.6" cy="-12.8" r="0.45" fill="#fff" />
+      <path d={p.nose} fill={k.nose} />
+      <path d={p.mouth} stroke={k.nose} strokeWidth="1" fill="none" strokeLinecap="round" opacity="0.7" />
     </g>
   );
 }
 function Koda() {
   const rnd = seeded(14);
-  // Paw prints crossing the header, gently curving, left to right
-  const prints = Array.from({ length: 12 }, (_, i) => {
-    const x = 300 + i * 34 + (i > 5 ? 150 : 0);
-    const yy = 74 - 18 * Math.sin((x - 300) / 220) + (i % 2 ? -7 : 7);
-    return paw(x, yy, 80 + (i % 2 ? -8 : 8), 0.14 + 0.1 * Math.sin((i / 11) * Math.PI));
-  });
   return (
     <>
-      {Array.from({ length: 34 }, (_, i) => (
-        <circle key={i} cx={260 + rnd() * 700} cy={rnd() * H} r={rnd() < 0.3 ? 1.8 : 1.1} fill={c('bar-ice', 0.45)} className={i % 5 ? undefined : 'art-twinkle'} />
+      <defs>
+        <linearGradient id="koda-fade-grad" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0.62" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="koda-fade" maskContentUnits="userSpaceOnUse">
+          <rect x="-60" y="-60" width="130" height="110" fill="url(#koda-fade-grad)" />
+        </mask>
+        <linearGradient id="koda-aurora" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="rgb(var(--bar-storm))" stopOpacity="0" />
+          <stop offset="0.35" stopColor="rgb(var(--bar-storm))" stopOpacity="0.22" />
+          <stop offset="0.65" stopColor="rgb(var(--accent))" stopOpacity="0.2" />
+          <stop offset="1" stopColor="rgb(var(--bar-void))" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M260,48 C380,14 470,58 600,30 S820,8 960,40" stroke="url(#koda-aurora)" strokeWidth="16" fill="none" strokeLinecap="round" />
+      <path d="M300,62 C420,34 520,70 640,46 S840,26 940,52" stroke="url(#koda-aurora)" strokeWidth="7" fill="none" strokeLinecap="round" opacity="0.7" />
+      {Array.from({ length: 40 }, (_, i) => (
+        <circle key={i} cx={240 + rnd() * 720} cy={rnd() * H} r={rnd() < 0.25 ? 1.2 : 0.7} fill={c('ink', 0.4)} className={i % 6 ? undefined : 'art-twinkle'} />
       ))}
-      {prints}
-      <Husky x={600} y={52} s={1.15} />
-      <path d="M636,22 c-2.4,-3.4 -7.4,-1.2 -5.4,2.6 l5.4,5 l5.4,-5 c2,-3.8 -3,-6 -5.4,-2.6 Z" fill={c('accent', 0.4)} />
+      {/* a crescent moon */}
+      <path d="M716,14 a12,12 0 1,0 10,20 a9.5,9.5 0 1,1 -10,-20 Z" fill={c('ink', 0.32)} />
+      <KodaProfile x={600} y={52} s={1} />
     </>
   );
 }

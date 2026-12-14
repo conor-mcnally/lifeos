@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 export function Panel({ title, aside, delay = 0, editing = false, onToggleEdit, children }) {
   return (
     <section
-      className="animate-fade-in rounded-xl border border-line bg-surface p-4 shadow-[var(--card-shadow)]"
+      className="lifeos-card animate-fade-in rounded-xl p-4"
       style={{ animationDelay: `${delay}s` }}
     >
       <h2 className="mb-3 flex items-center gap-3 font-display text-sm font-semibold text-ink">

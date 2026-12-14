@@ -26,6 +26,12 @@ describe.each(THEMES.filter(t => t.id !== 'system').map(t => [t.name, t.id]))('%
   const c = colours(id);
   test('defines every colour', () => expect(NEEDED.filter(k => !c[k])).toEqual([]));
   test.each(PAIRS)('%s on %s is readable', (fg, bg) => expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5));
+  // A header backdrop (--header-bg) needs header text that reads on it
+  test('header text is readable on the header backdrop', () => {
+    if (!c['header-tone']) return;
+    expect(contrast(c['header-ink'], c['header-tone'])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c['header-muted'], c['header-tone'])).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 // The mood meter's 100 words take their colours from each theme (moodColours.js)

@@ -23,7 +23,7 @@ export default function App() {
   }, [customising]);
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="app-page min-h-screen">
       <PageArt />
       <div className="relative z-10 mx-auto flex min-h-screen max-w-[1600px] flex-col gap-5 px-6 py-5">
         <Header customising={customising} onCustomise={() => setCustomising(c => !c)} />

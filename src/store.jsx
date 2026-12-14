@@ -450,7 +450,7 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({ state, setState }), [state]);
   // A blank page for the moment it takes to load (the theme's already applied)
-  if (!state) return <div className="min-h-screen bg-page" aria-busy="true" />;
+  if (!state) return <div className="app-page min-h-screen" aria-busy="true" />;
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

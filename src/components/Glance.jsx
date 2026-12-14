@@ -132,7 +132,7 @@ export default function Glance({ customising }) {
 
   return (
     <div
-      className={`relative flex animate-fade-in flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-[var(--card-shadow)] ${customising ? 'ring-2 ring-accent/40' : ''}`}
+      className={`relative flex animate-fade-in flex-wrap items-center gap-2 lifeos-card rounded-xl px-3 py-2.5 ${customising ? 'ring-2 ring-accent/40' : ''}`}
       aria-label={copy.glance}
     >
       <SleepChip vitals={state.vitals} />

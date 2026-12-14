@@ -12,12 +12,31 @@
   /* Only body sets the text size: setting it on html too would shrink the
      rem unit that every Tailwind size is based on */
   html, body, #root {
-    @apply h-full bg-page;
+    @apply h-full;
+    background: var(--page-bg);
+    background-attachment: fixed;
   }
   body {
     @apply font-sans text-sm text-ink antialiased;
   }
 }
+
+/* The theme's page, blocks and header (see the optional extras in themes.css) */
+.app-page {
+  background: var(--page-bg);
+  background-attachment: fixed;
+}
+.lifeos-card {
+  background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box, var(--card-border) border-box;
+  border: var(--card-border-width) solid transparent;
+  box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  backdrop-filter: blur(var(--card-blur));
+}
+.app-header { padding: var(--header-pad); }
+.header-backdrop { background: var(--header-bg); }
+.header-ink { color: rgb(var(--header-ink)); }
+.header-muted { color: rgb(var(--header-muted)); }
 
 /* The mood map's bubbles (components/MoodMap.jsx): moved every frame by script */
 .mood-bubble {

@@ -3,6 +3,20 @@
    Each theme fills in the same variables. Colours are "R G B".
    To add a theme: copy a block, change the values, and add it
    to the list in src/themes.js.
+
+   Optional extras (each defaults to the plain look below). Use them
+   only where a theme really calls for it; most themes need none:
+     --header-bg       a backdrop behind the header (a gradient, an image…)
+     --header-pad      room round the header when it has a backdrop
+     --header-ink      text on that backdrop ("R G B")
+     --header-muted    quieter text on it ("R G B")
+     --header-tone     the colour behind the header's text ("R G B"), which
+                       the tests check those two against
+     --page-bg         the whole page's backdrop
+     --card-bg         the blocks' background
+     --card-border     the blocks' border: a colour or a gradient
+     --card-border-width
+     --card-blur       frosted glass behind see-through blocks, e.g. 10px
    ============================================================ */
 
 /* ── Defaults every theme starts from ──────────────────────── */
@@ -15,6 +29,16 @@
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
+
+  --header-bg:          none;
+  --header-pad:         0px;
+  --header-ink:         var(--ink);
+  --header-muted:       var(--ink-muted);
+  --page-bg:            rgb(var(--page));
+  --card-bg:            rgb(var(--surface));
+  --card-border:        rgb(var(--line));
+  --card-border-width:  1px;
+  --card-blur:          0px;
 }
 
 /* ── Light (default) ───────────────────────────────────────── */
@@ -654,6 +678,13 @@
 
   --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Exo 2', 'DM Sans', ui-sans-serif, sans-serif;
+
+  /* A sunset behind the header: dusky lilac down through pink to orange and gold */
+  --header-bg:    linear-gradient(180deg, #8a86c6 0%, #ae96d2 28%, #e3a2c4 55%, #f4b591 80%, #f8d496 100%);
+  --header-pad:   14px 20px;
+  --header-ink:   48 26 44;
+  --header-muted: 64 36 60;
+  --header-tone:  174 150 210;
   --card-shadow:  0 2px 10px -4px rgb(200 60 100 / 0.16);
 
   --radius-sm: 0.25rem;

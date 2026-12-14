@@ -21,7 +21,9 @@ function Preview({ id }) {
 
 function MiniCard({ id }) {
   return (
-    <div data-theme={id} aria-hidden className="rounded-md border border-line bg-page p-1.5">
+    <div data-theme={id} aria-hidden className="app-page overflow-hidden rounded-md border border-line p-1.5">
+      {/* the theme's header backdrop, if it has one */}
+      <div className="header-backdrop -mx-1.5 -mt-1.5 mb-1 h-2" />
       <div className="rounded border border-line bg-surface p-1.5">
         <div className="font-display text-[11px] font-semibold leading-none text-ink">Aa</div>
         <div className="mt-1 font-sans text-[9px] leading-none text-ink-muted">Habits</div>

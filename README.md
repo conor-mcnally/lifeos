@@ -43,9 +43,10 @@ What's new in each version, newest first. Installed copies (1.1.0 and later) upd
 ### Next version (not released yet)
 - **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, and a husky in profile under the aurora in the header.
 - **Whiskers:** a cat theme with attitude. "Oh, it's you", Daily Prowl, Things to Knock Off the Table, The Week, Judged, and a cat with a ball of yarn in the header.
-- **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and a retro sunset with palms in the header.
+- **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and a sunset across the whole header, dusky lilac to pink to gold, with palms and a city skyline.
 - Five more new themes. **Lilac** and **Forest** change the colours. **Cottage**, **Arcade** and **Noir** also rename things for fun, like Little Rituals, Daily Combos and Open Cases.
 - The theme picker now groups the themes: Colours, and Themed (renames things too).
+- Themes can now style more of the page when it suits them: a backdrop behind the header, its own header text colours, and the blocks' background and borders.
 - The themed themes have subtle art in the header: a flowering vine with bees in Cottage (with vines climbing down the sides of the window too), pixel hearts and coins in Arcade, rain through the blinds in Noir, mountains in Skyrim, a blinking cursor in Terminal and a ringed planet in Starship.
 - Goals is put away for now while it's redesigned. Your goals are kept.
 

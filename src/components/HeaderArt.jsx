@@ -270,44 +270,54 @@ function Palm({ x, y, s = 1, lean = 1 }) {
   );
   return (
     <g transform={`translate(${x} ${y}) scale(${s * lean} ${s})`}>
-      <path d="M0,0 Q4,26 -2,52" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M0,0 Q4,30 -2,60" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
       {[-160, -125, -95, -60, -25, 10].map((a2, i) => frond(a2, 20 + (i % 2) * 5))}
     </g>
   );
 }
 function Heist() {
+  const dusk = c('ink', 0.55);
+  // A city skyline along the horizon: [x, width, height]
+  const towers = [[632, 7, 22], [641, 9, 34], [652, 6, 28], [660, 10, 46], [672, 7, 38], [681, 5, 62], [688, 9, 44], [699, 12, 52], [713, 6, 34], [721, 9, 48], [732, 7, 30], [741, 11, 40], [754, 6, 26], [762, 9, 36], [773, 13, 30], [788, 7, 22], [797, 9, 18]];
   return (
     <>
       <defs>
-        <linearGradient id="heist-sun" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="rgb(var(--bar-gold))" />
-          <stop offset="1" stopColor="rgb(var(--accent))" />
-        </linearGradient>
+        <radialGradient id="heist-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
+        </radialGradient>
         <mask id="heist-sun-cuts" maskContentUnits="userSpaceOnUse">
-          <rect x="560" y="20" width="80" height="70" fill="#fff" />
-          {[0, 1, 2, 3, 4].map(i => <rect key={i} x="560" y={60 + i * 5.2} width="80" height={1.2 + i * 0.7} fill="#000" />)}
+          <rect x="540" y="40" width="120" height="80" fill="#fff" />
+          {[0, 1, 2, 3, 4].map(i => <rect key={i} x="540" y={84 + i * 5.5} width="120" height={1.4 + i * 0.8} fill="#000" />)}
         </mask>
       </defs>
-      <circle cx="600" cy="62" r="30" fill="url(#heist-sun)" opacity="0.55" mask="url(#heist-sun-cuts)" />
-      <line x1="430" y1="88" x2="770" y2="88" stroke={c('accent', 0.35)} strokeWidth="1" />
-      {[[470, 94, 60], [560, 98, 80], [650, 94, 70], [520, 103, 40], [690, 102, 50]].map(([x, yy, w]) => (
-        <line key={x} x1={x} y1={yy} x2={x + w} y2={yy} stroke={c('bar-storm', 0.35)} strokeWidth="1.2" strokeLinecap="round" />
-      ))}
-      <Palm x={528} y={38} s={0.95} lean={-1} />
-      <Palm x={688} y={30} s={1.1} />
-      <Palm x={712} y={44} s={0.8} />
+      {/* the sun going down, with its glow */}
+      <circle cx="600" cy="104" r="70" fill="url(#heist-glow)" opacity="0.6" />
+      <circle cx="600" cy="104" r="30" fill="#fff0c2" opacity="0.75" mask="url(#heist-sun-cuts)" />
+      {/* skyline */}
+      {towers.map(([x, w, h]) => <rect key={x} x={x} y={110 - h} width={w} height={h} rx="0.6" fill={dusk} opacity="0.42" />)}
+      {/* palms */}
+      <Palm x={470} y={56} s={1.05} lean={-1} />
+      <Palm x={500} y={66} s={0.85} lean={-1} />
+      <Palm x={850} y={50} s={1.1} />
     </>
   );
 }
 
 const ART = { heist: Heist, whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
+// Themes whose header has a backdrop (--header-bg in themes.css)
+const ON_BACKDROP = new Set(['heist']);
+
 export default function HeaderArt() {
   const [theme] = useSection('theme');
   const Art = ART[theme];
   if (!Art) return null;
+  // On a header backdrop, the art stays inside it; otherwise it spills a little
+  // above and below the header
+  const place = ON_BACKDROP.has(theme) ? 'inset-0 rounded-xl' : 'inset-x-0 -top-5 bottom-[-0.75rem]';
   return (
-    <div aria-hidden className={`header-art header-art-${theme} pointer-events-none absolute inset-x-0 -top-5 bottom-[-0.75rem] -z-10 overflow-hidden`}>
+    <div aria-hidden className={`header-art header-art-${theme} pointer-events-none absolute ${place} -z-10 overflow-hidden`}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin meet" className="h-full w-full">
         <Art />
       </svg>

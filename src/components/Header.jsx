@@ -19,12 +19,14 @@ export default function Header({ customising, onCustomise }) {
   const dateStr = `${days[time.getDay()]}, ${time.getDate()} ${months[time.getMonth()]} ${time.getFullYear()}`;
 
   return (
-    <header className="relative z-30 flex items-center justify-between gap-4">
+    <header className="app-header relative z-30 flex items-center justify-between gap-4 rounded-xl">
+      {/* The theme's header backdrop, if it has one (--header-bg); the art sits on it */}
+      <div aria-hidden className="header-backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-xl" />
       <HeaderArt />
       <div className="flex items-center gap-3">
         <AvatarPicker />
         <div>
-          <h1 className="font-display text-xl font-semibold tracking-tight text-ink">
+          <h1 className="header-ink font-display text-xl font-semibold tracking-tight">
             {hero.name ? copy.titleBeforeName(time.getHours()) : copy.titleBeforeName(time.getHours()).replace(/,?\s*$/, ' ')}
             <InlineEdit
               value={hero.name}
@@ -36,7 +38,7 @@ export default function Header({ customising, onCustomise }) {
               {hero.name || '· Add your name'}
             </InlineEdit>
           </h1>
-          <div className="text-sm text-ink-muted">
+          <div className="header-muted text-sm">
             <InlineEdit
               value={hero.title}
               onSave={title => setHero(h => ({ ...h, title }))}
@@ -66,8 +68,8 @@ export default function Header({ customising, onCustomise }) {
           <ThemePicker />
         </div>
         <div className="text-right">
-          <div className="font-display text-xl font-semibold tabular-nums text-ink">{timeStr}</div>
-          <div className="text-sm text-ink-muted">{dateStr}</div>
+          <div className="header-ink font-display text-xl font-semibold tabular-nums">{timeStr}</div>
+          <div className="header-muted text-sm">{dateStr}</div>
         </div>
       </div>
     </header>

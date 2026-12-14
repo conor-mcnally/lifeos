@@ -41,8 +41,16 @@ export function withKind(expense, kind) {
   return { ...rest, fixed: kind === 'fixed', ...(kind === 'once' ? { once: true } : {}) };
 }
 
-// A new month: varying expenses go back to £0; fixed ones and subscriptions carry over
-export const resetForNewMonth = (expense) => (expense.fixed ? expense : { ...expense, amount: 0 });
+// A new month: varying expenses go back to £0 (and forget what went into
+// them); fixed ones and subscriptions carry over
+export const resetForNewMonth = ({ adds, ...expense }) => (expense.fixed ? { ...expense, ...(adds ? { adds } : {}) } : { ...expense, amount: 0 });
+
+// Add to an expense's total, e.g. a quick shop on top of Groceries. Each
+// addition is remembered ({ date, amount }) so you can see what went in.
+export function addTo(expense, amount, date) {
+  const base = expense.adds ? expense.adds : (expense.amount ? [{ date: null, amount: Math.abs(expense.amount) }] : []);
+  return { ...expense, amount: Math.round((expense.amount - amount) * 100) / 100, adds: [...base, { date, amount }] };
+}
 
 // The expenses a new month starts with: one-offs gone, the rest reset or carried over
 export const nextMonthExpenses = (expenses) => expenses.filter(e => !e.once).map(resetForNewMonth);

@@ -92,35 +92,19 @@ function Arcade() {
   );
 }
 
-// ── Noir: light through venetian blinds, and rain ──
+// ── Noir: light through venetian blinds (the rain is on the page) ──
 function Noir() {
-  const rnd = seeded(5);
   return (
-    <>
-      <g transform="skewX(-28)">
-        {Array.from({ length: 7 }, (_, i) => <rect key={i} x={560 + i * 34} y="-10" width="16" height="140" fill={c('ink', 0.045)} />)}
-      </g>
-      {Array.from({ length: 60 }, (_, i) => {
-        const x = 240 + rnd() * 760; const yy = rnd() * 100;
-        return <line key={i} x1={x} y1={yy} x2={x - 4} y2={yy + 12} stroke={c('ink', 0.12)} strokeWidth="1" />;
-      })}
-    </>
+    <g transform="skewX(-28)">
+      {Array.from({ length: 7 }, (_, i) => <rect key={i} x={560 + i * 34} y="-10" width="16" height="140" fill={c('ink', 0.045)} />)}
+    </g>
   );
 }
 
-// ── Skyrim: stars over a faint mountain range ──
+// ── Skyrim: a few stars (the mountains and moons are on the page) ──
 function Skyrim() {
   const rnd = seeded(3);
-  const peaks = [[0, 104], [120, 70], [190, 88], [300, 46], [380, 80], [470, 58], [560, 92], [660, 40], [760, 84], [850, 54], [960, 88], [1060, 62], [1200, 96]];
-  const line = peaks.map(([x, yy], i) => `${i ? 'L' : 'M'}${x},${yy}`).join(' ');
-  return (
-    <>
-      <path d={`${line} L1200,110 L0,110 Z`} fill={c('ink', 0.05)} />
-      <path d={line} stroke={c('ink', 0.18)} strokeWidth="1.2" fill="none" />
-      {peaks.filter(([, yy]) => yy < 60).map(([x, yy]) => <path key={x} d={`M${x - 14},${yy + 12} L${x},${yy} L${x + 14},${yy + 12}`} stroke={c('ink', 0.3)} strokeWidth="1.2" fill="none" />)}
-      {Array.from({ length: 26 }, (_, i) => <circle key={i} cx={260 + rnd() * 700} cy={6 + rnd() * 34} r={rnd() < 0.2 ? 1.4 : 0.8} fill={c('accent', 0.5)} className={i % 4 ? undefined : 'art-twinkle'} />)}
-    </>
-  );
+  return Array.from({ length: 22 }, (_, i) => <circle key={i} cx={300 + rnd() * 600} cy={8 + rnd() * 70} r={rnd() < 0.2 ? 1.4 : 0.8} fill={c('accent', 0.5)} className={i % 4 ? undefined : 'art-twinkle'} />);
 }
 
 // ── Terminal: a blinking cursor (the scan lines are CSS, .header-art-terminal, so they reach the edges) ──
@@ -133,15 +117,13 @@ function Terminal() {
   );
 }
 
-// ── Starship: a starfield, a ringed planet and a shooting star ──
+// ── Starship: stars and a shooting star (the planet rises on the page) ──
 function Starship() {
   const rnd = seeded(9);
   return (
     <>
-      {Array.from({ length: 50 }, (_, i) => <circle key={i} cx={220 + rnd() * 780} cy={rnd() * H} r={rnd() < 0.15 ? 1.3 : 0.7} fill={c('ink', 0.45)} className={i % 6 ? undefined : 'art-twinkle'} />)}
-      <circle cx="760" cy="52" r="17" fill={c('accent-soft', 0.9)} stroke={c('accent', 0.4)} strokeWidth="1" />
-      <ellipse cx="760" cy="52" rx="30" ry="7" transform="rotate(-18 760 52)" fill="none" stroke={c('accent', 0.5)} strokeWidth="1.3" />
-      <line x1="430" y1="24" x2="500" y2="44" stroke={c('ink', 0.35)} strokeWidth="1" strokeLinecap="round" />
+      {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={220 + rnd() * 780} cy={rnd() * H} r={rnd() < 0.15 ? 1.3 : 0.7} fill={c('ink', 0.45)} className={i % 6 ? undefined : 'art-twinkle'} />)}
+      <line x1="470" y1="24" x2="540" y2="44" stroke={c('ink', 0.35)} strokeWidth="1" strokeLinecap="round" />
     </>
   );
 }
@@ -389,16 +371,179 @@ function HeistHorizon() {
   );
 }
 
-// Art across the page, behind the blocks: Cottage's side vines, Heist's horizon
+// ── Page scenes for the other themed themes (see PageArt) ──
+// Each is a 1200×800 picture, cropped to fill the window, behind the blocks.
+const Scene = ({ children, align = 'xMidYMid' }) => (
+  <svg viewBox="0 0 1200 800" preserveAspectRatio={`${align} slice`} className="h-full w-full">{children}</svg>
+);
+
+// Whiskers: sunbeams through a window, and a sleepy cat on the sill
+function WhiskersRoom() {
+  return (
+    <Scene>
+      {[[-80, 260], [120, 150], [300, 110]].map(([x, w], i) => (
+        <path key={i} d={`M${x},-20 L${x + w},-20 L${x + w + 520},820 L${x + 520},820 Z`} fill="#ffe6b0" opacity={0.5 - i * 0.12} />
+      ))}
+      <rect x="0" y="742" width="1200" height="58" fill={c('line-strong', 0.55)} />
+      <rect x="0" y="736" width="1200" height="8" fill={c('line-strong', 0.8)} />
+      {/* a potted plant */}
+      <path d="M150,736 L140,690 L196,690 L186,736 Z" fill={c('accent', 0.35)} />
+      {[[168, 690, -40, 60], [168, 690, -10, 74], [168, 690, 25, 66], [168, 690, 55, 50]].map(([x, y, a, len]) => (
+        <ellipse key={a} cx={x + Math.sin((a * Math.PI) / 180) * len * 0.5} cy={y - Math.cos((a * Math.PI) / 180) * len * 0.5} rx="9" ry={len * 0.5} transform={`rotate(${a} ${x + Math.sin((a * Math.PI) / 180) * len * 0.5} ${y - Math.cos((a * Math.PI) / 180) * len * 0.5})`} fill={c('success', 0.38)} />
+      ))}
+      {/* a cat curled up asleep */}
+      <g transform="translate(1010 736)" fill={c('ink', 0.32)}>
+        <path d="M-70,0 Q-74,-46 -20,-52 Q40,-56 56,-22 Q62,-6 58,0 Z" />
+        <circle cx="46" cy="-26" r="17" />
+        <path d="M34,-38 L36,-54 L46,-42 Z M52,-41 L62,-53 L60,-36 Z" />
+        <path d="M-66,-2 Q-40,10 20,-2" stroke={c('ink', 0.32)} strokeWidth="9" fill="none" strokeLinecap="round" />
+      </g>
+    </Scene>
+  );
+}
+
+// Cottage: rolling hills with wildflowers, and a little cottage
+function CottageMeadow() {
+  const rnd = seeded(31);
+  return (
+    <Scene align="xMidYMax">
+      <path d="M0,690 C180,640 330,700 520,660 S860,620 1200,672 L1200,800 L0,800 Z" fill={c('success', 0.14)} />
+      <path d="M0,740 C220,700 420,760 640,722 S980,700 1200,736 L1200,800 L0,800 Z" fill={c('success', 0.22)} />
+      {/* the cottage, with smoke from the chimney */}
+      <g transform="translate(860 640)" fill={c('ink', 0.28)}>
+        <rect x="-26" y="-22" width="52" height="30" />
+        <path d="M-34,-20 L0,-46 L34,-20 Z" />
+        <rect x="12" y="-46" width="8" height="16" />
+        <rect x="-6" y="-8" width="10" height="16" fill={c('surface', 0.6)} />
+      </g>
+      <path d="M878,588 q-10,-14 4,-26 q12,-12 0,-26" stroke={c('ink', 0.14)} strokeWidth="5" fill="none" strokeLinecap="round" />
+      {Array.from({ length: 60 }, (_, i) => {
+        const x = rnd() * 1200; const y = 735 + rnd() * 60;
+        return <circle key={i} cx={x} cy={y} r={1.6 + rnd() * 1.6} fill={c(['bar-fire', 'bar-gold', 'surface', 'bar-void'][i % 4], 0.55)} />;
+      })}
+    </Scene>
+  );
+}
+
+// Arcade: pixel stars, a neon horizon and a perspective grid floor
+function ArcadeGrid() {
+  const rnd = seeded(17);
+  const horizon = 560;
+  return (
+    <Scene align="xMidYMax">
+      {Array.from({ length: 70 }, (_, i) => {
+        const size = rnd() < 0.2 ? 4 : 2;
+        return <rect key={i} x={rnd() * 1200} y={rnd() * (horizon - 40)} width={size} height={size} fill={c(i % 3 ? 'ink' : 'bar-storm', 0.45)} className={i % 7 ? undefined : 'art-twinkle'} />;
+      })}
+      <rect x="0" y={horizon - 30} width="1200" height="60" fill={c('accent', 0.08)} />
+      <line x1="0" y1={horizon} x2="1200" y2={horizon} stroke={c('accent', 0.7)} strokeWidth="2" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const t = (i + 1) / 11;
+        const y = horizon + (800 - horizon) * t * t;
+        return <line key={`h${i}`} x1="0" y1={y} x2="1200" y2={y} stroke={c('accent', 0.32)} strokeWidth="1.2" />;
+      })}
+      {Array.from({ length: 25 }, (_, i) => {
+        const x = -600 + i * 100;
+        return <line key={`v${i}`} x1={600 + (x - 600) * 0.08} y1={horizon} x2={x} y2="800" stroke={c('accent', 0.3)} strokeWidth="1.2" />;
+      })}
+    </Scene>
+  );
+}
+
+// Noir: rain over the city at night, light through the blinds
+function NoirCity() {
+  const rnd = seeded(41);
+  const buildings = [];
+  for (let x = 0; x < 1200;) {
+    const w = 40 + rnd() * 70; const h = 80 + rnd() * 200;
+    buildings.push([x, w, h]); x += w + 4;
+  }
+  return (
+    <Scene align="xMidYMax">
+      <g transform="skewX(-28)" opacity="0.8">
+        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={700 + i * 46} y="0" width="22" height="560" fill={c('ink', 0.03)} />)}
+      </g>
+      {buildings.map(([x, w, h]) => (
+        <g key={x}>
+          <rect x={x} y={800 - h} width={w} height={h} fill="#080808" />
+          {Array.from({ length: Math.floor(h / 22) * Math.floor(w / 18) }, (_, k) => {
+            const cols = Math.floor(w / 18);
+            const wx = x + 8 + (k % cols) * 18; const wy = 800 - h + 12 + Math.floor(k / cols) * 22;
+            return rnd() < 0.1 ? <rect key={k} x={wx} y={wy} width="7" height="9" fill="#f3d9a0" opacity="0.35" /> : null;
+          })}
+        </g>
+      ))}
+      <circle cx="840" cy={800 - 190} r="5" fill={c('accent', 0.8)} />
+      {Array.from({ length: 160 }, (_, i) => {
+        const x = rnd() * 1300; const y = rnd() * 800;
+        return <line key={i} x1={x} y1={y} x2={x - 7} y2={y + 22} stroke={c('ink', 0.09)} strokeWidth="1" />;
+      })}
+    </Scene>
+  );
+}
+
+// Skyrim: stars and two moons over snowy mountains, pines and mist
+function SkyrimNight() {
+  const rnd = seeded(51);
+  const peaks = [[0, 600], [80, 520], [150, 560], [240, 430], [330, 540], [420, 480], [500, 560], [600, 410], [700, 530], [790, 470], [880, 560], [980, 440], [1080, 540], [1200, 500]];
+  const line = peaks.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+  return (
+    <Scene align="xMidYMax">
+      {Array.from({ length: 110 }, (_, i) => <circle key={i} cx={rnd() * 1200} cy={rnd() * 420} r={rnd() < 0.15 ? 1.3 : 0.7} fill="#d4dce8" opacity={0.25 + rnd() * 0.4} className={i % 10 ? undefined : 'art-twinkle'} />)}
+      <circle cx="960" cy="110" r="44" fill="#d8dfe8" opacity="0.18" />
+      <circle cx="1030" cy="150" r="20" fill="#a9c4e0" opacity="0.2" />
+      <path d={`${line} L1200,800 L0,800 Z`} fill="#141d29" />
+      {peaks.filter(([, y]) => y < 500).map(([x, y]) => <path key={x} d={`M${x - 46},${y + 40} L${x},${y} L${x + 46},${y + 40} L${x + 24},${y + 30} L${x},${y + 42} L${x - 24},${y + 30} Z`} fill="#cfdae6" opacity="0.4" />)}
+      <rect x="0" y="600" width="1200" height="70" fill="#cfdae6" opacity="0.05" />
+      <path d="M0,700 L1200,700 L1200,800 L0,800 Z" fill="#0c121a" />
+      {Array.from({ length: 34 }, (_, i) => {
+        const x = i * 36 + (i % 2) * 10; const h = 50 + (i % 4) * 16;
+        return <path key={i} d={`M${x},${700 - h} L${x - h * 0.3},${700 - h * 0.45} L${x - h * 0.18},${700 - h * 0.45} L${x - h * 0.38},${704} L${x + h * 0.38},${704} L${x + h * 0.18},${700 - h * 0.45} L${x + h * 0.3},${700 - h * 0.45} Z`} fill="#0a0f16" />;
+      })}
+    </Scene>
+  );
+}
+
+// Starship: a starfield, faint nebulae and a ringed planet rising
+function StarshipSpace() {
+  const rnd = seeded(61);
+  return (
+    <Scene>
+      <defs><filter id="nebula" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40" /></filter></defs>
+      <g filter="url(#nebula)" opacity="0.5">
+        <circle cx="260" cy="240" r="120" fill={c('bar-void', 0.25)} />
+        <circle cx="380" cy="300" r="90" fill={c('accent', 0.15)} />
+      </g>
+      {Array.from({ length: 170 }, (_, i) => <circle key={i} cx={rnd() * 1200} cy={rnd() * 800} r={rnd() < 0.1 ? 1.4 : 0.7} fill="#e2ecff" opacity={0.2 + rnd() * 0.5} className={i % 12 ? undefined : 'art-twinkle'} />)}
+      <circle cx="1080" cy="820" r="230" fill="#12203f" stroke={c('accent', 0.35)} strokeWidth="2" />
+      <ellipse cx="1080" cy="820" rx="380" ry="70" transform="rotate(-14 1080 820)" fill="none" stroke={c('accent', 0.4)} strokeWidth="3" />
+      <circle cx="840" cy="560" r="12" fill="#23345a" />
+    </Scene>
+  );
+}
+
+const PAGE_SCENES = { whiskers: WhiskersRoom, arcade: ArcadeGrid, noir: NoirCity, skyrim: SkyrimNight, starship: StarshipSpace };
+
+// Art across the page, behind the blocks: each themed theme's scene
 export function PageArt() {
   const [theme] = useSection('theme');
   if (theme === 'cottage') {
     return (
-      <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
-        <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
-        <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
-      </div>
+      <>
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-0"><CottageMeadow /></div>
+        <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
+          <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
+          <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
+        </div>
+      </>
     );
+  }
+  if (theme === 'terminal') {
+    return <div aria-hidden className="page-art-terminal pointer-events-none fixed inset-0 z-0" />;
+  }
+  const Scene2 = PAGE_SCENES[theme];
+  if (Scene2) {
+    return <div aria-hidden className="pointer-events-none fixed inset-0 z-0"><Scene2 /></div>;
   }
   if (theme === 'koda') {
     return (

@@ -73,8 +73,12 @@
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%, #000 72%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 30%, #000 72%, transparent 100%);
 }
-.header-art-terminal {
-  background: repeating-linear-gradient(to bottom, rgb(var(--accent) / 0.05) 0 1px, transparent 1px 4px);
+/* Terminal's whole page: scan lines over a faint phosphor grid */
+.page-art-terminal {
+  background:
+    repeating-linear-gradient(to bottom, rgb(var(--accent) / 0.045) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(to right, rgb(var(--accent) / 0.025) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(to bottom, rgb(var(--accent) / 0.025) 0 1px, transparent 1px 48px);
 }
 .page-art {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 260px);

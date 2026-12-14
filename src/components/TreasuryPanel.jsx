@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
-import { EVERY, every, KINDS, kindOf, monthly, monthSpend, subscriptionsTotal, withKind } from '../money';
+import { addTo, EVERY, every, KINDS, kindOf, monthly, monthSpend, subscriptionsTotal, withKind } from '../money';
 import { AddButton, DateField, InlineEdit, Modal, named, NumberField, Panel, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
@@ -182,8 +182,24 @@ function EditExpense({ expense: e, onChange, onRemove, focusId }) {
   );
 }
 
-// An expense normally: click the amount to change it
+// What's gone into an expense this month: "£86.40 on 2 Dec + £3.20 on 9 Dec"
+function breakdown(e) {
+  if (!e.adds?.length) return undefined;
+  return e.adds.map(a => `${money(a.amount)}${a.date ? ` on ${shortDay(a.date)}` : ''}`).join(' + ');
+}
+
+// An expense normally: click the amount to change it, or + to add to it
+// (varying and one-off ones, e.g. a quick shop on top of Groceries)
 function ViewExpense({ expense: e, onChange }) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const addable = kindOf(e) !== 'fixed';
+  const value = Number(draft);
+  const save = () => {
+    if (draft.trim() !== '' && Number.isFinite(value) && value > 0) onChange(addTo(e, value, dateKey(new Date())));
+    setAdding(false);
+    setDraft('');
+  };
   return (
     <div className={ROW}>
       <span className="flex min-w-0 items-center gap-2 text-ink-muted">
@@ -194,21 +210,51 @@ function ViewExpense({ expense: e, onChange }) {
           </span>
         )}
       </span>
-      <span className={`font-medium tabular-nums ${amountTone(e.amount)}`}>
-        <InlineEdit
-          type="number"
-          min={0}
-          value={Math.abs(e.amount)}
-          onSave={n => onChange({ ...e, amount: -n })}
-          label={`${e.label} amount`}
-          inputClassName="w-20 text-right"
-        >
-          {e.amount === 0 ? money(0) : `−${money(e.amount)}`}
-        </InlineEdit>
+      <span className="flex shrink-0 items-center gap-1.5">
+        {adding ? (
+          <span className="flex items-center gap-1 text-xs text-ink-muted">
+            + £
+            <TextField
+              value={draft}
+              onChange={setDraft}
+              inputMode="decimal"
+              placeholder="0.00"
+              aria-label={`Add to ${e.label}`}
+              autoFocus
+              onKeyDown={ev => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') { setAdding(false); setDraft(''); } }}
+              onBlur={save}
+              className="w-16 py-0.5 text-right text-xs tabular-nums"
+            />
+          </span>
+        ) : addable && (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            aria-label={`Add to ${e.label}`}
+            title={`Add to ${e.label} (e.g. a quick shop)`}
+            className="flex size-5 items-center justify-center rounded-full text-sm leading-none text-ink-faint transition-colors hover:bg-accent-soft hover:text-accent"
+          >
+            +
+          </button>
+        )}
+        <span className={`font-medium tabular-nums ${amountTone(e.amount)}`} title={breakdown(e)}>
+          <InlineEdit
+            type="number"
+            min={0}
+            value={Math.abs(e.amount)}
+            onSave={n => onChange(withoutAdds({ ...e, amount: -n }))}
+            label={`${e.label} amount`}
+            inputClassName="w-20 text-right"
+          >
+            {e.amount === 0 ? money(0) : `−${money(e.amount)}`}
+          </InlineEdit>
+        </span>
       </span>
     </div>
   );
 }
+// Typing a new total replaces what went into it
+const withoutAdds = ({ adds, ...e }) => e;
 
 // "Netflix, Spotify and 3 more"
 function names(subs) {

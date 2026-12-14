@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { act, Simulate } from 'react-dom/test-utils';
 import { StoreProvider } from '../store';
 import TreasuryPanel from '../components/TreasuryPanel';
-import { kindOf, monthly, monthSpend, nextMonthExpenses, resetForNewMonth, subscriptionsTotal, withKind, withSubscriptions } from '../money';
+import { addTo, kindOf, monthly, monthSpend, nextMonthExpenses, resetForNewMonth, subscriptionsTotal, withKind, withSubscriptions } from '../money';
 
 test('what each comes to a month, and the month\'s spending', () => {
   expect(monthly({ amount: 5, every: 'week' })).toBe(21.67);
@@ -130,6 +130,28 @@ test('+ Add expense works without Edit, and starts as a one-off', async () => {
   type(container.querySelector('input[aria-label="Amount"]'), '120');
   act(() => { Simulate.submit(container.querySelector('input[aria-label="Expense"]').form); });
   expect(treasury().expenses.at(-1)).toMatchObject({ label: "Eszter's presents", amount: -120, once: true, fixed: false });
-  expect(container.textContent).toContain("Eszter's presentsone-off−£120");
+  expect(container.textContent).toContain("Eszter's presentsone-off+−£120");
   expect(button('+ Add expense', container)).toBeTruthy(); // the form closed
+});
+
+test('adding to an expense, e.g. milk on top of the big shop', () => {
+  const groceries = { id: 2, label: 'Groceries', amount: -86.4, fixed: false };
+  const more = addTo(addTo(groceries, 3.2, '2026-12-09'), 12.5, '2026-12-12');
+  expect(more.amount).toBe(-102.1);
+  expect(more.adds).toEqual([{ date: null, amount: 86.4 }, { date: '2026-12-09', amount: 3.2 }, { date: '2026-12-12', amount: 12.5 }]);
+  // A new month: back to £0, and the additions are forgotten
+  expect(resetForNewMonth(more)).toEqual({ id: 2, label: 'Groceries', amount: 0, fixed: false });
+});
+
+test('+ on Groceries adds to its total, and hovering shows what went in', async () => {
+  await open();
+  act(() => container.querySelector('button[aria-label="Add to Groceries"]').click());
+  type(container.querySelector('input[aria-label="Add to Groceries"]'), '3.20');
+  act(() => { container.querySelector('input[aria-label="Add to Groceries"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  const groceries = treasury().expenses.find(e => e.label === 'Groceries');
+  expect(groceries.amount).toBe(-283.2);
+  expect(groceries.adds.map(a => a.amount)).toEqual([280, 3.2]);
+  expect(container.querySelector('[title^="£280 + £3.20 on"]')).toBeTruthy();
+  // Fixed ones (rent) don't get a +
+  expect(container.querySelector('button[aria-label="Add to Rent"]')).toBeNull();
 });

@@ -148,6 +148,11 @@
   --radius-md: 2px;
   --radius-lg: 2px;
   --radius-xl: 2px;
+
+  /* A frozen night: stars and two moons over snowy mountains and pines */
+  --page-bg:      linear-gradient(180deg, #0a0e14 0%, #0f1622 52%, #18212e 100%);
+  --card-bg:      rgb(15 22 33 / 0.88);
+  --card-blur:    8px;
 }
 
 /* ── Paper ─────────────────────────────────────────────────── */
@@ -222,6 +227,11 @@
   --radius-md: 0;
   --radius-lg: 0;
   --radius-xl: 0;
+
+  /* An old CRT: a green glow in the middle, dark edges, scan lines */
+  --page-bg:      radial-gradient(ellipse at 50% 38%, #0d1d12 0%, #07110a 55%, #030604 100%);
+  --card-bg:      rgb(10 17 12 / 0.9);
+  --card-blur:    4px;
 }
 
 /* ── Starship ──────────────────────────────────────────────── */
@@ -262,6 +272,12 @@
   --radius-md: 3px;
   --radius-lg: 4px;
   --radius-xl: 6px;
+
+  /* Deep space: stars, faint nebulae, a ringed planet rising */
+  --page-bg:      radial-gradient(ellipse at 78% 100%, #15264f 0%, #0a1126 45%, #060a18 100%);
+  --card-bg:      rgb(13 20 40 / 0.86);
+  --card-blur:    8px;
+  --card-border:  rgb(0 212 255 / 0.12);
 }
 
 /* ── Sage ──────────────────────────────────────────────────── */
@@ -484,6 +500,11 @@
   --radius-md: 0.6rem;
   --radius-lg: 0.85rem;
   --radius-xl: 1.1rem;
+
+  /* A morning meadow: linen sky down to pale green hills */
+  --page-bg:      linear-gradient(180deg, #f7f2e6 0%, #f2efe1 52%, #e5ebd6 100%);
+  --card-bg:      rgb(255 252 245 / 0.9);
+  --card-blur:    8px;
 }
 
 /* ── Arcade (themed) ───────────────────────────────────────── */
@@ -524,6 +545,12 @@
   --radius-md: 3px;
   --radius-lg: 4px;
   --radius-xl: 6px;
+
+  /* A synthwave night: deep purple to a glowing horizon over a neon grid */
+  --page-bg:      linear-gradient(180deg, #120a22 0%, #170c2d 52%, #26103f 78%, #3a1150 100%);
+  --card-bg:      rgb(28 16 50 / 0.86);
+  --card-blur:    8px;
+  --card-border:  rgb(255 84 200 / 0.18);
 }
 
 /* ── Noir (themed) ─────────────────────────────────────────── */
@@ -564,6 +591,11 @@
   --radius-md: 1px;
   --radius-lg: 2px;
   --radius-xl: 2px;
+
+  /* A rainy night in the city */
+  --page-bg:      linear-gradient(180deg, #0d0d0d 0%, #131313 60%, #1b1b1b 100%);
+  --card-bg:      rgb(24 24 24 / 0.9);
+  --card-blur:    6px;
 }
 
 /* ── Koda (themed) ─────────────────────────────────────────── */
@@ -652,6 +684,11 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.7rem;
   --radius-xl: 0.9rem;
+
+  /* An afternoon on the windowsill: warm cream light with sunbeams */
+  --page-bg:      linear-gradient(180deg, #fbf6ee 0%, #f8ecdd 58%, #f3dcc3 100%);
+  --card-bg:      rgb(255 253 249 / 0.9);
+  --card-blur:    8px;
 }
 
 /* ── Heist (themed) ────────────────────────────────────────── */

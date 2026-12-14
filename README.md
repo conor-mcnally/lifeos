@@ -73,7 +73,6 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
   - type a new task and press Enter
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
   - click a vital's number to log it, or add your sleep score on the Slumber card
-  - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
   - click the square next to your name for a profile picture: pick an animal or upload a photo (it's cropped to a small square and kept in your data)
 - **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle bar colour, and so on. Hit `Done` to go back.
@@ -282,7 +281,7 @@ Strava only shares your data with apps that you approve, and a brand-new Strava 
 3. Copy the **Client ID** and **Client Secret** into LifeOS and press **Next**.
 4. Press **Connect with Strava**. Strava opens in your browser. Press **Authorize**, then go back to LifeOS.
 
-LifeOS syncs this year's activities (and always at least the last 8 weeks) when it opens and when you come back to it, if the last sync is more than 30 minutes old. Private activities are included. Everything is kept in `~/.lifeos/strava/` (`%USERPROFILE%\.lifeos\strava` on Windows), readable only by you: your app's Client ID and Secret, the login token, and the synced activities. The secret and token are never sent to the browser. **Disconnect** in the Strava dialog forgets the login and activities, and keeps habit ticks and goal progress that were already filled in.
+LifeOS syncs this year's activities (and always at least the last 8 weeks) when it opens and when you come back to it, if the last sync is more than 30 minutes old. Private activities are included. Everything is kept in `~/.lifeos/strava/` (`%USERPROFILE%\.lifeos\strava` on Windows), readable only by you: your app's Client ID and Secret, the login token, and the synced activities. The secret and token are never sent to the browser. **Disconnect** in the Strava dialog forgets the login and activities, and keeps habit ticks that were already filled in.
 
 ## Spotify
 

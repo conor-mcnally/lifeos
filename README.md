@@ -74,9 +74,10 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
   - click or drag a goal's progress bar to set it
   - click your name, your title or the motto to change them
   - click the square next to your name for a profile picture: pick an animal or upload a photo (it's cropped to a small square and kept in your data)
-- **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle task priority and bar colour, and so on. Hit `Done` to go back.
+- **Everything else**: hit `Edit` in a panel's title bar. From there you can rename, add and remove items, change targets, set the current schedule block, cycle bar colour, and so on. Hit `Done` to go back.
 - **Today at a glance**: a strip under the header with last night's sleep, the weather, what's on now or next, habits done today, urgent tasks and your nearest countdown. Hide it or bring it back in Customise.
 - **Weather**: pick your town (or use your location) the first time; it shows now, the next 12 hours and 3 days, from [Open-Meteo](https://open-meteo.com) (free, no account; only the place is sent). Edit changes the place.
+- **Tasks**: type one, then `Enter` to add it. To set its priority as you go, press `Tab` and use `↑ ↓` (or `1` `2` `3`) before `Enter`. Click any task's priority to change it from a menu.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
 - **Strava** (optional module, add it with Customise): this week's distance, time and activities against last week, distance per week for the last 8 weeks, your 5 latest activities with pace or speed, and your total for the year. Edit switches between kilometres and miles. See [Strava](#strava) to connect it.
 - **Mood** (optional module, add it with Customise): tap a face for how you feel today, with an optional note; shows the last 7 days and the week's average.
@@ -156,6 +157,7 @@ src/
     ui.jsx                 ← shared Panel, ProgressBar, form fields
     Header.jsx             ← live clock + title
     AvatarPicker.jsx       ← your profile picture and its picker
+    PriorityPicker.jsx     ← a task's priority: pill + menu, arrow keys to change
     WeatherPanel.jsx       ← forecast (Open-Meteo)
     CountdownsPanel.jsx    ← days until your dates
     HabitsPanel.jsx        ← weekly habit tracker

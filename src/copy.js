@@ -34,7 +34,7 @@ export const PLAIN = {
   newCountdown:'New countdown',
 
   tasks:       'Tasks',
-  newTaskHint: 'Add a task and press Enter',
+  newTaskHint: 'Add a task…',
 
   goals:       'Goals',
   addGoal:     'Add goal',

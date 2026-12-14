@@ -130,9 +130,10 @@ const FIELD =
   'min-w-0 rounded-md border border-line-strong bg-surface px-2 py-1 text-sm text-ink outline-none ' +
   'placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/20';
 
-export function TextField({ value, onChange, className = '', ...props }) {
+export const TextField = React.forwardRef(function TextField({ value, onChange, className = '', ...props }, ref) {
   return (
     <input
+      ref={ref}
       type="text"
       value={value}
       onChange={e => onChange(e.target.value)}
@@ -140,7 +141,7 @@ export function TextField({ value, onChange, className = '', ...props }) {
       {...props}
     />
   );
-}
+});
 
 // Native time picker; value is "HH:MM" (24-hour) or "".
 export function TimeField({ value, onChange, className = '', ...props }) {

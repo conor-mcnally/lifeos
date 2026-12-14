@@ -1,41 +1,31 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useCopy } from '../copy';
 import { useList } from '../store';
 import { Panel, RemoveButton, TextField } from './ui';
-
-const PRIORITIES = ['urgent', 'soon', 'low'];
-
-const BADGE = {
-  urgent: 'bg-danger-soft text-danger',
-  soon:   'bg-warn-soft text-warn',
-  low:    'bg-subtle text-ink-muted',
-  done:   'bg-success-soft text-success',
-};
-
-const BADGE_CLASS = 'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize';
+import PriorityPicker, { BADGE_CLASS, PRIORITY_IDS } from './PriorityPicker';
 
 export default function QuestsPanel() {
   const [quests, { add, update, remove, setAll }] = useList('quests');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const [draftPriority, setDraftPriority] = useState('soon'); // kept for the next task too
+  const input = useRef(null);
   const copy = useCopy();
 
   const doneCount = quests.filter(q => q.done).length;
 
   const sorted = [...quests].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
-    return PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority);
+    return PRIORITY_IDS.indexOf(a.priority) - PRIORITY_IDS.indexOf(b.priority);
   });
 
-  const cyclePriority = (q) =>
-    update(q.id, { priority: PRIORITIES[(PRIORITIES.indexOf(q.priority) + 1) % PRIORITIES.length] });
-
   const addQuest = (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     const label = draft.trim();
-    if (!label) return;
-    add({ label, priority: 'soon', done: false });
+    if (!label) { input.current?.focus(); return; }
+    add({ label, priority: draftPriority, done: false });
     setDraft('');
+    input.current?.focus(); // ready for the next one
   };
 
   return (
@@ -69,14 +59,7 @@ export default function QuestsPanel() {
                   aria-label="Task"
                   className="flex-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => cyclePriority(quest)}
-                  title="Change priority"
-                  className={`${BADGE_CLASS} ${BADGE[quest.priority]} ring-1 ring-inset ring-line-strong hover:opacity-80`}
-                >
-                  {quest.priority}
-                </button>
+                <PriorityPicker value={quest.priority} onChange={priority => update(quest.id, { priority })} label={`Priority of "${quest.label}"`} />
                 <RemoveButton label={quest.label} onClick={() => remove(quest.id)} />
               </>
             ) : (
@@ -84,23 +67,31 @@ export default function QuestsPanel() {
                 <div className={`flex-1 text-sm ${quest.done ? 'text-ink-faint line-through' : 'text-ink'}`}>
                   {quest.label}
                 </div>
-                <div className={`${BADGE_CLASS} ${BADGE[quest.done ? 'done' : quest.priority]}`}>
-                  {quest.done ? 'done' : quest.priority}
-                </div>
+                {quest.done
+                  ? <div className={`${BADGE_CLASS} bg-success-soft text-success`}>Done</div>
+                  : <PriorityPicker value={quest.priority} onChange={priority => update(quest.id, { priority })} label={`Priority of "${quest.label}"`} />}
               </>
             )}
           </div>
         ))}
       </div>
 
+      {/* Type the task, Tab to the priority, ↑ ↓ to change it, Enter to add */}
       <form onSubmit={addQuest} className="mt-3">
-        <TextField
-          value={draft}
-          onChange={setDraft}
-          placeholder={copy.newTaskHint}
-          aria-label="New task"
-          className="w-full"
-        />
+        <div className="flex items-center gap-2">
+          <TextField
+            ref={input}
+            value={draft}
+            onChange={setDraft}
+            placeholder={copy.newTaskHint}
+            aria-label="New task"
+            className="min-w-0 flex-1"
+          />
+          <PriorityPicker value={draftPriority} onChange={setDraftPriority} onEnter={addQuest} label="New task's priority" />
+        </div>
+        <p className={`mt-1 h-4 text-[11px] text-ink-faint transition-opacity ${draft.trim() ? 'opacity-100' : 'opacity-0'}`} aria-hidden>
+          <kbd className="font-sans">Enter</kbd> to add · <kbd className="font-sans">Tab</kbd> then <kbd className="font-sans">↑ ↓</kbd> for priority
+        </p>
       </form>
 
       {editing && doneCount > 0 && (

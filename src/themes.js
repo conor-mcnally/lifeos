@@ -31,7 +31,7 @@ export const THEMES = [
       newCountdown:'New prophecy',
 
       tasks:       'Active Quests',
-      newTaskHint: 'Add a quest and press Enter',
+      newTaskHint: 'Add a quest…',
 
       goals:       'Long Campaigns',
       addGoal:     'Add campaign',
@@ -78,7 +78,7 @@ export const THEMES = [
       newCountdown:'new_countdown',
 
       tasks:       'todo.txt',
-      newTaskHint: 'type a task, press enter',
+      newTaskHint: 'new task…',
 
       goals:       'goals --progress',
       addGoal:     'add goal',
@@ -120,7 +120,7 @@ export const THEMES = [
       newCountdown:'New countdown',
 
       tasks:       'Active Missions',
-      newTaskHint: 'Log a mission and press Enter',
+      newTaskHint: 'Log a mission…',
 
       goals:       'Long-Range Objectives',
       addGoal:     'Add objective',

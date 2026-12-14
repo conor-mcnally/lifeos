@@ -12,7 +12,7 @@ let container;
 let root;
 let server;
 const flush = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
-const dialog = () => container.querySelector('[role="dialog"][aria-labelledby="backup-dialog-title"]');
+const dialog = () => document.querySelector('[role="dialog"][aria-labelledby="backup-dialog-title"]');
 const button = (scope, text) => [...scope.querySelectorAll('button')].find(b => b.textContent.trim() === text);
 
 beforeEach(async () => {

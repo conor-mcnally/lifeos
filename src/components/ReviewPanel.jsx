@@ -10,6 +10,7 @@ import { addDays, dateKey, useNow } from '../time';
 import { MOODS } from './MoodPanel';
 import { wordInfo } from '../moodmeter';
 import { paint, useMoodTheme } from '../moodColours';
+import { monthSpend } from '../money';
 import { Panel } from './ui';
 
 // A look back over the last 7 days (or earlier weeks), compared with the week
@@ -153,7 +154,7 @@ function HealthSection({ now, before, stepTarget }) {
 
 function MoneySection({ treasury, keys }) {
   const paid = treasury.pay.reduce((s, p) => s + p.amount, 0);
-  const spent = treasury.expenses.reduce((s, e) => s + e.amount, 0);
+  const spent = monthSpend(treasury);
   const inWindow = treasury.pay.filter(p => keys.includes(p.date)).reduce((s, p) => s + p.amount, 0);
   return (
     <div className="grid grid-cols-3 gap-2">

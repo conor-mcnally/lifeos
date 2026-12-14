@@ -1,34 +1,48 @@
-// Expenses that list what's in them, e.g. Subscriptions → Netflix, Spotify, gym.
-// An expense with `items` has its amount worked out from them:
-//   items: [{ id, label, amount (positive), yearly? }]
-// A yearly item (e.g. Amazon Prime, £95 a year) counts as a twelfth each month.
-// `amount` is still saved on the expense (negative, like every expense), so
-// everything that adds up expenses keeps working.
+// Subscriptions: each one by name, with how often it's charged. Kept in
+// treasury.subscriptions (carried over every month) and added to the month's
+// spending as a monthly cost:
+//   { id, label, amount (positive, per charge), every: 'week' | '2weeks' | 'month' | '3months' | 'year' }
+
+export const EVERY = [
+  { id: 'week',    label: 'Weekly',         short: '/wk',  perMonth: 52 / 12 },
+  { id: '2weeks',  label: 'Every 2 weeks',  short: '/2wk', perMonth: 26 / 12 },
+  { id: 'month',   label: 'Monthly',        short: '/mo',  perMonth: 1 },
+  { id: '3months', label: 'Every 3 months', short: '/3mo', perMonth: 1 / 3 },
+  { id: 'year',    label: 'Yearly',         short: '/yr',  perMonth: 1 / 12 },
+];
+const BY_ID = Object.fromEntries(EVERY.map(e => [e.id, e]));
+export const every = (sub) => BY_ID[sub.every] ?? BY_ID.month;
 
 const pence = (n) => Math.round(n * 100) / 100;
 
-// What an item costs a month
-export const monthly = (item) => pence(item.yearly ? item.amount / 12 : item.amount);
+// What a subscription costs a month (a weekly £5 is about £21.67)
+export const monthly = (sub) => pence((Number(sub.amount) || 0) * every(sub).perMonth);
 
-// The expense's amount for these items (negative)
-export const itemsTotal = (items) => -pence(items.reduce((s, i) => s + monthly(i), 0)) || 0;
+// All of them, a month (positive)
+export const subscriptionsTotal = (subs) => pence((subs ?? []).reduce((s, x) => s + monthly(x), 0));
 
-// The expense with new items and the amount to match
-export const withItems = (expense, items) => ({ ...expense, items, amount: itemsTotal(items) });
+// The month's spending: expenses (negative) plus subscriptions
+export const monthSpend = (treasury) =>
+  pence(treasury.expenses.reduce((s, e) => s + e.amount, 0) - subscriptionsTotal(treasury.subscriptions));
 
-// Start listing what's in an expense. What it already costs goes in as "Not
-// listed yet", so the total doesn't jump; remove it once everything's listed.
-export function startListing(expense, newId) {
-  const items = expense.amount !== 0
-    ? [{ id: newId(), label: 'Not listed yet', amount: Math.abs(expense.amount) }]
-    : [];
-  return withItems(expense, items);
+// A new month: varying expenses go back to £0; fixed ones and subscriptions carry over
+export const resetForNewMonth = (expense) => (expense.fixed ? expense : { ...expense, amount: 0 });
+
+// Older data: subscriptions were one expense called "Subscriptions" (whose
+// amount you totalled yourself). It becomes the subscriptions list, its total
+// kept as "Not listed yet" until each one's added, so the month's numbers
+// don't jump.
+export function withSubscriptions(treasury, newId) {
+  if (Array.isArray(treasury.subscriptions)) return treasury;
+  const isSubs = (e) => /^\s*subscriptions?\s*$/i.test(e.label ?? '');
+  const old = treasury.expenses.filter(isSubs);
+  const subscriptions = old.flatMap(e => (Array.isArray(e.items)
+    ? e.items.map(i => ({ id: i.id ?? newId(), label: i.label, amount: i.amount, every: i.yearly ? 'year' : 'month' }))
+    : e.amount !== 0 ? [{ id: newId(), label: 'Not listed yet', amount: Math.abs(e.amount), every: 'month' }] : []));
+  return {
+    ...treasury,
+    // (any other expense that listed items keeps just its total)
+    expenses: treasury.expenses.filter(e => !isSubs(e)).map(({ items, ...e }) => e),
+    subscriptions,
+  };
 }
-
-// Back to a single amount (keeps the total)
-export const stopListing = ({ items, ...expense }) => expense;
-
-// A new month: amounts that vary go back to £0, item by item too
-export const resetForNewMonth = (expense) => (expense.fixed
-  ? expense
-  : { ...expense, amount: 0, ...(expense.items ? { items: expense.items.map(i => ({ ...i, amount: 0 })) } : {}) });

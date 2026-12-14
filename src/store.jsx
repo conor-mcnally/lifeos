@@ -11,7 +11,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
-import { resetForNewMonth } from './money';
+import { resetForNewMonth, withSubscriptions } from './money';
 import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'lifeos';
@@ -142,6 +142,9 @@ function migrate(state, savedVersion) {
   // v4 → v5: the starting text dropped its Skyrim wording (expenses here,
   // so the `fixed` lookup below finds them by their new names)
   treasury = { ...treasury, expenses: retext(treasury.expenses, RETEXT.expenses) };
+
+  // Subscriptions became their own list (they were one "Subscriptions" expense)
+  treasury = withSubscriptions(treasury, newId);
 
   // Paydays gained a `source` (Pay, Tips, Gift…); older ones were all pay
   if (treasury.pay.some(p => !p.source)) {

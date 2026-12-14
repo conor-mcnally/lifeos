@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // ── Panel ──────────────────────────────────────────────────
 // Card shared by every dashboard section.
@@ -291,6 +292,9 @@ export function ErrorText({ children }) {
 }
 
 // Centred dialog over a dimmed page. Closes on ×, Escape or a click outside.
+// Drawn at the end of the page (a portal), so it covers the whole window even
+// when opened from inside a block (a block's fade-in would otherwise shrink
+// the dimmed overlay to the block).
 export function Modal({ open, onClose, title, id, className = 'max-w-sm', children }) {
   useEffect(() => {
     if (!open) return undefined;
@@ -300,7 +304,7 @@ export function Modal({ open, onClose, title, id, className = 'max-w-sm', childr
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
       onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
@@ -324,7 +328,8 @@ export function Modal({ open, onClose, title, id, className = 'max-w-sm', childr
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

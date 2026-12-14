@@ -76,20 +76,21 @@ export const CAMPAIGNS = [
 // pay: each payday this month, e.g. { id, date: "2026-12-04", amount: 780 }.
 //   Starts empty every month (past months are kept in the archive).
 // expenses: amounts are negative.
-//   fixed: true  → same every month (rent, subscriptions), carried over as-is
+//   fixed: true  → same every month (rent), carried over as-is
 //   fixed: false → varies (shopping), reset to £0 each month
-//   items: optional list of what's in it; then amount is their total (see money.js)
+// subscriptions: each one by name, carried over every month. amount is per
+//   charge; every: 'week' | '2weeks' | 'month' | '3months' | 'year' (see money.js)
 export const TREASURY = {
   pay: [],
   expenses: [
     { id: 1, label: "Rent",                amount: -900, fixed: true  },
     { id: 2, label: "Groceries",           amount: -280, fixed: false },
-    { id: 3, label: "Subscriptions",       amount: -33.47, fixed: true, items: [
-      { id: 31, label: "Netflix",          amount: 10.99 },
-      { id: 32, label: "Spotify",          amount: 11.99 },
-      { id: 33, label: "iCloud",           amount: 2.99 },
-      { id: 34, label: "Amazon Prime",     amount: 90, yearly: true },
-    ] },
+  ],
+  subscriptions: [
+    { id: 31, label: "Netflix",            amount: 10.99, every: "month" },
+    { id: 32, label: "Spotify",            amount: 11.99, every: "month" },
+    { id: 33, label: "iCloud",             amount: 2.99,  every: "month" },
+    { id: 34, label: "Amazon Prime",       amount: 95,    every: "year"  },
   ],
 };
 

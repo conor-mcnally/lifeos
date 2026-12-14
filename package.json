@@ -22,7 +22,10 @@
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js",
     "previews": "playwright install chromium && node scripts/previews/run.mjs",
-    "icon": "node scripts/icon.mjs"
+    "icon": "node scripts/icon.mjs",
+    "site": "node scripts/site/build.mjs",
+    "site:shots": "node scripts/site/shots.mjs",
+    "demo": "vite --mode demo"
   },
   "browserslist": {
     "production": [

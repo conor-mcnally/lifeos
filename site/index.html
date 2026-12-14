@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeOS · your whole life, one calm screen</title>
+  <meta name="description" content="LifeOS is a free personal dashboard for Mac and Windows: habits, health, schedule, tasks, goals, money and mood, filled in by Garmin, Strava and Spotify. Your data stays on your computer." />
+  <meta property="og:title" content="LifeOS · your whole life, one calm screen" />
+  <meta property="og:description" content="A free personal dashboard for Mac and Windows. Habits, health, schedule, money and mood in one place, and it all stays on your computer." />
+  <meta property="og:image" content="img/dashboard-light.jpg" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28" /> LifeOS</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#themes">Themes</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/conor-mcnally/lifeos" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn btn-small" href="demo/">Try the demo</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ── Hero ─────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="wrap hero-text">
+      <p class="eyebrow">Free for Mac and Windows</p>
+      <h1>Your whole life,<br />one calm screen.</h1>
+      <p class="lede">
+        LifeOS is a personal dashboard that lives on your desktop. Habits, health, your day, tasks, goals, money and
+        mood sit side by side, and your Garmin, Strava and Spotify fill it in for you. All of it is kept on your
+        computer, not in someone else's cloud.
+      </p>
+      <div class="cta">
+        <a class="btn btn-big" href="#download" data-primary-download>Download LifeOS</a>
+        <a class="btn btn-big btn-ghost" href="demo/">Try the live demo <span aria-hidden>→</span></a>
+      </div>
+      <p class="fineprint" data-version-line>Free · updates itself · Mac (Apple silicon and Intel) and Windows</p>
+    </div>
+
+    <div class="wrap">
+      <figure class="window" aria-label="The LifeOS dashboard">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>LifeOS</span></div>
+        <div class="shots" data-shots>
+          <img src="img/dashboard-light.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Light theme: weather, habits, today's schedule, the weekly review" class="on" data-theme="light" />
+          <img src="img/dashboard-dark.jpg" width="2880" height="1800" alt="The dashboard in the Dark theme" loading="lazy" data-theme="dark" />
+          <img src="img/dashboard-paper.jpg" width="2880" height="1800" alt="The dashboard in the Paper theme" loading="lazy" data-theme="paper" />
+          <img src="img/dashboard-sage.jpg" width="2880" height="1800" alt="The dashboard in the Sage theme" loading="lazy" data-theme="sage" />
+          <img src="img/dashboard-skyrim.jpg" width="2880" height="1800" alt="The dashboard in the Skyrim theme" loading="lazy" data-theme="skyrim" />
+          <img src="img/dashboard-terminal.jpg" width="2880" height="1800" alt="The dashboard in the Terminal theme" loading="lazy" data-theme="terminal" />
+        </div>
+      </figure>
+      <div class="theme-chips" role="group" aria-label="See it in another theme">
+        <button type="button" aria-pressed="true" data-show="light"><i style="--a:#4f46e5;--b:#f5f5f4"></i>Light</button>
+        <button type="button" aria-pressed="false" data-show="dark"><i style="--a:#818cf8;--b:#1c1917"></i>Dark</button>
+        <button type="button" aria-pressed="false" data-show="paper"><i style="--a:#9a3426;--b:#f4efe4"></i>Paper</button>
+        <button type="button" aria-pressed="false" data-show="sage"><i style="--a:#34704e;--b:#f1f4ee"></i>Sage</button>
+        <button type="button" aria-pressed="false" data-show="skyrim"><i style="--a:#6aaad8;--b:#0b0f15"></i>Skyrim</button>
+        <button type="button" aria-pressed="false" data-show="terminal"><i style="--a:#39ff78;--b:#050906"></i>Terminal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Works with ───────────────────────────────────── -->
+  <section class="works wrap" aria-label="Works with">
+    <span>Fills itself in from</span>
+    <ul>
+      <li>Garmin</li><li>Strava</li><li>Spotify</li><li>Apple Calendar</li><li>Google and Outlook calendars</li><li>Live weather</li>
+    </ul>
+  </section>
+
+  <!-- ── Features ─────────────────────────────────────── -->
+  <section id="features" class="features">
+
+    <article class="feature wrap">
+      <div class="feature-text">
+        <p class="kicker">Habits</p>
+        <h2>Small things, every day, counted.</h2>
+        <p>Tick a habit off and its streak grows. Each one gets an emoji picked from its name, the week runs Monday to Sunday, and "done today" is one click. Link a habit to Strava and your runs tick it for you.</p>
+        <ul class="ticks">
+          <li>Streaks that carry across weeks</li>
+          <li>Today at a glance: sleep, weather, what's next, what's left</li>
+          <li>Duolingo and Chess.com streaks alongside your own</li>
+        </ul>
+      </div>
+      <div class="feature-media"><img src="img/habits.png" width="774" height="1126" loading="lazy" alt="The Habits block: six habits with streaks, this week's days and Done today buttons" /></div>
+    </article>
+
+    <article class="feature wrap flip">
+      <div class="feature-text">
+        <p class="kicker">Health</p>
+        <h2>Your watch does the logging.</h2>
+        <p>Connect Garmin and steps, sleep and sleep score fill themselves in, with resting heart rate, HRV, Body Battery, stress and active calories underneath. No watch? Log water, calories and the rest yourself in a tap.</p>
+      </div>
+      <div class="feature-media"><img src="img/health.png" width="774" height="892" loading="lazy" alt="The Health block: steps and sleep from Garmin, water and calories, resting heart rate, HRV and Body Battery" /></div>
+    </article>
+
+    <article class="feature wrap">
+      <div class="feature-text">
+        <p class="kicker">Weekly review</p>
+        <h2>A week in review, with patterns you'd miss.</h2>
+        <p>Every week lines up against the one before: sleep, when you fell asleep and woke up, habits, health, money and mood. Insights look across your whole history for things like "when you fall asleep before 23:30, your sleep score averages 81, against 68 when it's later".</p>
+        <p class="note">Patterns in your own data, not proof. They get sharper as your history grows.</p>
+      </div>
+      <div class="feature-media tall"><img src="img/review.png" width="774" height="2800" loading="lazy" alt="The Weekly review: sleep scores per night, habit hit rate, health, money, mood words and insights" /></div>
+    </article>
+
+    <article class="feature wrap flip">
+      <div class="feature-text">
+        <p class="kicker">Mood</p>
+        <h2>More than a smiley face.</h2>
+        <p>Pick how you feel from the mood meter: 100 words on a map, from tense to upbeat to calm to low, strongest in the corners. Move your mouse over it and the map glides with you, then click a word. It takes its colours from your theme, and the weekly review shows the words you felt most.</p>
+      </div>
+      <div class="feature-media"><img src="img/mood.png" width="1160" height="996" loading="lazy" alt="The mood map in the Dark theme: the word Lively enlarged in the middle, surrounded by other feelings" /></div>
+    </article>
+
+    <article class="feature wrap">
+      <div class="feature-text">
+        <p class="kicker">Strava and Spotify</p>
+        <h2>Your training and your soundtrack.</h2>
+        <p><strong>Strava:</strong> this week against last, distance per week, your latest runs and rides with pace, and your year so far. Goals like "run 2,000 km this year" fill themselves in.</p>
+        <p><strong>Spotify:</strong> what's playing now, how much you listened each day this week against last, your top artists and tracks, and when you listen most.</p>
+      </div>
+      <div class="feature-media pair">
+        <img src="img/strava.png" width="774" height="1144" loading="lazy" alt="The Strava block: this week's distance and time, weekly distance bars and recent runs" />
+        <img src="img/spotify.png" width="1160" height="1412" loading="lazy" alt="The Spotify block in the Dark theme: listening now, this week's listening, plays per day and top artists" />
+      </div>
+    </article>
+
+    <article class="feature wrap flip">
+      <div class="feature-text">
+        <p class="kicker">Money</p>
+        <h2>What's left this month, at a glance.</h2>
+        <p>Log pay as it lands, keep fixed costs like rent rolling over, and reset the everyday ones each month. Add each subscription with how often it's charged, weekly to yearly, and LifeOS works out what they really cost you a month.</p>
+      </div>
+      <div class="feature-media pair">
+        <img src="img/money.png" width="774" height="892" loading="lazy" alt="The Money block: pay in, expenses, subscriptions and what's left this month" />
+        <img src="img/subscriptions.png" width="1152" height="984" loading="lazy" alt="The Subscriptions window: each subscription with its price, how often it's charged and what it comes to a month" />
+      </div>
+    </article>
+
+    <article class="feature wrap">
+      <div class="feature-text">
+        <p class="kicker">Your day</p>
+        <h2>Plan the day, then the week.</h2>
+        <p>Set out your routine and see your iCloud, Google or Outlook calendars beside it, with a line for now. Tasks sort themselves by priority: type one, press Tab, pick a priority with the arrow keys and press Enter.</p>
+      </div>
+      <div class="feature-media pair">
+        <img src="img/schedule-week.png" width="1160" height="1404" loading="lazy" alt="The Schedule block's week view: a routine laid out across seven days" />
+        <img src="img/tasks.png" width="1160" height="782" loading="lazy" alt="The Tasks block with a priority menu open: Urgent, Soon and Low" />
+      </div>
+    </article>
+
+    <div class="wrap mini-grid">
+      <div class="mini"><img src="img/goals.png" width="774" height="512" loading="lazy" alt="The Goals block: four goals with progress bars" /><h3>Goals</h3><p>Progress bars for the big things, some filled in by Strava.</p></div>
+      <div class="mini"><img src="img/avatar.png" width="1040" height="800" loading="lazy" alt="Choosing a profile picture: a grid of animals" /><h3>Make it yours</h3><p>Pick an animal or a photo, rename things, and arrange the blocks however you like.</p></div>
+      <div class="mini text-only">
+        <h3>Also in the box</h3>
+        <ul class="ticks">
+          <li>Countdowns to birthdays and trips</li>
+          <li>Live weather for your town</li>
+          <li>Automatic backups to a folder you choose</li>
+          <li>Updates itself, with your data kept</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Themes ───────────────────────────────────────── -->
+  <section id="themes" class="band">
+    <div class="wrap">
+      <h2 class="center">Ten themes. A few of them silly.</h2>
+      <p class="center sub">Light and Dark, warm Paper and Mocha, soft Sage and Rose, and three that rename everything: Skyrim (Active Quests), Terminal (<code>todo.txt</code>) and Starship (Crew Morale). Every theme is checked for readable text.</p>
+      <div class="theme-grid">
+        <figure><img src="img/dashboard-dark.jpg" width="2880" height="1800" loading="lazy" alt="Dark theme" /><figcaption>Dark</figcaption></figure>
+        <figure><img src="img/dashboard-paper.jpg" width="2880" height="1800" loading="lazy" alt="Paper theme" /><figcaption>Paper</figcaption></figure>
+        <figure><img src="img/dashboard-sage.jpg" width="2880" height="1800" loading="lazy" alt="Sage theme" /><figcaption>Sage</figcaption></figure>
+        <figure><img src="img/dashboard-skyrim.jpg" width="2880" height="1800" loading="lazy" alt="Skyrim theme" /><figcaption>Skyrim</figcaption></figure>
+        <figure><img src="img/dashboard-terminal.jpg" width="2880" height="1800" loading="lazy" alt="Terminal theme" /><figcaption>Terminal</figcaption></figure>
+        <figure><img src="img/dashboard-light.jpg" width="2880" height="1800" loading="lazy" alt="Light theme" /><figcaption>Light</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Privacy ──────────────────────────────────────── -->
+  <section id="privacy" class="wrap privacy">
+    <div>
+      <p class="kicker">Privacy</p>
+      <h2>Yours, on your computer.</h2>
+      <p>There's no LifeOS account and no LifeOS server. Your dashboard is a file in your home folder that only you can read.</p>
+    </div>
+    <ul class="cards">
+      <li><strong>No account, no tracking</strong><span>Nothing to sign up for, and nothing reports what you do.</span></li>
+      <li><strong>Straight to the source</strong><span>Garmin, Strava and Spotify talk to your computer directly. Your logins never leave it.</span></li>
+      <li><strong>What goes online</strong><span>The weather for your town, checks for updates, and the services you choose to connect.</span></li>
+      <li><strong>Backed up, and portable</strong><span>Automatic backups to a folder you pick, and export everything any time.</span></li>
+    </ul>
+  </section>
+
+  <!-- ── Download ─────────────────────────────────────── -->
+  <section id="download" class="band">
+    <div class="wrap">
+      <h2 class="center">Get LifeOS</h2>
+      <p class="center sub" data-version-sub>Free. Pick the file for your computer.</p>
+      <div class="downloads">
+        <div class="dl">
+          <h3>Mac</h3>
+          <a class="btn btn-big" data-asset="arm64.dmg" href="https://github.com/conor-mcnally/lifeos/releases/latest">Apple silicon (M1 and later)</a>
+          <a class="btn btn-ghost" data-asset="intel.dmg" href="https://github.com/conor-mcnally/lifeos/releases/latest">Intel Mac</a>
+          <p class="note">Not sure? Apple menu → About This Mac. "Chip: Apple M…" means Apple silicon.</p>
+        </div>
+        <div class="dl">
+          <h3>Windows</h3>
+          <a class="btn btn-big" data-asset="exe" href="https://github.com/conor-mcnally/lifeos/releases/latest">Windows 10 and 11</a>
+          <p class="note">One click installs it and opens it.</p>
+        </div>
+      </div>
+      <details class="first-open">
+        <summary>Opening it the first time</summary>
+        <p>LifeOS is a small independent app, not from the App Store, so your computer asks once before opening it.</p>
+        <p><strong>Mac:</strong> drag LifeOS into Applications and open it. When macOS says it can't check the app, click Done, then go to System Settings → Privacy &amp; Security and click <em>Open Anyway</em>.</p>
+        <p><strong>Windows:</strong> if a blue box says "Windows protected your PC", click <em>More info</em>, then <em>Run anyway</em>.</p>
+        <p>After that, LifeOS updates itself: a "Restart to update" button appears when there's a new version.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="brand" href="#top"><img src="icon.svg" alt="" width="22" height="22" /> LifeOS</a>
+    <span>The code is on <a href="https://github.com/conor-mcnally/lifeos" rel="noopener">GitHub</a> · <a href="https://github.com/conor-mcnally/lifeos/releases" rel="noopener">Releases</a> · <a href="https://github.com/conor-mcnally/lifeos/issues" rel="noopener">Report a problem</a></span>
+    <span class="muted">Screenshots and the demo use made-up data.</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

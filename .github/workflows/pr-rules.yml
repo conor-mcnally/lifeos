@@ -1,0 +1,27 @@
+# Pull request rules: a picture of anything you can see change, no version
+# bump, no private files. Runs again when the description is edited, so adding
+# a GIF to the description is enough to turn it green.
+name: Pull request rules
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Pull request rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the pull request
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/pr-rules.mjs

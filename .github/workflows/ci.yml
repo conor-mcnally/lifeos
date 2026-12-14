@@ -1,0 +1,63 @@
+# Checks every pull request (and every push to main) before it can merge.
+# All of these must pass; see CONTRIBUTING.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Unit and component tests, the app build, and the product page with its live demo
+  test:
+    name: Tests and builds
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'   # not needed to test the dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Tests
+        run: npm test
+      - name: Build the dashboard
+        run: npm run build
+      - name: Build the product page and live demo
+        run: npm run site
+      - name: Security audit (app dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
+  # The real desktop app, packaged the way a release is, opened on Mac and Windows
+  app:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            pack: npx electron-builder --mac dir --arm64 --publish never
+            exe: release/mac-arm64/LifeOS.app/Contents/MacOS/LifeOS
+          - os: windows-latest
+            pack: npx electron-builder --win dir --x64 --publish never
+            exe: release/win-unpacked/LifeOS.exe
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'  # releases aren't code-signed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Package the app
+        run: ${{ matrix.pack }}
+      - name: Open the packaged app and check the dashboard draws
+        run: node scripts/ci/smoke.mjs ${{ matrix.exe }}

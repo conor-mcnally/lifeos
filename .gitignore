@@ -20,3 +20,4 @@ __pycache__/
 garmin/history.json
 garmin/history.tmp
 release/
+site-dist/

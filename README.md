@@ -1,6 +1,8 @@
 # LifeOS
 
-A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, goals and money. Built in React.
+A personal life dashboard: weather, habits, health, schedule, tasks, countdowns, goals, money and mood, with Garmin, Strava and Spotify. Built in React.
+
+**[See it on the LifeOS page](https://conor-mcnally.github.io/lifeos/)**, or **[try the live demo](https://conor-mcnally.github.io/lifeos/demo/)** in your browser (made-up data).
 
 ![LifeOS: ticking off a habit, the week view, switching themes and the weekly review](docs/demo.gif)
 
@@ -107,6 +109,20 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 
 ---
 
+## Contributing
+
+Contributions are welcome. See **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short: show your change with a GIF or screenshots in the pull request (`npm run demo` gives you made-up data to record), add tests, and wait for every check to pass. Each pull request is tested, built, and opened as a real packaged app on Mac and Windows before it can merge.
+
+## Product page
+
+The public page at [conor-mcnally.github.io/lifeos](https://conor-mcnally.github.io/lifeos/) lives in `site/`, with a live demo: the real dashboard built with `VITE_DEMO=1`, running in the browser on made-up data (`src/demo/`). It's published by GitHub Actions whenever `main` changes.
+
+```bash
+npm run demo         # the dashboard on made-up data, at http://localhost:3000
+npm run site         # build the page and demo into site-dist/
+npm run site:shots   # remake the page's screenshots in site/img/ (look before committing)
+```
+
 ## File Structure
 
 ```
@@ -118,6 +134,10 @@ electron/updates.cjs       ← checks GitHub for a newer release, picks this com
 electron/updater.cjs       ← downloads, checks and installs it (Restart to update)
 scripts/release.js         ← build both apps and publish a GitHub release
 scripts/previews/          ← remake the README previews in docs/ (npm run previews)
+scripts/site/              ← build the product page and demo, and remake its screenshots
+scripts/ci/                ← checks GitHub Actions runs on pull requests
+site/                      ← the product page (published to GitHub Pages)
+.github/                   ← CI, the product page's publishing, the pull request template
 scripts/icon.mjs           ← npm run icon: icon/icon.svg → icon/icon.png
 icon/                      ← the app icon (the builds make the Mac and Windows icons from icon.png)
 server/routes.js           ← local routes: data file, backups, Garmin, Strava, Spotify, calendars (this computer only)
@@ -146,6 +166,7 @@ src/
   layout.js                ← which modules show where; move / add / remove
   modules.js               ← the list of modules (panels)
   emoji.js                 ← picks an emoji for a habit from its name
+  demo/                    ← the live demo: a made-up dashboard and a stand-in for the local server
   moodmeter.js             ← the mood meter's 100 words and their places
   moodColours.js           ← the mood words' colours, from the current theme
   avatars.js               ← the animal profile pictures; shrinks an uploaded photo

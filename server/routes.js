@@ -46,14 +46,16 @@
 //   POST /spotify/disconnect           { forgetAll? } forget the login (and the app and log)
 //   (logic in server/spotify.js)
 //
-//   GET  /gmail/status                 is there a client / login, and whose
-//   GET  /gmail/data                   the inbox's unread count and latest unread emails
-//   POST /gmail/app                    { clientId, clientSecret } your Google OAuth client
-//   POST /gmail/start                  → { url } Google's approve page
-//   GET  /gmail/callback?code&state    where Google sends the browser back
-//   POST /gmail/sync                   check the inbox
-//   POST /gmail/disconnect             { forgetAll? } forget the login (and the client)
-//   (logic in server/gmail.js)
+//   GET  /mail/status                  services set up, and the accounts (no tokens)
+//   GET  /mail/data                    every account's unread count and latest unread emails
+//   POST /mail/app                     { provider, clientId, clientSecret? } your app for a service
+//   POST /mail/start                   { provider, label } → { url } the service's approve page
+//   GET  /mail/callback?code&state     where the service sends the browser back
+//   POST /mail/sync                    check every inbox
+//   POST /mail/rename                  { id, label }
+//   POST /mail/remove                  { id } remove an account
+//   POST /mail/forget                  { provider } forget a service's app (and its accounts)
+//   (logic in server/mail/)
 //
 //   GET  /streaks/duolingo?username=…  Duolingo streak (public profile)
 //   GET  /streaks/chess?username=…     days in a row with a finished Chess.com game
@@ -71,7 +73,7 @@ const backups = require('./backups');
 const streaks = require('./streaks');
 const strava = require('./strava');
 const spotify = require('./spotify');
-const gmail = require('./gmail');
+const mail = require('./mail');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
@@ -387,59 +389,77 @@ module.exports = function (app) {
     });
   });
 
-  // ── Gmail ─────────────────────────────────────────────────
-  app.get('/gmail/status', (req, res) => {
-    if (guard(req, res)) reply(res, () => gmail.status());
+  // ── Mail ──────────────────────────────────────────────────
+  app.get('/mail/status', (req, res) => {
+    if (guard(req, res)) reply(res, () => mail.status());
   });
 
-  app.get('/gmail/data', (req, res) => {
-    if (!guard(req, res)) return;
-    const data = gmail.readData();
-    if (!data) return res.status(404).json({ error: 'Gmail has not synced yet' });
-    res.set('Cache-Control', 'no-store').json(data);
+  app.get('/mail/data', (req, res) => {
+    if (guard(req, res)) res.set('Cache-Control', 'no-store').json(mail.readData());
   });
 
-  app.post('/gmail/app', (req, res) => {
-    if (!guard(req, res)) return;
-    reply(res, async () => {
-      gmail.saveApp(await readJsonBody(req));
-      return gmail.status();
-    });
-  });
-
-  app.post('/gmail/start', (req, res) => {
-    if (guard(req, res)) reply(res, () => gmail.start(req.get('host')));
-  });
-
-  // The browser lands here from Google (a plain page, not the dashboard)
-  app.get('/gmail/callback', async (req, res) => {
-    if (!guard(req, res)) return;
-    const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
-    try {
-      const { email } = await gmail.finish(req.query);
-      try { await gmail.sync(); } catch { /* the dashboard will try again */ }
-      page('Gmail connected', `${email ? `Connected as ${email}. ` : ''}You can close this tab and go back to LifeOS.`);
-    } catch (err) {
-      res.status(400);
-      page('Gmail isn\u2019t connected', err.message);
-    }
-  });
-
-  app.post('/gmail/sync', async (req, res) => {
-    if (!guard(req, res)) return;
-    try {
-      res.json({ ok: true, ...(await gmail.sync()) });
-    } catch (err) {
-      res.status(err.notConnected ? 409 : 502).json({ error: err.message, notConnected: Boolean(err.notConnected) });
-    }
-  });
-
-  app.post('/gmail/disconnect', (req, res) => {
+  app.post('/mail/app', (req, res) => {
     if (!guard(req, res)) return;
     reply(res, async () => {
       const body = await readJsonBody(req);
-      await (body.forgetAll ? gmail.forgetAll() : gmail.disconnect());
-      return gmail.status();
+      mail.saveApp(body.provider, body);
+      return mail.status();
+    });
+  });
+
+  app.post('/mail/start', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      return mail.start(body.provider, body.label, req.get('host'));
+    });
+  });
+
+  // The browser lands here from Google or Microsoft (a plain page, not the dashboard)
+  app.get('/mail/callback', async (req, res) => {
+    if (!guard(req, res)) return;
+    const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
+    try {
+      const account = await mail.finish(req.query);
+      try { await mail.sync(); } catch { /* the dashboard will try again */ }
+      page('Inbox connected', `${account.email ? `${account.label}: ${account.email} is connected. ` : ''}You can close this tab and go back to LifeOS.`);
+    } catch (err) {
+      res.status(400);
+      page('Inbox not connected', err.message);
+    }
+  });
+
+  app.post('/mail/sync', async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.json({ ok: true, accounts: await mail.sync() });
+    } catch (err) {
+      res.status(502).json({ error: err.message });
+    }
+  });
+
+  app.post('/mail/rename', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      mail.rename(String(body.id ?? ''), body.label);
+      return mail.status();
+    });
+  });
+
+  app.post('/mail/remove', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      await mail.removeAccount(String((await readJsonBody(req)).id ?? ''));
+      return mail.status();
+    });
+  });
+
+  app.post('/mail/forget', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      await mail.forgetApp(String((await readJsonBody(req)).provider ?? ''));
+      return mail.status();
     });
   });
 

@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.6.0 · 14 Dec 2026
 - **Habits can have a goal:** every day (as before), or a number of times a week or a month, like 3× a week for running or the gym, so rest days don't break anything. They show "2 of 3 this week", their streak counts the weeks (or months) you hit the goal, and you get a cheer when you hit it. The strip under the header only reminds you once there aren't enough days left to skip, and the weekly review scores them against the goal.
 - **Mail:** a new module with your unread email from **Gmail** and **Outlook** (including work Microsoft 365 accounts). Connect as many inboxes as you like and label them (Personal, Work, or your own), then switch between them or see them all together. Each email opens in Gmail or Outlook. Read-only: LifeOS sees senders, subjects and unread counts, never what your emails say. Add it with Customise.
 - **+ Add habit** right on the Habits block, with how often, no Edit needed.

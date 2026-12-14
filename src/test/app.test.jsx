@@ -89,7 +89,7 @@ test('the theme picker groups plain colours and themes that rename things', () =
   }));
   expect(groups).toEqual([
     { title: 'Colours', names: ['System', 'Light', 'Dark', 'Paper', 'Mocha', 'Sage', 'Rose', 'Lilac', 'Forest'] },
-    { title: 'Themed', names: ['Koda', 'Whiskers', 'Skyrim', 'Terminal', 'Starship', 'Cottage', 'Arcade', 'Noir'] },
+    { title: 'Themed', names: ['Koda', 'Whiskers', 'Heist', 'Skyrim', 'Terminal', 'Starship', 'Cottage', 'Arcade', 'Noir'] },
   ]);
   act(() => container.querySelector('header button[aria-haspopup="dialog"]:not([aria-label])').click());
 

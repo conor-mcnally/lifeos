@@ -91,6 +91,46 @@ export const THEMES = [
     },
   },
   {
+    id: 'heist',
+    name: 'Heist',
+    copy: {
+      titleBeforeName: () => 'Back in town, ',
+
+      habits:      'Daily Hustle',
+      habitLog:    'Pull it off',
+      habitLogged: 'Done deal',
+      addHabit:    'Add a hustle',
+      newHabit:    'New hustle',
+
+      health:      'In Shape',
+      steps:       'Miles on foot',
+      sleep:       'Hideout hours',
+      water:       'Hydration',
+      calories:    'Fuel',
+
+      schedule:    'The Plan',
+      weather:     'Beach Report',
+      countdowns:  'Big Scores Coming',
+      mood:        'The Vibe',
+      review:      'The Weekly Debrief',
+      glance:      'The lowdown',
+      newCountdown:'Next big score',
+
+      tasks:       'The Job List',
+      newTaskHint: 'Line up the next job…',
+
+      money:       'The Stash',
+      moneyIn:     'Cash in',
+      logPay:      '+ Count the take',
+      expenses:    'Paid out',
+      left:        'Left in the stash',
+      leftNote:    "Cash in so far, minus what's been paid out this month",
+
+      streak:      (days) => `${days}-day hot streak`,
+      noStreak:    'Laying low',
+    },
+  },
+  {
     id: 'skyrim',
     name: 'Skyrim',
     copy: {

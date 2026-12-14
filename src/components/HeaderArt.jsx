@@ -262,7 +262,45 @@ function Whiskers() {
   );
 }
 
-const ART = { whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
+// ── Heist: a striped retro sunset, palms and a calm sea ──
+function Palm({ x, y, s = 1, lean = 1 }) {
+  const ink = c('ink', 0.5);
+  const frond = (angle, len) => (
+    <path key={angle} d={`M0,0 Q${len * 0.5},${-6} ${len},4 Q${len * 0.55},${-1} 0,2 Z`} transform={`rotate(${angle})`} fill={ink} />
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s * lean} ${s})`}>
+      <path d="M0,0 Q4,26 -2,52" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
+      {[-160, -125, -95, -60, -25, 10].map((a2, i) => frond(a2, 20 + (i % 2) * 5))}
+    </g>
+  );
+}
+function Heist() {
+  return (
+    <>
+      <defs>
+        <linearGradient id="heist-sun" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="rgb(var(--bar-gold))" />
+          <stop offset="1" stopColor="rgb(var(--accent))" />
+        </linearGradient>
+        <mask id="heist-sun-cuts" maskContentUnits="userSpaceOnUse">
+          <rect x="560" y="20" width="80" height="70" fill="#fff" />
+          {[0, 1, 2, 3, 4].map(i => <rect key={i} x="560" y={60 + i * 5.2} width="80" height={1.2 + i * 0.7} fill="#000" />)}
+        </mask>
+      </defs>
+      <circle cx="600" cy="62" r="30" fill="url(#heist-sun)" opacity="0.55" mask="url(#heist-sun-cuts)" />
+      <line x1="430" y1="88" x2="770" y2="88" stroke={c('accent', 0.35)} strokeWidth="1" />
+      {[[470, 94, 60], [560, 98, 80], [650, 94, 70], [520, 103, 40], [690, 102, 50]].map(([x, yy, w]) => (
+        <line key={x} x1={x} y1={yy} x2={x + w} y2={yy} stroke={c('bar-storm', 0.35)} strokeWidth="1.2" strokeLinecap="round" />
+      ))}
+      <Palm x={528} y={38} s={0.95} lean={-1} />
+      <Palm x={688} y={30} s={1.1} />
+      <Palm x={712} y={44} s={0.8} />
+    </>
+  );
+}
+
+const ART = { heist: Heist, whiskers: Whiskers, koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
 export default function HeaderArt() {
   const [theme] = useSection('theme');

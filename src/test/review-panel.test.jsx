@@ -6,6 +6,7 @@ import { StoreProvider } from '../store';
 import { GarminProvider } from '../garmin';
 import { CalendarProvider } from '../calendar';
 import { StravaProvider } from '../strava';
+import { SpotifyProvider } from '../spotify';
 import { addDays } from '../time';
 
 let container;
@@ -32,7 +33,7 @@ beforeEach(async () => {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => { root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><App /></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>); });
+  await act(async () => { root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><SpotifyProvider><App /></SpotifyProvider></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>); });
   await flush();
 });
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });

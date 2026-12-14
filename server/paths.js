@@ -7,6 +7,7 @@
 //     backup.json            backup settings
 //     garmin/                Garmin history, today's numbers, Python helper
 //     strava/                Strava app, login token and synced activities
+//     spotify/               Spotify app, login token and your listening log
 //
 // Set LIFEOS_DIR to use somewhere else (the tests do).
 const os = require('os');

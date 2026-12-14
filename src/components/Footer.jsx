@@ -4,6 +4,7 @@ import { defaultState, downloadBackup, parseBackup, useSection, useStore } from 
 import { useCalendar } from '../calendar';
 import { useGarmin } from '../garmin';
 import { useStrava } from '../strava';
+import { useSpotify } from '../spotify';
 import { InlineEdit } from './ui';
 import { version } from '../../package.json'; // shown in the footer; set when releasing
 
@@ -15,6 +16,7 @@ export default function Footer() {
   const fileInput = useRef(null);
   const garmin = useGarmin();
   const strava = useStrava();
+  const spotify = useSpotify();
   const calendar = useCalendar();
   const [backupsOpen, setBackupsOpen] = useState(false);
 
@@ -55,6 +57,7 @@ export default function Footer() {
         <button type="button" className={LINK} onClick={calendar.openDialog}>Calendars</button>
         <button type="button" className={LINK} onClick={garmin.openDialog}>Garmin</button>
         <button type="button" className={LINK} onClick={strava.openDialog}>Strava</button>
+        <button type="button" className={LINK} onClick={spotify.openDialog}>Spotify</button>
         <button type="button" className={LINK} onClick={() => setBackupsOpen(true)}>Backups</button>
         <button type="button" className={LINK} onClick={() => downloadBackup(state)}>Export</button>
         <button type="button" className={LINK} onClick={() => fileInput.current.click()}>Import</button>

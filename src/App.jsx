@@ -7,6 +7,7 @@ import Footer from './components/Footer';
 import GarminDialog from './components/GarminDialog';
 import CalendarDialog from './components/CalendarDialog';
 import StravaDialog from './components/StravaDialog';
+import SpotifyDialog from './components/SpotifyDialog';
 import { StravaSync } from './strava';
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
       <GarminDialog />
       <CalendarDialog />
       <StravaDialog />
+      <SpotifyDialog />
       <StravaSync />
     </div>
   );

@@ -2,8 +2,8 @@
 // in any column are hidden (their data is kept, so adding one back restores
 // it). Pure functions, no components, so the store can use them too.
 
-// 'mood' and 'strava' aren't in the default layout: add them with Customise
-export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'review', 'countdowns', 'goals', 'money', 'mood', 'strava'];
+// 'mood', 'strava' and 'spotify' aren't in the default layout: add them with Customise
+export const MODULE_IDS = ['weather', 'habits', 'health', 'schedule', 'tasks', 'review', 'countdowns', 'goals', 'money', 'mood', 'strava', 'spotify'];
 
 export const DEFAULT_LAYOUT = [
   ['weather', 'habits', 'health'],

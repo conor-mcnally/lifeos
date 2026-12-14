@@ -36,6 +36,16 @@
 //   POST /strava/disconnect            { forgetApp? } forget the login (and the app)
 //   (logic in server/strava.js)
 //
+//   GET  /spotify/status               is there an app / login, and whose
+//   GET  /spotify/data                 your listening log and Spotify's top lists
+//   GET  /spotify/now                  what's playing right now (asks Spotify)
+//   POST /spotify/app                  { clientId } your Spotify app
+//   POST /spotify/start                → { url } Spotify's approve page
+//   GET  /spotify/callback?code&state  where Spotify sends the browser back
+//   POST /spotify/sync                 add recent plays to the log
+//   POST /spotify/disconnect           { forgetAll? } forget the login (and the app and log)
+//   (logic in server/spotify.js)
+//
 //   GET  /streaks/duolingo?username=…  Duolingo streak (public profile)
 //   GET  /streaks/chess?username=…     days in a row with a finished Chess.com game
 //   (add &fresh=1 to skip the 10-minute cache; logic in server/streaks.js)
@@ -51,6 +61,7 @@ const state = require('./state');
 const backups = require('./backups');
 const streaks = require('./streaks');
 const strava = require('./strava');
+const spotify = require('./spotify');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
@@ -298,6 +309,71 @@ module.exports = function (app) {
       const body = await readJsonBody(req);
       await (body.forgetApp ? strava.forgetApp() : strava.disconnect());
       return strava.status();
+    });
+  });
+
+  // ── Spotify ───────────────────────────────────────────────
+  app.get('/spotify/status', (req, res) => {
+    if (guard(req, res)) reply(res, () => spotify.status());
+  });
+
+  app.get('/spotify/data', (req, res) => {
+    if (!guard(req, res)) return;
+    const data = spotify.readData();
+    if (!data) return res.status(404).json({ error: 'Spotify has not synced yet' });
+    res.set('Cache-Control', 'no-store').json(data);
+  });
+
+  app.get('/spotify/now', async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.set('Cache-Control', 'no-store').json(await spotify.nowPlaying());
+    } catch (err) {
+      res.status(err.notConnected ? 409 : 502).json({ error: err.message, notConnected: Boolean(err.notConnected) });
+    }
+  });
+
+  app.post('/spotify/app', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      spotify.saveApp((await readJsonBody(req)).clientId);
+      return spotify.status();
+    });
+  });
+
+  app.post('/spotify/start', (req, res) => {
+    if (guard(req, res)) reply(res, () => spotify.start(req.get('host')));
+  });
+
+  // The browser lands here from Spotify (a plain page, not the dashboard)
+  app.get('/spotify/callback', async (req, res) => {
+    if (!guard(req, res)) return;
+    const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
+    try {
+      const user = await spotify.finish(req.query);
+      try { await spotify.sync(); } catch { /* the dashboard will try again */ }
+      page('Spotify connected', `${user?.name ? `Connected as ${user.name}. ` : ''}You can close this tab and go back to LifeOS.`);
+    } catch (err) {
+      res.status(400);
+      page('Spotify isn\u2019t connected', err.message);
+    }
+  });
+
+  app.post('/spotify/sync', async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      res.json({ ok: true, ...(await spotify.sync()) });
+    } catch (err) {
+      res.status(err.notConnected ? 409 : 502).json({ error: err.message, notConnected: Boolean(err.notConnected) });
+    }
+  });
+
+  app.post('/spotify/disconnect', (req, res) => {
+    if (!guard(req, res)) return;
+    reply(res, async () => {
+      const body = await readJsonBody(req);
+      if (body.forgetAll) spotify.forgetAll(); else spotify.disconnect();
+      return spotify.status();
     });
   });
 

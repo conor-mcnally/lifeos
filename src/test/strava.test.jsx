@@ -8,6 +8,7 @@ import { CalendarProvider } from '../calendar';
 import {
   applyStrava, formatDistance, formatDuration, goalAmount, goalText, paceOf, StravaProvider, weekCompare, weeklyTotals,
 } from '../strava';
+import { SpotifyProvider } from '../spotify';
 
 const run = (date, km, minutes, extra = {}) => ({
   id: `${date}-${km}`, name: 'Run', sport: 'Run', date, start: `${date}T07:00:00`,
@@ -97,7 +98,7 @@ async function open(server) {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><App /></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>);
+    root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><SpotifyProvider><App /></SpotifyProvider></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>);
   });
   await flush();
 }

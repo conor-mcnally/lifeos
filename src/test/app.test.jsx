@@ -6,6 +6,7 @@ import { StoreProvider } from '../store';
 import { GarminProvider } from '../garmin';
 import { CalendarProvider } from '../calendar';
 import { StravaProvider } from '../strava';
+import { SpotifyProvider } from '../spotify';
 
 let container;
 let root;
@@ -26,7 +27,7 @@ beforeEach(async () => {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><App /></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>);
+    root.render(<StoreProvider><GarminProvider><CalendarProvider><StravaProvider><SpotifyProvider><App /></SpotifyProvider></StravaProvider></CalendarProvider></GarminProvider></StoreProvider>);
   });
   await flush();
 });
@@ -63,7 +64,7 @@ test('Skyrim theme renames things', () => {
 test('mood: add the module, pick a word on the map, add a note, change it', async () => {
   act(() => button(container.querySelector('header'), 'Customise').click());
   act(() => [...container.querySelectorAll('button')].filter(b => b.textContent === '+ Add module')[0].click());
-  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava']);
+  expect([...container.querySelectorAll('[role="menuitem"]')].map(i => i.textContent)).toEqual(['MoodHow you feel each day', 'StravaRuns, rides and workouts from Strava', 'SpotifyWhat you play, and your week in music']);
   act(() => container.querySelector('[role="menuitem"]').click());
   act(() => button(container.querySelector('header'), 'Done').click());
 

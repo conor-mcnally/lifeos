@@ -80,6 +80,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Tasks**: type one, then `Enter` to add it. To set its priority as you go, press `Tab` and use `↑ ↓` (or `1` `2` `3`) before `Enter`. Click any task's priority to change it from a menu.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
 - **Strava** (optional module, add it with Customise): this week's distance, time and activities against last week, distance per week for the last 8 weeks, your 5 latest activities with pace or speed, and your total for the year. Edit switches between kilometres and miles. See [Strava](#strava) to connect it.
+- **Spotify** (optional module, add it with Customise): what's playing now, this week's listening time, plays and artists against last week, listening per day with last week's days outlined behind, your top artists and tracks this week, and when you listen most. See [Spotify](#spotify) to connect it.
 - **Mood** (optional module, add it with Customise): pick how you feel from the mood meter, 100 words on a map (red: tense, yellow: upbeat, blue: low, green: calm, strongest in the corners), coloured to match your theme. Move the mouse over the map and it glides with you, so every word is a short move away; click a word to choose it (or use the arrow keys and Enter). Add a note if you like; it shows the last 7 days as coloured dots, and the weekly review shows the words you felt most.
 - **Weekly review**: the last 7 days against the week before, with ‹ › to look back. It covers sleep (score, length, when you fell asleep and woke up, best and worst night), habits, health, money and mood, and you choose which in Edit. **Insights** look across your whole history for patterns, such as habits or bedtimes against that night's sleep score, and only appear once there's enough data. Garmin history comes from `garmin/history.json`, which each sync updates.
 - **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
@@ -119,7 +120,7 @@ scripts/release.js         ← build both apps and publish a GitHub release
 scripts/previews/          ← remake the README previews in docs/ (npm run previews)
 scripts/icon.mjs           ← npm run icon: icon/icon.svg → icon/icon.png
 icon/                      ← the app icon (the builds make the Mac and Windows icons from icon.png)
-server/routes.js           ← local routes: data file, backups, Garmin, Strava, calendars (this computer only)
+server/routes.js           ← local routes: data file, backups, Garmin, Strava, Spotify, calendars (this computer only)
 server/paths.js            ← the data folder (~/.lifeos)
 server/state.js            ← your data file
 server/backups.js          ← automatic backups
@@ -127,6 +128,7 @@ garmin/sync.py             ← Garmin → dashboard sync script
 server/calendar.js         ← iCloud (CalDAV) + iCal links, repeating events
 server/streaks.js          ← reads Duolingo and Chess.com public profiles
 server/strava.js           ← Strava: connecting (OAuth), token refresh, syncing activities
+server/spotify.js          ← Spotify: connecting (OAuth with PKCE), token refresh, the listening log, what's playing
 src/
   data.js                  ← starting data for a fresh dashboard
   store.jsx                ← saving/loading, backups, weekly/monthly rollover
@@ -152,6 +154,7 @@ src/
   habits.js                ← which days each habit was done
   streaks.js               ← Duolingo / Chess.com streaks for the Habits panel
   strava.jsx               ← Strava connection, activity maths, habits and goals from Strava
+  spotify.jsx              ← Spotify connection, the week's listening maths, what's playing
   components/
     Dashboard.jsx          ← the module columns and Customise mode
     Glance.jsx             ← Today at a glance strip
@@ -167,6 +170,8 @@ src/
     MoodMap.jsx            ← the mood meter's map of words: follows the mouse, click, arrow keys
     StravaPanel.jsx        ← Strava: this week, 8 weeks, latest activities (optional module)
     StravaDialog.jsx       ← Connect Strava steps
+    SpotifyPanel.jsx       ← Spotify: playing now, this week, top artists and tracks (optional module)
+    SpotifyDialog.jsx      ← Connect Spotify steps
     ReviewPanel.jsx        ← weekly review + insights
     VitalsPanel.jsx        ← steps, sleep, water, calories, Garmin stats
     SchedulePanel.jsx      ← calendar: day / week grid, routine editor
@@ -253,6 +258,18 @@ Strava only shares your data with apps that you approve, and a brand-new Strava 
 4. Press **Connect with Strava**. Strava opens in your browser. Press **Authorize**, then go back to LifeOS.
 
 LifeOS syncs this year's activities (and always at least the last 8 weeks) when it opens and when you come back to it, if the last sync is more than 30 minutes old. Private activities are included. Everything is kept in `~/.lifeos/strava/` (`%USERPROFILE%\.lifeos\strava` on Windows), readable only by you: your app's Client ID and Secret, the login token, and the synced activities. The secret and token are never sent to the browser. **Disconnect** in the Strava dialog forgets the login and activities, and keeps habit ticks and goal progress that were already filled in.
+
+## Spotify
+
+Connect Spotify with **Connect Spotify** in the Spotify module, or **Spotify** in the footer.
+
+Spotify only shares your listening with apps you approve, and its personal apps only work while the app's owner has **Spotify Premium** (for the owner and up to five people they add). So everyone makes their own free app, once:
+1. Open [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), log in and press **Create app**.
+2. Give it any name and description. Add the **Redirect URI** the Connect Spotify dialog shows (`http://127.0.0.1:47321/spotify/callback` in the desktop app; Spotify doesn't accept `localhost`), tick **Web API**, agree and save.
+3. Copy the app's **Client ID** into the dialog. There's no secret to copy: LifeOS proves the login started on your computer with a one-off code instead (PKCE).
+4. Press **Connect with Spotify**, agree in your browser, then go back to LifeOS.
+
+Spotify only shares your **last 50 plays**, so LifeOS keeps its own log: it syncs when it opens, when you come back to it, and every 15 minutes while it's open (50 songs is about three hours). Your weekly numbers fill in from when you connect, and only while LifeOS is running. What's playing is checked every 30 seconds while the dashboard is in view. Everything is kept in `~/.lifeos/spotify/` (`%USERPROFILE%\.lifeos\spotify` on Windows), readable only by you: the Client ID, the login token, your listening log and Spotify's top lists. The token is never sent to the browser. **Disconnect** forgets the login and keeps your listening log (Spotify can't send it again). **Forget everything** deletes the log too. To take away LifeOS's access completely, also remove it at [spotify.com/account/apps](https://www.spotify.com/account/apps/).
 
 ## Garmin Sync
 

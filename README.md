@@ -43,7 +43,7 @@ What's new in each version, newest first. Installed copies (1.1.0 and later) upd
 ### Next version (not released yet)
 - Five new themes. **Lilac** and **Forest** change the colours. **Cottage**, **Arcade** and **Noir** also rename things for fun, like Little Rituals, Daily Combos and Open Cases.
 - The theme picker now groups the themes: Colours, and Themed (renames things too).
-- The themed themes have subtle art in the header: a flowering vine with bees in Cottage, pixel hearts and coins in Arcade, rain through the blinds in Noir, mountains in Skyrim, a blinking cursor in Terminal and a ringed planet in Starship.
+- The themed themes have subtle art in the header: a flowering vine with bees in Cottage (with vines climbing down the sides of the window too), pixel hearts and coins in Arcade, rain through the blinds in Noir, mountains in Skyrim, a blinking cursor in Terminal and a ringed planet in Starship.
 - Goals is put away for now while it's redesigned. Your goals are kept.
 
 ### 1.2.0 · 14 Dec 2026

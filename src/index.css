@@ -57,6 +57,10 @@
 .header-art-terminal {
   background: repeating-linear-gradient(to bottom, rgb(var(--accent) / 0.05) 0 1px, transparent 1px 4px);
 }
+.page-art {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 260px);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 260px);
+}
 .art-twinkle { animation: art-twinkle 3.2s ease-in-out infinite; }
 .art-blink { animation: art-blink 1.1s steps(1) infinite; }
 @keyframes art-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }

@@ -160,3 +160,57 @@ export default function HeaderArt() {
     </div>
   );
 }
+
+// ── Cottage: vines winding down both edges of the window ──
+// One 70×320 tile (vine, leaves, a daisy) repeats down the page; the right
+// side is its mirror. It sits behind the blocks, so it only shows in the
+// margins and gaps, and fades in below the header.
+const TILE_W = 70;
+const TILE_H = 320;
+function SideVine({ flip }) {
+  const x = (yy) => 26 + 12 * Math.sin((yy / TILE_H) * Math.PI * 2);
+  const slope = (yy) => (12 * Math.PI * 2 / TILE_H) * Math.cos((yy / TILE_H) * Math.PI * 2);
+  const path = Array.from({ length: TILE_H / 8 + 1 }, (_, i) => `${i ? 'L' : 'M'}${x(i * 8).toFixed(1)},${i * 8}`).join(' ');
+  const leaves = [20, 62, 104, 146, 188, 230, 272, 306].map((yy, i) => {
+    const left = i % 2 === 0;
+    const cx = x(yy) + (left ? -7 : 7);
+    const angle = (Math.atan2(1, slope(yy)) * 180) / Math.PI + (left ? 35 : -35);
+    return <ellipse key={yy} cx={cx} cy={yy} rx="8.5" ry="3.6" transform={`rotate(${angle} ${cx} ${yy})`} fill={c('success', 0.42)} />;
+  });
+  const daisy = (cx, cy, r) => (
+    <g>
+      {Array.from({ length: 8 }, (_, k) => {
+        const a = (k / 8) * Math.PI * 2;
+        const px2 = cx + Math.cos(a) * r; const py = cy + Math.sin(a) * r;
+        return <ellipse key={k} cx={px2} cy={py} rx={r * 0.62} ry={r * 0.32} transform={`rotate(${(a * 180) / Math.PI} ${px2} ${py})`} fill={c('surface', 0.95)} stroke={c('bar-fire', 0.4)} strokeWidth="0.7" />;
+      })}
+      <circle cx={cx} cy={cy} r={r * 0.42} fill={c('bar-gold', 0.8)} />
+    </g>
+  );
+  const id = `side-vine-${flip ? 'r' : 'l'}`;
+  return (
+    <svg className="h-full w-full" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+      <defs>
+        <pattern id={id} width={TILE_W} height={TILE_H} patternUnits="userSpaceOnUse">
+          <path d={path} stroke={c('success', 0.4)} strokeWidth="1.5" fill="none" />
+          {leaves}
+          {daisy(x(125) + 9, 125, 5)}
+          <circle cx={x(250) - 9} cy="250" r="2.2" fill={c('bar-fire', 0.35)} />
+          <circle cx={x(256) - 4} cy="257" r="1.8" fill={c('bar-fire', 0.3)} />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+export function PageArt() {
+  const [theme] = useSection('theme');
+  if (theme !== 'cottage') return null;
+  return (
+    <div aria-hidden className="page-art pointer-events-none fixed inset-0 z-0">
+      <div className="absolute inset-y-0 left-0" style={{ width: TILE_W }}><SideVine /></div>
+      <div className="absolute inset-y-0 right-0" style={{ width: TILE_W }}><SideVine flip /></div>
+    </div>
+  );
+}

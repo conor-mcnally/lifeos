@@ -9,6 +9,7 @@ import CalendarDialog from './components/CalendarDialog';
 import StravaDialog from './components/StravaDialog';
 import SpotifyDialog from './components/SpotifyDialog';
 import { StravaSync } from './strava';
+import { PageArt } from './components/HeaderArt';
 
 export default function App() {
   const [customising, setCustomising] = useState(false);
@@ -23,7 +24,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-page">
-      <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col gap-5 px-6 py-5">
+      <PageArt />
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-[1600px] flex-col gap-5 px-6 py-5">
         <Header customising={customising} onCustomise={() => setCustomising(c => !c)} />
         <UpdateBanner />
         <Glance customising={customising} />

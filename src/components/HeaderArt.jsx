@@ -146,7 +146,74 @@ function Starship() {
   );
 }
 
-const ART = { cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
+// ── Koda: a paw-print trail through falling snow, and Koda himself ──
+// (a white, black and grey Siberian husky with icy blue eyes)
+function paw(x, y, angle, alpha) {
+  return (
+    <g key={`p${x}`} transform={`rotate(${angle} ${x} ${y})`} fill={c('ink', alpha)}>
+      <ellipse cx={x} cy={y + 2.5} rx="4.6" ry="3.8" />
+      <ellipse cx={x - 5.2} cy={y - 3} rx="1.8" ry="2.3" />
+      <ellipse cx={x - 1.8} cy={y - 5.6} rx="1.8" ry="2.4" />
+      <ellipse cx={x + 1.8} cy={y - 5.6} rx="1.8" ry="2.4" />
+      <ellipse cx={x + 5.2} cy={y - 3} rx="1.8" ry="2.3" />
+    </g>
+  );
+}
+// Koda: white face and muzzle, a charcoal cap sweeping round his eyes with
+// little white eyebrows, light grey ears with pink insides, pale icy blue
+// eyes, and his tongue out. (Fixed colours: they're his, not the theme's.)
+const KODA = { white: '#f7f8fa', line: '#c9d0d7', cap: '#30363d', ear: '#9ba4ad', pink: '#eaaab6', eye: '#d8eef9', iris: '#6aa6d6', dark: '#1d2227', tongue: '#e98ea6' };
+function Husky({ x, y, s = 1 }) {
+  const k = KODA;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* ears */}
+      <path d="M-21,-8 L-19,-36 L-5,-19 Z M21,-8 L19,-36 L5,-19 Z" fill={k.ear} />
+      <path d="M-17,-13 L-17,-29 L-9,-19 Z M17,-13 L17,-29 L9,-19 Z" fill={k.pink} />
+      {/* white face */}
+      <path d="M-22,-6 Q-24,14 -12,22 Q0,30 12,22 Q24,14 22,-6 Q20,-21 0,-22 Q-20,-21 -22,-6 Z" fill={k.white} stroke={k.line} strokeWidth="0.8" />
+      {/* the charcoal cap, sweeping round each eye, with the white stripe between */}
+      <path d="M-21,-5 Q-21,-19 -7,-21.5 L-2.2,-21.5 L-2.2,-9 Q-6,-9.5 -10,-8 Q-14.5,-6 -15.5,-1.5 Q-16,2.5 -18.5,3 Q-21.5,1 -21,-5 Z" fill={k.cap} />
+      <path d="M21,-5 Q21,-19 7,-21.5 L2.2,-21.5 L2.2,-9 Q6,-9.5 10,-8 Q14.5,-6 15.5,-1.5 Q16,2.5 18.5,3 Q21.5,1 21,-5 Z" fill={k.cap} />
+      <ellipse cx="-9.5" cy="-13.5" rx="3" ry="1.8" fill={k.white} />
+      <ellipse cx="9.5" cy="-13.5" rx="3" ry="1.8" fill={k.white} />
+      {/* pale icy blue eyes */}
+      {[-8.5, 8.5].map(ex => (
+        <g key={ex}>
+          <ellipse cx={ex} cy="-3.5" rx="3.9" ry="2.7" fill={k.eye} stroke={k.dark} strokeWidth="0.8" />
+          <circle cx={ex} cy="-3.5" r="1.9" fill="none" stroke={k.iris} strokeWidth="0.9" />
+          <circle cx={ex} cy="-3.5" r="0.9" fill={k.dark} />
+          <circle cx={ex + 1} cy="-4.4" r="0.55" fill="#fff" />
+        </g>
+      ))}
+      {/* nose, smile and tongue */}
+      <path d="M-3.8,6 Q0,4 3.8,6 Q2.2,10.2 0,10.7 Q-2.2,10.2 -3.8,6 Z" fill={k.dark} />
+      <path d="M2.2,14.2 Q3.4,19.5 5.6,18.6 Q7.4,17.6 6.4,13.8 Z" fill={k.tongue} />
+      <path d="M0,10.7 v2.4 M0,13.1 Q-3.4,16.2 -7,14.6 M0,13.1 Q3.4,16.2 7,14.6" stroke={k.dark} strokeWidth="1.1" fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+function Koda() {
+  const rnd = seeded(14);
+  // Paw prints crossing the header, gently curving, left to right
+  const prints = Array.from({ length: 12 }, (_, i) => {
+    const x = 300 + i * 34 + (i > 5 ? 150 : 0);
+    const yy = 74 - 18 * Math.sin((x - 300) / 220) + (i % 2 ? -7 : 7);
+    return paw(x, yy, 80 + (i % 2 ? -8 : 8), 0.14 + 0.1 * Math.sin((i / 11) * Math.PI));
+  });
+  return (
+    <>
+      {Array.from({ length: 34 }, (_, i) => (
+        <circle key={i} cx={260 + rnd() * 700} cy={rnd() * H} r={rnd() < 0.3 ? 1.8 : 1.1} fill={c('bar-ice', 0.45)} className={i % 5 ? undefined : 'art-twinkle'} />
+      ))}
+      {prints}
+      <Husky x={600} y={52} s={1.15} />
+      <path d="M636,22 c-2.4,-3.4 -7.4,-1.2 -5.4,2.6 l5.4,5 l5.4,-5 c2,-3.8 -3,-6 -5.4,-2.6 Z" fill={c('accent', 0.4)} />
+    </>
+  );
+}
+
+const ART = { koda: Koda, cottage: Cottage, arcade: Arcade, noir: Noir, skyrim: Skyrim, terminal: Terminal, starship: Starship };
 
 export default function HeaderArt() {
   const [theme] = useSection('theme');

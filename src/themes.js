@@ -9,6 +9,47 @@ export const THEMES = [
   { id: 'light',  name: 'Light' },
   { id: 'dark',   name: 'Dark' },
   {
+    // In memory of Koda: a Siberian husky with icy blue eyes, and a very good boy
+    id: 'koda',
+    name: 'Koda',
+    copy: {
+      titleBeforeName: () => 'Awoo, ',
+
+      habits:      'Daily Walkies',
+      habitLog:    'Walkies!',
+      habitLogged: 'Good boy!',
+      addHabit:    'Add a walk',
+      newHabit:    'New walk',
+
+      health:      'Paw Check',
+      steps:       'Walkies',
+      sleep:       'Naps',
+      water:       'Water bowl',
+      calories:    'Kibble',
+
+      schedule:    "The Pack's Day",
+      weather:     'Snow Report',
+      countdowns:  'Tail Waggers',
+      mood:        'How the Howl Is',
+      review:      'The Pack Report',
+      glance:      'A quick sniff',
+      newCountdown:'Something to wag about',
+
+      tasks:       'Fetch List',
+      newTaskHint: 'Add something to fetch…',
+
+      money:       'The Treat Jar',
+      moneyIn:     'Treats in',
+      logPay:      '+ Add treats',
+      expenses:    'Chewed through',
+      left:        'Left in the jar',
+      leftNote:    "Treats in so far, minus what's been chewed through this month",
+
+      streak:      (days) => `${days} days of zoomies`,
+      noStreak:    'Still snoozing',
+    },
+  },
+  {
     id: 'skyrim',
     name: 'Skyrim',
     copy: {

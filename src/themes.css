@@ -541,3 +541,43 @@
   --radius-lg: 2px;
   --radius-xl: 2px;
 }
+
+/* ── Koda (themed) ─────────────────────────────────────────── */
+/* In memory of Koda, a Siberian husky: fresh snow, a charcoal coat, and his icy blue eyes */
+[data-theme="koda"] {
+  color-scheme: light;
+
+  --page:        239 245 250;
+  --surface:     252 254 255;
+  --subtle:      231 239 246;
+  --line:        218 228 237;
+  --line-strong: 194 208 221;
+
+  --ink:         30 42 54;
+  --ink-muted:   72 88 104;
+  --ink-faint:   86 102 118;
+
+  --accent:      28 106 164;
+  --accent-soft: 223 238 250;
+  --on-accent:   252 254 255;
+
+  --success:     28 118 88;   --success-soft: 222 243 236;
+  --warn:        146 94 18;   --warn-soft:    250 240 220;
+  --danger:      174 54 60;   --danger-soft:  250 230 232;
+
+  --bar-ice:     92 172 232;
+  --bar-fire:    230 142 104;
+  --bar-void:    132 122 192;
+  --bar-storm:   72 170 182;
+  --bar-gold:    214 172 82;
+
+  --font-body:    'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --card-shadow:  0 2px 10px -4px rgb(40 90 140 / 0.14);
+
+  --radius-sm: 0.3rem;
+  --radius:    0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.1rem;
+}

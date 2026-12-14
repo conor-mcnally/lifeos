@@ -12,8 +12,6 @@ chips.forEach(chip => chip.addEventListener('click', () => {
   });
   chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
 }));
-// Dark mode visitors see the dark dashboard first
-if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) document.querySelector('[data-show="dark"]')?.click();
 
 // ── Downloads ──
 const REPO = 'conor-mcnally/lifeos';

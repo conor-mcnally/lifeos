@@ -47,3 +47,20 @@
 @media (prefers-reduced-motion: reduce) {
   .eq span { animation: none; transform: scaleY(0.7); }
 }
+
+/* The header's art for the fun themes (components/HeaderArt.jsx): faded out
+   at the edges so it stays clear of your name and the clock */
+.header-art {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 30%, #000 72%, transparent 100%);
+}
+.header-art-terminal {
+  background: repeating-linear-gradient(to bottom, rgb(var(--accent) / 0.05) 0 1px, transparent 1px 4px);
+}
+.art-twinkle { animation: art-twinkle 3.2s ease-in-out infinite; }
+.art-blink { animation: art-blink 1.1s steps(1) infinite; }
+@keyframes art-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes art-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .art-twinkle, .art-blink { animation: none; }
+}

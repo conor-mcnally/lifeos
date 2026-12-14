@@ -3,6 +3,7 @@ import { useCopy } from '../copy';
 import { useSection } from '../store';
 import ThemePicker from './ThemePicker';
 import AvatarPicker from './AvatarPicker';
+import HeaderArt from './HeaderArt';
 import { useNow } from '../time';
 import { InlineEdit } from './ui';
 
@@ -18,7 +19,8 @@ export default function Header({ customising, onCustomise }) {
   const dateStr = `${days[time.getDay()]}, ${time.getDate()} ${months[time.getMonth()]} ${time.getFullYear()}`;
 
   return (
-    <header className="flex items-center justify-between gap-4">
+    <header className="relative z-30 flex items-center justify-between gap-4">
+      <HeaderArt />
       <div className="flex items-center gap-3">
         <AvatarPicker />
         <div>

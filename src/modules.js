@@ -18,6 +18,7 @@ import StravaPanel from './components/StravaPanel';
 import SpotifyPanel from './components/SpotifyPanel';
 import NotesPanel from './components/NotesPanel';
 import MailPanel from './components/MailPanel';
+import FocusPanel from './components/FocusPanel';
 
 // `title` is the key of the module's name in copy.js, so themes can rename it
 export const MODULES = {
@@ -34,4 +35,5 @@ export const MODULES = {
   spotify:  { title: 'spotify',  Component: SpotifyPanel,   about: 'What you play, and your week in music' },
   notes:    { title: 'notes',    Component: NotesPanel,     about: 'A scratchpad for anything to remember' },
   mail:     { title: 'mail',     Component: MailPanel,      about: 'Unread email from Gmail and Outlook' },
+  focus:    { title: 'focus',    Component: FocusPanel,     about: 'A pomodoro timer: focus, then a break' },
 };

@@ -40,6 +40,7 @@ export function defaultState(now = new Date()) {
     moods:      [],                       // { date, score 1–5, note }, one per day
     notes:      { text: '' },             // Quick notes: { text, editedAt }
     mail:       { tab: 'all' },           // Mail block: which inbox tab is showing
+    focus:      { mode: 'focus' },        // Focus timer (see focus.js)
     moodNudge:  { time: '19:00' },        // Ask "How was today?" from this time if no mood yet ('' = off)
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     streaks:    { duolingo: '', chess: '' }, // usernames shown under Habits (empty = hidden)

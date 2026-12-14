@@ -10,6 +10,7 @@ import { wordInfo } from '../moodmeter';
 import { dueToday, progress } from '../habits';
 import { describe, round, useForecast } from '../weather';
 import { nextDate } from './CountdownsPanel';
+import { isRunning, isStarted, MODES } from '../focus';
 
 // "Today at a glance": one line under the header with what matters this
 // morning. Shown or hidden from Customise.
@@ -121,6 +122,19 @@ function CountdownChip({ countdowns, now }) {
   );
 }
 
+// While the focus timer runs (or is paused part-way): when it ends
+function FocusChip({ state }) {
+  const focus = state.focus;
+  if (!isStarted(focus) || !state.layout.flat().includes('focus')) return null;
+  const mode = MODES[focus.mode] ? focus.mode : 'focus';
+  return (
+    <Chip emoji={MODES[mode].emoji}>
+      {mode === 'focus' ? 'Focus' : 'Break'}{' '}
+      <span className="text-ink-muted">{isRunning(focus) ? `until ${clock(new Date(focus.endsAt))}` : 'paused'}</span>
+    </Chip>
+  );
+}
+
 // In the evening, if today has no mood yet: a nudge that opens the picker
 export const OPEN_MOOD = 'lifeos:open-mood';
 function MoodNudgeChip({ state, now }) {
@@ -173,6 +187,7 @@ export default function Glance({ customising }) {
       <HabitsChip habits={state.habits} week={state.habitsWeek} archive={state.archive} now={now} />
       <TasksChip quests={state.quests} />
       <CountdownChip countdowns={state.countdowns} now={now} />
+      <FocusChip state={state} />
       <MoodNudgeChip state={state} now={now} />
       {customising && (
         <button

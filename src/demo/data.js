@@ -203,11 +203,16 @@ export function makeDemo(nowArg = new Date()) {
     glance: { show: true },
     moods,
     notes: { text: 'Plumber: 07700 900123 (Thurs AM)\nGift ideas for Sam: running vest, that ramen cookbook\nCheck the boiler pressure before the weekend', editedAt: now.toISOString() },
+    focus: {
+      mode: 'focus',
+      round: { date: key(today), n: 2 },
+      log: Object.fromEntries([2, 4, 3, 0, 5, 2, 1].map((n, i) => [key(ago(i)), { sessions: n, minutes: n * 25 }]).filter(([, d]) => d.sessions)),
+    },
     weather: { place: { name: 'London', detail: 'England, United Kingdom', lat: 51.5072, lon: -0.1276 } },
     streaks: { duolingo: '', chess: '' },
     strava: { units: 'km' },
     layout: [
-      ['weather', 'habits', 'health', 'strava'],
+      ['weather', 'habits', 'health', 'strava', 'focus'],
       ['schedule', 'mood', 'tasks', 'spotify'],
       ['review', 'money', 'mail', 'countdowns', 'notes'],
     ],

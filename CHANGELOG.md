@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.4.0 · 14 Dec 2026
 - **Notes:** a new module, a scratchpad for phone numbers, ideas and things to remember. Saved as you type. Add it with Customise.
 - **Mood:** the map stays closed until you click **Choose a mood**, so the block looks calm on the dashboard. **Year in review** shows every day of the year as a square in that day's mood colour (hover for the word and note), what you felt most this month, and earlier years.
 - **Money:** amounts are read the way you type them: "£4.50", "2,10" and "1,200" all work now, everywhere you type money. The quick **+** stays open and turns red if it can't read what you typed, instead of quietly doing nothing. Typing a new total in Edit, or making an expense fixed, now clears its old "what went in" breakdown.

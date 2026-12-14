@@ -265,7 +265,7 @@ Connect Spotify with **Connect Spotify** in the Spotify module, or **Spotify** i
 
 Spotify only shares your listening with apps you approve, and its personal apps only work while the app's owner has **Spotify Premium** (for the owner and up to five people they add). So everyone makes their own free app, once:
 1. Open [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), log in and press **Create app**.
-2. Give it any name and description. Add the **Redirect URI** the Connect Spotify dialog shows (`http://127.0.0.1:47321/spotify/callback` in the desktop app; Spotify doesn't accept `localhost`), tick **Web API** if it asks which APIs you'll use, agree and save.
+2. Give it any name and description. Add the **Redirect URI** the Connect Spotify dialog shows (`http://127.0.0.1:47321/spotify/callback` in the desktop app; Spotify doesn't accept `localhost`), agree and save.
 3. Copy the app's **Client ID** into the dialog. There's no secret to copy: LifeOS proves the login started on your computer with a one-off code instead (PKCE).
 4. Press **Connect with Spotify**, agree in your browser, then go back to LifeOS.
 

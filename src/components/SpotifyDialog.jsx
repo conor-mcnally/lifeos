@@ -66,7 +66,6 @@ function AppStep({ onSaved }) {
             <li><span className="text-ink">App name:</span> anything, e.g. <Copyable text="My dashboard" /></li>
             <li><span className="text-ink">App description:</span> anything, e.g. <Copyable text="Personal dashboard" /></li>
             <li><span className="text-ink">Redirect URI:</span> <Copyable text={redirectUri()} />, then press <span className="font-medium">Add</span></li>
-            <li><span className="text-ink">If it asks which APIs you'll use:</span> tick <span className="font-medium">Web API</span></li>
           </ul>
           Then agree to the terms and press <span className="font-medium">Save</span>.
         </li>

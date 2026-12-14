@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSection } from '../store';
-import { THEMES } from '../themes';
+import { isThemed, THEMES } from '../themes';
 
 // A tiny dashboard card drawn in the given theme. Setting data-theme on the
 // element gives it that theme's colours and fonts, whatever the page is using.
@@ -75,31 +75,42 @@ export default function ThemePicker() {
         <div
           role="dialog"
           aria-label="Choose a theme"
-          className="absolute right-0 top-full z-20 mt-2 w-[26rem] rounded-xl border border-line bg-surface p-3 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 max-h-[80vh] w-[26rem] overflow-y-auto rounded-xl border border-line bg-surface p-3 shadow-lg"
         >
-          <div className="mb-2 text-xs font-medium text-ink-muted">Theme</div>
-          <div className="grid grid-cols-3 gap-2">
-            {THEMES.map(t => {
-              const selected = t.id === current.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => { setTheme(t.id); setOpen(false); }}
-                  aria-pressed={selected}
-                  className={`rounded-lg p-1.5 text-left ring-2 transition ${
-                    selected ? 'ring-accent' : 'ring-transparent hover:ring-line-strong'
-                  }`}
-                >
-                  <Preview id={t.id} />
-                  <div className="mt-1.5 flex items-center justify-between px-0.5 text-xs font-medium text-ink">
-                    {t.name}
-                    {selected && <span className="text-accent">✓</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {[
+            { title: 'Colours', about: 'A different look', list: THEMES.filter(t => !isThemed(t)) },
+            { title: 'Themed', about: 'Renames things too, for fun', list: THEMES.filter(isThemed) },
+          ].map(group => (
+            <div key={group.title} className="mb-3 last:mb-0">
+              <div className="mb-2 flex items-baseline gap-2 text-xs">
+                <span className="font-semibold text-ink">{group.title}</span>
+                <span className="text-ink-faint">{group.about}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {group.list.map(t => {
+                  const selected = t.id === current.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => { setTheme(t.id); setOpen(false); }}
+                      aria-pressed={selected}
+                      className={`rounded-lg p-1.5 text-left ring-2 transition ${
+                        selected ? 'ring-accent' : 'ring-transparent hover:ring-line-strong'
+                      }`}
+                    >
+                      <Preview id={t.id} />
+                      <div className="mt-1.5 flex items-center justify-between px-0.5 text-xs font-medium text-ink">
+                        {t.name}
+                        {selected && <span className="text-accent">✓</span>}
+                      </div>
+                      {t.copy && <div className="truncate px-0.5 text-[10px] text-ink-faint">{t.copy.habits}</div>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

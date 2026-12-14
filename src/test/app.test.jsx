@@ -69,11 +69,34 @@ test('Goals is archived: a saved dashboard that had it loads without it, its goa
   expect(saved().campaigns.length).toBeGreaterThan(0);
 });
 
-test('Skyrim theme renames things', () => {
+const themeName = (b) => [...b.children].find(c => c.className.includes('mt-1.5')).textContent.replace('✓', '');
+const pickTheme = (name) => {
   act(() => container.querySelector('header button[aria-haspopup="dialog"]:not([aria-label])').click());
-  act(() => [...container.querySelectorAll('[role="dialog"] > div > button')].find(b => b.lastElementChild.textContent.startsWith('Skyrim')).click());
+  act(() => [...container.querySelectorAll('[role="dialog"] button[aria-pressed]')].find(b => themeName(b) === name).click());
+};
+
+test('Skyrim theme renames things', () => {
+  pickTheme('Skyrim');
   expect(document.documentElement.dataset.theme).toBe('skyrim');
   expect(titles()).toContain('Active Quests');
+});
+
+test('the theme picker groups plain colours and themes that rename things', () => {
+  act(() => container.querySelector('header button[aria-haspopup="dialog"]:not([aria-label])').click());
+  const groups = [...container.querySelectorAll('[role="dialog"] > div')].map(g => ({
+    title: g.querySelector('span').textContent,
+    names: [...g.querySelectorAll('button')].map(themeName),
+  }));
+  expect(groups).toEqual([
+    { title: 'Colours', names: ['System', 'Light', 'Dark', 'Paper', 'Mocha', 'Sage', 'Rose', 'Lilac', 'Forest'] },
+    { title: 'Themed', names: ['Skyrim', 'Terminal', 'Starship', 'Cottage', 'Arcade', 'Noir'] },
+  ]);
+  act(() => container.querySelector('header button[aria-haspopup="dialog"]:not([aria-label])').click());
+
+  pickTheme('Noir');
+  expect(titles()).toContain('Open Cases');
+  expect(titles()).toContain('The Case File');
+  expect(container.querySelector('header h1').textContent).toMatch(/^The case of /);
 });
 
 test('mood: add the module, pick a word on the map, add a note, change it', async () => {

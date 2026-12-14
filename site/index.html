@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LifeOS · your whole life, one calm screen</title>
   <meta name="description" content="LifeOS is a free personal dashboard for Mac and Windows: habits, health, schedule, tasks, money and mood, filled in by Garmin, Strava and Spotify. Your data stays on your computer." />
+  <link rel="canonical" href="https://conor-mcnally.github.io/lifeos/" />
+  <!-- Link previews (WhatsApp, iMessage, Slack, X…): the card is site/img/og.jpg, made by npm run site:shots -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LifeOS" />
+  <meta property="og:url" content="https://conor-mcnally.github.io/lifeos/" />
   <meta property="og:title" content="LifeOS · your whole life, one calm screen" />
-  <meta property="og:description" content="A free personal dashboard for Mac and Windows. Habits, health, schedule, money and mood in one place, and it all stays on your computer." />
-  <meta property="og:image" content="img/dashboard-light.jpg" />
+  <meta property="og:description" content="A free personal dashboard for Mac and Windows. Habits, health, your day, money and mood in one place, and it all stays on your computer." />
+  <meta property="og:image" content="https://conor-mcnally.github.io/lifeos/img/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="LifeOS: your whole life, one calm screen. The dashboard with weather, habits and today's schedule." />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#fbf9f6" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,24 +64,24 @@
       <figure class="window" aria-label="The LifeOS dashboard">
         <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>LifeOS</span></div>
         <div class="shots" data-shots>
-          <img src="img/dashboard-light.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Light theme: weather, habits, today's schedule, the weekly review" class="on" data-theme="light" />
-          <img src="img/dashboard-dark.jpg" width="2880" height="1800" alt="The dashboard in the Dark theme" loading="lazy" data-theme="dark" />
-          <img src="img/dashboard-paper.jpg" width="2880" height="1800" alt="The dashboard in the Paper theme" loading="lazy" data-theme="paper" />
-          <img src="img/dashboard-sage.jpg" width="2880" height="1800" alt="The dashboard in the Sage theme" loading="lazy" data-theme="sage" />
-          <img src="img/dashboard-lilac.jpg" width="2880" height="1800" alt="The dashboard in the Lilac theme" loading="lazy" data-theme="lilac" />
-          <img src="img/dashboard-forest.jpg" width="2880" height="1800" alt="The dashboard in the Forest theme" loading="lazy" data-theme="forest" />
-          <img src="img/dashboard-skyrim.jpg" width="2880" height="1800" alt="The dashboard in the Skyrim theme" loading="lazy" data-theme="skyrim" />
-          <img src="img/dashboard-terminal.jpg" width="2880" height="1800" alt="The dashboard in the Terminal theme" loading="lazy" data-theme="terminal" />
+          <img src="img/dashboard-light.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Light theme" class="on" data-theme="light" />
+          <img src="img/dashboard-dark.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Dark theme" loading="lazy" data-theme="dark" />
+          <img src="img/dashboard-lilac.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Lilac theme" loading="lazy" data-theme="lilac" />
+          <img src="img/dashboard-forest.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Forest theme" loading="lazy" data-theme="forest" />
+          <img src="img/dashboard-cottage.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Cottage theme" loading="lazy" data-theme="cottage" />
+          <img src="img/dashboard-arcade.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Arcade theme" loading="lazy" data-theme="arcade" />
+          <img src="img/dashboard-noir.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Noir theme" loading="lazy" data-theme="noir" />
+          <img src="img/dashboard-terminal.jpg" width="2880" height="1800" alt="The LifeOS dashboard in the Terminal theme" loading="lazy" data-theme="terminal" />
         </div>
       </figure>
       <div class="theme-chips" role="group" aria-label="See it in another theme">
         <button type="button" aria-pressed="true" data-show="light"><i style="--a:#4f46e5;--b:#f5f5f4"></i>Light</button>
         <button type="button" aria-pressed="false" data-show="dark"><i style="--a:#818cf8;--b:#1c1917"></i>Dark</button>
-        <button type="button" aria-pressed="false" data-show="paper"><i style="--a:#9a3426;--b:#f4efe4"></i>Paper</button>
-        <button type="button" aria-pressed="false" data-show="sage"><i style="--a:#34704e;--b:#f1f4ee"></i>Sage</button>
         <button type="button" aria-pressed="false" data-show="lilac"><i style="--a:#6c50c4;--b:#f7f5fc"></i>Lilac</button>
         <button type="button" aria-pressed="false" data-show="forest"><i style="--a:#d6b260;--b:#101813"></i>Forest</button>
-        <button type="button" aria-pressed="false" data-show="skyrim"><i style="--a:#6aaad8;--b:#0b0f15"></i>Skyrim</button>
+        <button type="button" aria-pressed="false" data-show="cottage"><i style="--a:#965c22;--b:#f8f3e8"></i>Cottage</button>
+        <button type="button" aria-pressed="false" data-show="arcade"><i style="--a:#ff54c8;--b:#120a22"></i>Arcade</button>
+        <button type="button" aria-pressed="false" data-show="noir"><i style="--a:#f2665c;--b:#0e0e0e"></i>Noir</button>
         <button type="button" aria-pressed="false" data-show="terminal"><i style="--a:#39ff78;--b:#050906"></i>Terminal</button>
       </div>
     </div>
@@ -188,7 +198,7 @@
           <li>Automatic backups to a folder you choose</li>
           <li>Updates itself, with your data kept</li>
           <li>Export everything, any time</li>
-          <li>Twelve themes, from calm to silly</li>
+          <li>Fourteen themes, from calm to silly</li>
         </ul>
       </div>
     </div>
@@ -197,17 +207,28 @@
   <!-- ── Themes ───────────────────────────────────────── -->
   <section id="themes" class="band">
     <div class="wrap">
-      <h2 class="center">Twelve themes. A few of them silly.</h2>
-      <p class="center sub">Light and Dark, warm Paper and Mocha, soft Sage, Rose and Lilac, deep Forest, and three that rename everything: Skyrim (Active Quests), Terminal (<code>todo.txt</code>) and Starship (Crew Morale). Every theme is checked for readable text.</p>
+      <h2 class="center">Fourteen themes. Six of them silly.</h2>
+      <p class="center sub">Eight change just the colours and type. Six go further and rename things for fun: in Cottage your habits are Little Rituals, in Arcade your streaks are combos, and in Noir your tasks are Open Cases. Every theme is checked for readable text.</p>
+
+      <h3 class="theme-group">Colours <span>A different look</span></h3>
       <div class="theme-grid">
-        <figure><img src="img/dashboard-light.jpg" width="2880" height="1800" loading="lazy" alt="Light theme" /><figcaption>Light</figcaption></figure>
-        <figure><img src="img/dashboard-paper.jpg" width="2880" height="1800" loading="lazy" alt="Paper theme" /><figcaption>Paper</figcaption></figure>
-        <figure><img src="img/dashboard-sage.jpg" width="2880" height="1800" loading="lazy" alt="Sage theme" /><figcaption>Sage</figcaption></figure>
-        <figure><img src="img/dashboard-lilac.jpg" width="2880" height="1800" loading="lazy" alt="Lilac theme" /><figcaption>Lilac</figcaption></figure>
-        <figure><img src="img/dashboard-forest.jpg" width="2880" height="1800" loading="lazy" alt="Forest theme" /><figcaption>Forest</figcaption></figure>
-        <figure><img src="img/dashboard-dark.jpg" width="2880" height="1800" loading="lazy" alt="Dark theme" /><figcaption>Dark</figcaption></figure>
-        <figure><img src="img/dashboard-skyrim.jpg" width="2880" height="1800" loading="lazy" alt="Skyrim theme" /><figcaption>Skyrim</figcaption></figure>
-        <figure><img src="img/dashboard-terminal.jpg" width="2880" height="1800" loading="lazy" alt="Terminal theme" /><figcaption>Terminal</figcaption></figure>
+          <figure><img src="img/dashboard-light.jpg" width="2880" height="1800" loading="lazy" alt="The Light theme" /><figcaption>Light</figcaption></figure>
+          <figure><img src="img/dashboard-paper.jpg" width="2880" height="1800" loading="lazy" alt="The Paper theme" /><figcaption>Paper</figcaption></figure>
+          <figure><img src="img/dashboard-sage.jpg" width="2880" height="1800" loading="lazy" alt="The Sage theme" /><figcaption>Sage</figcaption></figure>
+          <figure><img src="img/dashboard-lilac.jpg" width="2880" height="1800" loading="lazy" alt="The Lilac theme" /><figcaption>Lilac</figcaption></figure>
+          <figure><img src="img/dashboard-dark.jpg" width="2880" height="1800" loading="lazy" alt="The Dark theme" /><figcaption>Dark</figcaption></figure>
+          <figure><img src="img/dashboard-forest.jpg" width="2880" height="1800" loading="lazy" alt="The Forest theme" /><figcaption>Forest</figcaption></figure>
+      </div>
+      <p class="theme-more">Plus Mocha and Rose.</p>
+
+      <h3 class="theme-group">Themed <span>Renames things too</span></h3>
+      <div class="theme-grid">
+          <figure><img src="img/dashboard-cottage.jpg" width="2880" height="1800" loading="lazy" alt="The Cottage theme" /><figcaption>Cottage<span>Little Rituals · The Purse</span></figcaption></figure>
+          <figure><img src="img/dashboard-arcade.jpg" width="2880" height="1800" loading="lazy" alt="The Arcade theme" /><figcaption>Arcade<span>Daily Combos · High Scores</span></figcaption></figure>
+          <figure><img src="img/dashboard-noir.jpg" width="2880" height="1800" loading="lazy" alt="The Noir theme" /><figcaption>Noir<span>Open Cases · The Case File</span></figcaption></figure>
+          <figure><img src="img/dashboard-skyrim.jpg" width="2880" height="1800" loading="lazy" alt="The Skyrim theme" /><figcaption>Skyrim<span>Daily Rites · Active Quests</span></figcaption></figure>
+          <figure><img src="img/dashboard-terminal.jpg" width="2880" height="1800" loading="lazy" alt="The Terminal theme" /><figcaption>Terminal<span>habits.log · todo.txt</span></figcaption></figure>
+          <figure><img src="img/dashboard-starship.jpg" width="2880" height="1800" loading="lazy" alt="The Starship theme" /><figcaption>Starship<span>Captain's Log · Crew Morale</span></figcaption></figure>
       </div>
     </div>
   </section>

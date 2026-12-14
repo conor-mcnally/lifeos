@@ -66,11 +66,11 @@ await page.waitForTimeout(2500);
 
 const panel = (title) => page.locator('section').filter({ has: page.locator('h2 > span:first-child', { hasText: new RegExp(`^${title}`) }) }).first();
 // Pick a theme the way you would, with the theme picker (so its button says the right name)
-const THEME_NAMES = { light: 'Light', dark: 'Dark', paper: 'Paper', sage: 'Sage', lilac: 'Lilac', forest: 'Forest', skyrim: 'Skyrim', terminal: 'Terminal' };
+const THEME_NAMES = { light: 'Light', dark: 'Dark', paper: 'Paper', sage: 'Sage', lilac: 'Lilac', forest: 'Forest', skyrim: 'Skyrim', terminal: 'Terminal', starship: 'Starship', cottage: 'Cottage', arcade: 'Arcade', noir: 'Noir' };
 const theme = async (id) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('header button[aria-haspopup="dialog"]:not([aria-label])').click();
-  await page.locator('[role="dialog"][aria-label="Choose a theme"] button', { hasText: new RegExp(`Habits${THEME_NAMES[id]}✓?$`) }).click();
+  await page.locator('[role="dialog"][aria-label="Choose a theme"] button', { hasText: new RegExp(`Habits${THEME_NAMES[id]}✓?`) }).click();
   await page.mouse.move(0, 0);
   await page.waitForTimeout(400);
 };
@@ -79,7 +79,7 @@ const shot = async (locator, name, opts = {}) => { await locator.scrollIntoViewI
 fs.mkdirSync(IMG, { recursive: true });
 
 // The whole dashboard in each theme (the page's theme switcher)
-for (const t of ['light', 'dark', 'paper', 'sage', 'lilac', 'forest', 'skyrim', 'terminal']) {
+for (const t of ['light', 'dark', 'paper', 'sage', 'lilac', 'forest', 'skyrim', 'terminal', 'starship', 'cottage', 'arcade', 'noir']) {
   await theme(t);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: save(`dashboard-${t}.jpg`), type: 'jpeg', quality: 82 });
@@ -145,6 +145,41 @@ await page.waitForTimeout(250);
 await page.screenshot({ path: save('avatar.png'), clip: { x: 0, y: 0, width: 520, height: 400 } });
 console.log('   avatar.png');
 await page.keyboard.press('Escape');
+
+// ── The link preview card (WhatsApp, iMessage, Slack…): 1200×630 ──
+const card = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+const shotData = fs.readFileSync(save('dashboard-light.jpg')).toString('base64');
+const icon = fs.readFileSync(path.join(root, 'icon', 'icon.svg'), 'utf8').replace('<svg ', '<svg width="112" height="112" ');
+await card.setContent(`<!doctype html><html><head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: Inter, sans-serif; color: #2f2b33;
+    background: radial-gradient(60% 70% at 12% 10%, #ebe7fb, transparent 70%),
+                radial-gradient(50% 60% at 95% 0%, #fde9dd, transparent 70%), #fbf9f6; }
+  .text { position: absolute; left: 72px; top: 92px; width: 520px; }
+  .brand { display: flex; align-items: center; gap: 4px; margin-left: -14px; }
+  .brand b { font-size: 60px; font-weight: 700; letter-spacing: -0.03em; }
+  h1 { margin-top: 30px; font-size: 52px; line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; }
+  p { margin-top: 22px; font-size: 24px; line-height: 1.4; color: #5f5966; }
+  .pill { display: inline-block; margin-top: 30px; padding: 10px 20px; border-radius: 999px; background: #5a56d6; color: #fff; font-size: 22px; font-weight: 600; }
+  .shot { position: absolute; left: 640px; top: 70px; width: 900px; border-radius: 18px; overflow: hidden;
+    border: 1px solid #ece7e1; box-shadow: 0 30px 70px -25px rgb(80 70 130 / .35); background: #fff; }
+  .bar { height: 30px; background: #f7f5f2; border-bottom: 1px solid #ece7e1; display: flex; gap: 7px; align-items: center; padding: 0 14px; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; } .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
+  .shot img { display: block; width: 100%; }
+</style></head><body>
+  <div class="text">
+    <div class="brand">${icon}<b>LifeOS</b></div>
+    <h1>Your whole life,<br>one calm screen.</h1>
+    <p>Habits, health, your day, money and mood, on your desktop. Free for Mac and Windows.</p>
+    <span class="pill">Try the live demo</span>
+  </div>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="data:image/jpeg;base64,${shotData}"></div>
+</body></html>`);
+await card.waitForTimeout(800);
+await card.screenshot({ path: save('og.jpg'), type: 'jpeg', quality: 86 });
+console.log('   og.jpg (link preview)');
 
 await browser.close();
 server.close();

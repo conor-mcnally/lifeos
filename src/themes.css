@@ -421,3 +421,123 @@
   --font-display: 'Lora', Georgia, serif;
   --card-shadow:  none;
 }
+
+/* ── Cottage (themed) ──────────────────────────────────────── */
+/* Linen, honey and garden green; soft serif headings */
+[data-theme="cottage"] {
+  color-scheme: light;
+
+  --page:        248 243 232;
+  --surface:     255 252 245;
+  --subtle:      242 235 221;
+  --line:        232 222 202;
+  --line-strong: 212 198 172;
+
+  --ink:         58 46 32;
+  --ink-muted:   100 84 62;
+  --ink-faint:   114 98 76;
+
+  --accent:      150 92 34;
+  --accent-soft: 248 233 208;
+  --on-accent:   255 252 245;
+
+  --success:     64 108 56;   --success-soft: 232 240 222;
+  --warn:        146 92 16;   --warn-soft:    250 238 212;
+  --danger:      166 58 46;   --danger-soft:  248 228 220;
+
+  --bar-ice:     110 150 180;
+  --bar-fire:    214 128 86;
+  --bar-void:    160 120 170;
+  --bar-storm:   100 160 120;
+  --bar-gold:    210 170 70;
+
+  --font-body:    'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --card-shadow:  0 2px 8px -3px rgb(110 80 40 / 0.14);
+
+  --radius-sm: 0.3rem;
+  --radius:    0.45rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.1rem;
+}
+
+/* ── Arcade (themed) ───────────────────────────────────────── */
+/* Midnight purple, neon magenta, pixel headings, square corners */
+[data-theme="arcade"] {
+  color-scheme: dark;
+
+  --page:        18 10 34;
+  --surface:     28 16 50;
+  --subtle:      38 22 66;
+  --line:        58 36 96;
+  --line-strong: 88 58 138;
+
+  --ink:         242 238 255;
+  --ink-muted:   200 188 232;
+  --ink-faint:   176 162 214;
+
+  --accent:      255 84 200;
+  --accent-soft: 72 22 74;
+  --on-accent:   18 10 34;
+
+  --success:     88 248 164;  --success-soft: 18 58 46;
+  --warn:        255 214 72;  --warn-soft:    66 52 16;
+  --danger:      255 104 104; --danger-soft:  74 22 34;
+
+  --bar-ice:     84 202 255;
+  --bar-fire:    255 128 64;
+  --bar-void:    192 116 255;
+  --bar-storm:   64 240 204;
+  --bar-gold:    255 214 72;
+
+  --font-body:    'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Pixelify Sans', 'DM Sans', ui-sans-serif, sans-serif;
+  --card-shadow:  0 0 0 1px rgb(255 84 200 / 0.10), 0 6px 20px -10px rgb(255 84 200 / 0.35);
+
+  --radius-sm: 0;
+  --radius:    2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+}
+
+/* ── Noir (themed) ─────────────────────────────────────────── */
+/* Black and white like an old detective film, with one red; typewriter type */
+[data-theme="noir"] {
+  color-scheme: dark;
+
+  --page:        14 14 14;
+  --surface:     24 24 24;
+  --subtle:      34 34 34;
+  --line:        52 52 52;
+  --line-strong: 80 80 80;
+
+  --ink:         238 234 226;
+  --ink-muted:   190 186 178;
+  --ink-faint:   164 160 154;
+
+  --accent:      242 102 92;
+  --accent-soft: 62 24 22;
+  --on-accent:   14 14 14;
+
+  --success:     168 206 160; --success-soft: 30 44 30;
+  --warn:        224 196 128; --warn-soft:    52 44 24;
+  --danger:      242 112 100; --danger-soft:  64 24 22;
+
+  --bar-ice:     150 160 176;
+  --bar-fire:    242 102 92;
+  --bar-void:    128 128 136;
+  --bar-storm:   196 200 196;
+  --bar-gold:    224 196 128;
+
+  --font-body:    'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --font-display: 'Special Elite', 'Courier Prime', ui-monospace, monospace;
+  --card-shadow:  none;
+
+  --radius-sm: 0;
+  --radius:    0;
+  --radius-md: 1px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+}

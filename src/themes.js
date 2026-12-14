@@ -2,7 +2,8 @@
 // [data-theme="…"] block in themes.css.
 //
 // `copy` (optional) renames the app's own labels while the theme is picked;
-// see src/copy.js for everything that can be renamed.
+// see src/copy.js for everything that can be renamed. Themes with a `copy`
+// are the "Themed" group in the theme picker; the rest are "Colours".
 export const THEMES = [
   { id: 'system', name: 'System' }, // follows the computer's light / dark setting
   { id: 'light',  name: 'Light' },
@@ -139,7 +140,131 @@ export const THEMES = [
       noStreak:    'No active run',
     },
   },
+  {
+    id: 'cottage',
+    name: 'Cottage',
+    copy: {
+      titleBeforeName: () => 'Welcome home, ',
+
+      habits:      'Little Rituals',
+      habitLog:    'Tend to it',
+      habitLogged: 'Tended',
+      addHabit:    'Add ritual',
+      newHabit:    'New ritual',
+
+      health:      'Wellbeing',
+      steps:       'Wanderings',
+      sleep:       'Slumber',
+      water:       'Tea & water',
+      calories:    'Nourishment',
+
+      schedule:    "The Day's Rhythm",
+      weather:     'Out the Window',
+      countdowns:  'Looking Forward To',
+      mood:        'How the Heart Is',
+      review:      'The Weekly Journal',
+      glance:      'This morning',
+      newCountdown:'Something to look forward to',
+
+      tasks:       'Chores & Errands',
+      newTaskHint: 'Jot down a chore…',
+
+      money:       'The Purse',
+      moneyIn:     'Coins in',
+      logPay:      '+ Add coins',
+      expenses:    'Household costs',
+      left:        'Left in the purse',
+      leftNote:    "Coins in so far, less this month's household costs",
+
+      streak:      (days) => `${days} days in bloom`,
+      noStreak:    'Not in bloom yet',
+    },
+  },
+  {
+    id: 'arcade',
+    name: 'Arcade',
+    copy: {
+      titleBeforeName: () => 'PLAYER 1: ',
+
+      habits:      'Daily Combos',
+      habitLog:    'Hit it',
+      habitLogged: 'Combo!',
+      addHabit:    'Add move',
+      newHabit:    'New move',
+
+      health:      'Health Bar',
+      steps:       'Steps',
+      sleep:       'Respawn',
+      water:       'Potions',
+      calories:    'Power-ups',
+
+      schedule:    'Level Map',
+      weather:     'Stage Weather',
+      countdowns:  'Boss Fights',
+      mood:        'Vibe Check',
+      review:      'High Scores',
+      glance:      'HUD',
+      newCountdown:'New boss fight',
+
+      tasks:       'Side Quests',
+      newTaskHint: 'Add a side quest…',
+
+      money:       'Coins',
+      moneyIn:     'Coins in',
+      logPay:      '+ Insert coin',
+      expenses:    'Spent',
+      left:        'Credits left',
+      leftNote:    "Coins in so far, minus what you've spent this month",
+
+      streak:      (days) => `${days}x combo`,
+      noStreak:    'No combo yet',
+    },
+  },
+  {
+    id: 'noir',
+    name: 'Noir',
+    copy: {
+      titleBeforeName: () => 'The case of ',
+
+      habits:      'The Routine',
+      habitLog:    'Mark it',
+      habitLogged: 'Marked',
+      addHabit:    'Add routine',
+      newHabit:    'New routine',
+
+      health:      'Vital Signs',
+      steps:       'Legwork',
+      sleep:       'Shut-eye',
+      water:       'Water',
+      calories:    'Grub',
+
+      schedule:    "The Day's Movements",
+      weather:     'Outside the Window',
+      countdowns:  'Deadlines',
+      mood:        'State of Mind',
+      review:      'The Case File',
+      glance:      'The rundown',
+      newCountdown:'New deadline',
+
+      tasks:       'Open Cases',
+      newTaskHint: 'Open a new case…',
+
+      money:       'The Books',
+      moneyIn:     'Cash in',
+      logPay:      '+ Log a payday',
+      expenses:    'Overheads',
+      left:        "What's left",
+      leftNote:    "Cash in so far, minus this month's overheads",
+
+      streak:      (days) => `${days} days on the case`,
+      noStreak:    'Cold case',
+    },
+  },
 ];
+
+// Colours change just the look; Themed ones have fun with the wording too
+// (any theme with a `copy`). The theme picker shows them in two groups.
+export const isThemed = (theme) => Boolean(theme.copy);
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 

@@ -28,6 +28,26 @@ function fingerprint(out) {
   fs.writeFileSync(page, html);
 }
 
+// The demo's own title and link preview (it's the app's index.html otherwise)
+function demoPreview(file) {
+  if (!fs.existsSync(file)) return;
+  const tags = [
+    '<meta name="description" content="Try LifeOS in your browser: the real dashboard on made-up data. Nothing to install." />',
+    '<meta property="og:type" content="website" />',
+    '<meta property="og:site_name" content="LifeOS" />',
+    '<meta property="og:url" content="https://conor-mcnally.github.io/lifeos/demo/" />',
+    '<meta property="og:title" content="LifeOS · live demo" />',
+    '<meta property="og:description" content="Try LifeOS in your browser: the real dashboard on made-up data. Nothing to install." />',
+    '<meta property="og:image" content="https://conor-mcnally.github.io/lifeos/img/og.jpg" />',
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].map(t => `    ${t}`).join('\n');
+  const html = fs.readFileSync(file, 'utf8')
+    .replace('<title>LifeOS</title>', `<title>LifeOS · live demo</title>\n${tags}`);
+  fs.writeFileSync(file, html);
+}
+
 export async function buildSite({ out = OUT, quiet = false } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(path.join(root, 'site'), out, { recursive: true });
@@ -40,6 +60,7 @@ export async function buildSite({ out = OUT, quiet = false } = {}) {
     logLevel: quiet ? 'error' : 'info',
     build: { outDir: path.join(out, 'demo'), emptyOutDir: true },
   });
+  demoPreview(path.join(out, 'demo', 'index.html'));
   if (!quiet) console.log(`\nProduct page and demo built in ${path.relative(process.cwd(), out) || '.'}`);
   return out;
 }

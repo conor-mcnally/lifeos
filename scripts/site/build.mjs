@@ -5,6 +5,7 @@
 // runs in the browser on made-up data (src/demo/). GitHub Pages publishes
 // site-dist/ (.github/workflows/site.yml). To look at it here:
 //   npm run site && npx serve site-dist      (or any static file server)
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,10 +14,25 @@ import { build } from 'vite';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OUT = path.join(root, 'site-dist');
 
+// GitHub Pages lets browsers keep files for 10 minutes, so a changed
+// stylesheet or picture could show its old self. Each link in the page gets
+// ?v=<hash of the file>, so a changed file has a new address.
+function fingerprint(out) {
+  const page = path.join(out, 'index.html');
+  const html = fs.readFileSync(page, 'utf8').replace(/(src|href)="((?:style\.css|main\.js|icon\.svg|img\/[^"?#]+))"/g, (all, attr, file) => {
+    const full = path.join(out, file);
+    if (!fs.existsSync(full)) return all;
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex').slice(0, 10);
+    return `${attr}="${file}?v=${hash}"`;
+  });
+  fs.writeFileSync(page, html);
+}
+
 export async function buildSite({ out = OUT, quiet = false } = {}) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(path.join(root, 'site'), out, { recursive: true });
   fs.copyFileSync(path.join(root, 'icon', 'icon.svg'), path.join(out, 'icon.svg'));
+  fingerprint(out);
   await build({
     root,
     mode: 'demo', // .env.demo: VITE_DEMO=1

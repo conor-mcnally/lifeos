@@ -3,7 +3,7 @@ import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay } from '../time';
 import { addTo, EVERY, every, KINDS, kindOf, monthly, monthSpend, subscriptionsTotal, withKind } from '../money';
-import { AddButton, DateField, InlineEdit, Modal, named, NumberField, Panel, RemoveButton, TextField } from './ui';
+import { AddButton, DateField, InlineEdit, Modal, named, NumberField, Panel, parseAmount, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
 function money(n) {
@@ -28,7 +28,7 @@ function PayForm({ month, sources, onAdd, onClose }) {
   const [custom, setCustom] = useState(null); // text while "Other" is picked
 
   const chosen = custom !== null ? custom.trim() : source;
-  const value = Number(amount);
+  const value = parseAmount(amount);
   const valid = amount.trim() !== '' && Number.isFinite(value) && value > 0
     && date >= first && date <= last && chosen !== '';
 
@@ -109,7 +109,7 @@ function ExpenseForm({ onAdd, onClose }) {
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [kind, setKind] = useState('once');
-  const value = Number(amount);
+  const value = parseAmount(amount);
   const valid = label.trim() !== '' && amount.trim() !== '' && Number.isFinite(value) && value >= 0;
   const submit = (e) => {
     e.preventDefault();
@@ -162,7 +162,7 @@ function EditExpense({ expense: e, onChange, onRemove, focusId }) {
       />
       <select
         value={kindOf(e)}
-        onChange={ev => onChange(withKind(e, ev.target.value))}
+        onChange={ev => onChange(withKind(withoutAdds(e), ev.target.value))}
         aria-label={`What happens to ${e.label || 'this expense'} next month`}
         title={KINDS.find(k => k.id === kindOf(e)).about}
         className={`${EVERY_FIELD} w-[7.6rem] shrink-0`}
@@ -173,7 +173,7 @@ function EditExpense({ expense: e, onChange, onRemove, focusId }) {
       <NumberField
         min={0}
         value={Math.abs(e.amount)}
-        onChange={n => set({ amount: -n })}
+        onChange={n => onChange({ ...withoutAdds(e), amount: -n })}
         aria-label={`${e.label} amount`}
         className="w-20 text-right"
       />
@@ -193,12 +193,18 @@ function breakdown(e) {
 function ViewExpense({ expense: e, onChange }) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
+  const [bad, setBad] = useState(false);
   const addable = kindOf(e) !== 'fixed';
-  const value = Number(draft);
+  const value = parseAmount(draft);
+  const ok = Number.isFinite(value) && value > 0;
+  const close = () => { setAdding(false); setDraft(''); setBad(false); };
+  // Enter adds it; if it isn't an amount, the box stays open and says so
   const save = () => {
-    if (draft.trim() !== '' && Number.isFinite(value) && value > 0) onChange(addTo(e, value, dateKey(new Date())));
-    setAdding(false);
-    setDraft('');
+    if (!adding) return;
+    if (draft.trim() === '') return close();
+    if (!ok) return setBad(true);
+    onChange(addTo(e, Math.round(value * 100) / 100, dateKey(new Date())));
+    close();
   };
   return (
     <div className={ROW}>
@@ -216,14 +222,16 @@ function ViewExpense({ expense: e, onChange }) {
             + £
             <TextField
               value={draft}
-              onChange={setDraft}
+              onChange={t => { setDraft(t); setBad(false); }}
               inputMode="decimal"
               placeholder="0.00"
               aria-label={`Add to ${e.label}`}
+              aria-invalid={bad || undefined}
+              title={bad ? 'Type an amount, e.g. 3.20' : undefined}
               autoFocus
-              onKeyDown={ev => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') { setAdding(false); setDraft(''); } }}
-              onBlur={save}
-              className="w-16 py-0.5 text-right text-xs tabular-nums"
+              onKeyDown={ev => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') close(); }}
+              onBlur={() => (ok ? save() : close())}
+              className={`w-16 py-0.5 text-right text-xs tabular-nums ${bad ? 'border-danger ring-1 ring-danger' : ''}`}
             />
           </span>
         ) : addable && (
@@ -357,7 +365,7 @@ function SubscriptionsDialog({ treasury, setTreasury, onClose }) {
     onClose();
   };
 
-  const price = Number(amount);
+  const price = parseAmount(amount);
   const valid = label.trim() !== '' && amount.trim() !== '' && Number.isFinite(price) && price >= 0;
   const add = (e) => {
     e.preventDefault();

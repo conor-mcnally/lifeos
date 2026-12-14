@@ -41,9 +41,9 @@ export function withKind(expense, kind) {
   return { ...rest, fixed: kind === 'fixed', ...(kind === 'once' ? { once: true } : {}) };
 }
 
-// A new month: varying expenses go back to £0 (and forget what went into
-// them); fixed ones and subscriptions carry over
-export const resetForNewMonth = ({ adds, ...expense }) => (expense.fixed ? { ...expense, ...(adds ? { adds } : {}) } : { ...expense, amount: 0 });
+// A new month: varying expenses go back to £0; fixed ones and subscriptions
+// carry over. Either way, what went into last month's total is forgotten.
+export const resetForNewMonth = ({ adds, ...expense }) => (expense.fixed ? expense : { ...expense, amount: 0 });
 
 // Add to an expense's total, e.g. a quick shop on top of Groceries. Each
 // addition is remembered ({ date, amount }) so you can see what went in.

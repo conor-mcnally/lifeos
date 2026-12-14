@@ -141,6 +141,8 @@ test('adding to an expense, e.g. milk on top of the big shop', () => {
   expect(more.adds).toEqual([{ date: null, amount: 86.4 }, { date: '2026-12-09', amount: 3.2 }, { date: '2026-12-12', amount: 12.5 }]);
   // A new month: back to £0, and the additions are forgotten
   expect(resetForNewMonth(more)).toEqual({ id: 2, label: 'Groceries', amount: 0, fixed: false });
+  // ...even for a fixed one (e.g. changed to fixed mid-month)
+  expect(resetForNewMonth({ ...more, fixed: true })).toEqual({ id: 2, label: 'Groceries', amount: -102.1, fixed: true });
 });
 
 test('+ on Groceries adds to its total, and hovering shows what went in', async () => {
@@ -154,4 +156,31 @@ test('+ on Groceries adds to its total, and hovering shows what went in', async 
   expect(container.querySelector('[title^="£280 + £3.20 on"]')).toBeTruthy();
   // Fixed ones (rent) don't get a +
   expect(container.querySelector('button[aria-label="Add to Rent"]')).toBeNull();
+});
+
+test('amounts read the way people type them', async () => {
+  const { parseAmount } = await import('../components/ui');
+  expect(parseAmount('£4.50')).toBe(4.5);
+  expect(parseAmount(' 12 ')).toBe(12);
+  expect(parseAmount('2,10')).toBe(2.1);
+  expect(parseAmount('1,200')).toBe(1200);
+  expect(parseAmount('£1,234.56')).toBe(1234.56);
+  expect(parseAmount('milk')).toBeNaN();
+  expect(parseAmount('')).toBeNaN();
+});
+
+test('+ on Groceries takes "£4.50", and says so when it is not an amount', async () => {
+  await open();
+  const input = () => container.querySelector('input[aria-label="Add to Groceries"]');
+  const enter = () => act(() => { input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  act(() => container.querySelector('button[aria-label="Add to Groceries"]').click());
+  type(input(), 'milk');
+  enter();
+  // Still open, marked as wrong, nothing added
+  expect(input().getAttribute('aria-invalid')).toBe('true');
+  expect(treasury().expenses.find(e => e.label === 'Groceries').amount).toBe(-280);
+  type(input(), '£4.50');
+  enter();
+  expect(input()).toBeNull();
+  expect(treasury().expenses.find(e => e.label === 'Groceries').amount).toBe(-284.5);
 });

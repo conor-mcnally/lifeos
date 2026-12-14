@@ -170,9 +170,20 @@ export function DateField({ value, onChange, className = '', ...props }) {
   );
 }
 
+// What a typed amount means, the way people actually type them: "£4.50",
+// "4.50", " 12 ", "1,200" (thousands) and "2,10" (a decimal comma) all work.
+// NaN when it isn't a number.
+export function parseAmount(text) {
+  let t = String(text ?? '').replace(/[£$€\s]/g, '');
+  if (t === '') return NaN;
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  else if (/^-?\d*,\d+$/.test(t)) t = t.replace(',', '.');
+  return Number(t);
+}
+
 function toNumber(text, min, max) {
   if (text.trim() === '') return null;
-  const n = Number(text);
+  const n = parseAmount(text);
   if (!Number.isFinite(n)) return null;
   return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
 }

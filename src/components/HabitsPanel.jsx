@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useCopy } from '../copy';
 import { emojiFor, habitEmoji } from '../emoji';
 import { useList, useSection } from '../store';
-import { doneDays, milestone } from '../habits';
+import { doneDays, goalMilestone, goalOf, goalText, milestone, MONTH_TIMES, progress, streakText, WEEK_TIMES } from '../habits';
 import { celebrateOnce } from './Celebrate';
 import { addDays, dayIndex, streakFrom, useNow } from '../time';
 import { SERVICES, summarise, useOnlineStreak } from '../streaks';
@@ -10,6 +10,48 @@ import { activeDays, SPORTS, sportLabel, useStrava } from '../strava';
 import { AddButton, LogButton, named, Panel, RemoveButton, TextField } from './ui';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+// How often: every day, or N times a week or a month. One select, values
+// like "day", "week-3", "month-8".
+const GOAL_OPTIONS = [
+  { value: 'day', label: 'Every day' },
+  ...WEEK_TIMES.map(n => ({ value: `week-${n}`, label: `${n}× a week` })),
+  ...MONTH_TIMES.map(n => ({ value: `month-${n}`, label: `${n}× a month` })),
+];
+const goalValue = (habit) => { const g = goalOf(habit); return g.per === 'day' ? 'day' : `${g.per}-${g.times}`; };
+const goalFrom = (value) => { const [per, n] = value.split('-'); return per === 'day' ? undefined : { per, times: Number(n) }; };
+const GOAL_SELECT = 'min-w-0 rounded-md border border-line-strong bg-surface px-1 py-1 text-xs text-ink-muted outline-none focus:border-accent';
+
+function GoalSelect({ habit, value, onChange, className = '' }) {
+  return (
+    <select
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      aria-label={`How often${habit ? ` for ${habit}` : ''}`}
+      title="How often: every day, or a number of times a week or a month"
+      className={`${GOAL_SELECT} ${className}`}
+    >
+      {GOAL_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  );
+}
+
+// + Add habit, straight from the block: a name and how often
+function AddHabitForm({ onAdd, onClose, placeholder }) {
+  const [label, setLabel] = useState('');
+  const [goal, setGoal] = useState('day');
+  return (
+    <form
+      onSubmit={e => { e.preventDefault(); if (label.trim()) { onAdd({ label: label.trim(), goal: goalFrom(goal) }); onClose(); } }}
+      onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
+      className="mt-2 flex items-center gap-1.5 rounded-lg bg-subtle p-2"
+    >
+      <TextField value={label} onChange={setLabel} placeholder={placeholder} aria-label="New habit" autoFocus className="w-0 flex-1" />
+      <GoalSelect value={goal} onChange={setGoal} className="w-[6.5rem]" />
+      <button type="submit" disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-on-accent disabled:opacity-40">Add</button>
+    </form>
+  );
+}
 
 // One day of this week. Green when done, ringed for today, faded for days
 // still to come. Past days can be clicked to fill in a day you forgot.
@@ -107,6 +149,7 @@ export default function HabitsPanel() {
   const [archive] = useSection('archive');
   const [linked = {}, setLinked] = useSection('streaks');
   const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const copy = useCopy();
   const now = useNow(60000);
   const today = dayIndex(now);
@@ -122,6 +165,20 @@ export default function HabitsPanel() {
     togglePip(habit.id, today);
     if (wasDone) return;
     const after = { ...habit, pips: habit.pips.map((on, i) => (i === today ? true : on)) };
+    // A week or month goal: cheer when this log hits it
+    if (goalOf(habit).per !== 'day') {
+      const before = progress(habit, week, archive, now);
+      const p = progress(after, week, archive, now);
+      if (before.met || !p.met) return;
+      const g = goalMilestone(p);
+      celebrateOnce(`habit-${habit.id}-${p.per}-${p.streak}`, now.toDateString(), {
+        big: g.big,
+        emoji: g.big ? '🏆' : '🎯',
+        title: `${habit.label}: ${p.times}× this ${p.per}!`,
+        text: g.text,
+      });
+      return;
+    }
     const m = milestone(streakFrom(doneDays(after, week, archive), now));
     if (!m) return;
     celebrateOnce(`habit-${habit.id}-${m.days}`, now.toDateString(), {
@@ -160,8 +217,9 @@ export default function HabitsPanel() {
                   aria-label="Habit name"
                   placeholder={copy.newHabit}
                   autoFocus={habit.id === focusId}
-                  className="flex-1"
+                  className="w-0 flex-1"
                 />
+                <GoalSelect habit={habit.label} value={goalValue(habit)} onChange={v => update(habit.id, { goal: goalFrom(v) })} className="w-[6.5rem]" />
                 {canLinkStrava && (
                   <select
                     value={habit.strava ?? ''}
@@ -179,7 +237,8 @@ export default function HabitsPanel() {
             );
           }
 
-          const streak = streakFrom(doneDays(habit, week, archive), now);
+          const p = progress(habit, week, archive, now);
+          const streak = p.streak;
           // Days this week with a matching Strava activity
           const stravaDays = habit.strava ? activeDays(strava.activities, habit.strava) : null;
           const fromStrava = (day) => (stravaDays?.has(addDays(week, day)) ? sportLabel(habit.strava) : null);
@@ -192,7 +251,12 @@ export default function HabitsPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm text-ink">{habit.label}</div>
                   <div className={`text-xs ${streak > 0 ? 'font-medium text-warn' : 'text-ink-faint'}`}>
-                    {streak > 0 ? copy.streak(streak) : copy.noStreak}
+                    {streak > 0 ? streakText(copy, p) : copy.noStreak}
+                    {p.per !== 'day' && (
+                      <span className={`font-normal ${p.met ? 'text-success' : 'text-ink-muted'}`} title={`Goal: ${goalText(p).toLowerCase()}`}>
+                        {' · '}{p.met ? '✓ ' : ''}{p.done} of {p.times} this {p.per}
+                      </span>
+                    )}
                     {habit.strava && <span className="font-normal text-ink-faint"> · from Strava ({sportLabel(habit.strava).toLowerCase()})</span>}
                   </div>
                 </div>
@@ -236,6 +300,18 @@ export default function HabitsPanel() {
         <AddButton onClick={() => setFocusId(add({ label: '', pips: Array(7).fill(false) }))}>
           {copy.addHabit}
         </AddButton>
+      )}
+      {!editing && (
+        <>
+          {adding && <AddHabitForm placeholder={copy.newHabit} onAdd={h => add({ ...h, pips: Array(7).fill(false) })} onClose={() => setAdding(false)} />}
+          <button
+            type="button"
+            onClick={() => setAdding(a => !a)}
+            className="mt-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
+          >
+            {adding ? 'Cancel' : `+ ${copy.addHabit}`}
+          </button>
+        </>
       )}
 
       {editing && (

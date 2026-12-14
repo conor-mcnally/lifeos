@@ -380,7 +380,7 @@ export const THEMES = [
       left:        'Left in the purse',
       leftNote:    "Coins in so far, less this month's household costs",
 
-      streak:      (days) => `${days} days in bloom`,
+      streak:      (days) => `${days} ${days === 1 ? 'day' : 'days'} in bloom`,
       noStreak:    'Not in bloom yet',
     },
   },
@@ -460,7 +460,7 @@ export const THEMES = [
       left:        "What's left",
       leftNote:    "Cash in so far, minus this month's overheads",
 
-      streak:      (days) => `${days} days on the case`,
+      streak:      (days) => `${days} ${days === 1 ? 'day' : 'days'} on the case`,
       noStreak:    'Cold case',
     },
   },

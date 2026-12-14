@@ -126,7 +126,9 @@ function HabitsSection({ now, before, habits }) {
           <div key={r.id} className="flex items-center gap-2 text-sm">
             <span aria-hidden>{byId[r.id] ? habitEmoji(byId[r.id]) : '⭐'}</span>
             <span className="min-w-0 flex-1 truncate text-ink">{r.label}</span>
-            <span className="tabular-nums text-ink-muted">{r.done}/{r.of}</span>
+            <span className="tabular-nums text-ink-muted" title={r.done > r.of ? `${r.done} times, ${r.done - r.of} more than the goal` : undefined}>
+              {Math.min(r.done, r.of)}/{r.of}{r.done > r.of && <span className="text-success"> +{r.done - r.of}</span>}
+            </span>
           </div>
         ))}
       </div>

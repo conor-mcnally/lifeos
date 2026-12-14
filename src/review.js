@@ -2,7 +2,7 @@
 // test. A "day" record (see buildDays) holds what we know about one date:
 //   sleepScore, sleepHours, bedtime, wakeTime, deepHours, remHours  (the night that ended that morning)
 //   steps, restingHr, stress, mood
-import { doneDays, trackedDays } from './habits';
+import { doneDays, goalOf, trackedDays } from './habits';
 import { addDays } from './time';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -96,9 +96,15 @@ export function habitSummary(habits, week, archive, keys, today) {
   const rows = habits.map(h => {
     const tracked = trackedDays(h, week, archive, today).filter(d => inWindow.has(d));
     const done = doneDays(h, week, archive).filter(d => inWindow.has(d));
-    return { id: h.id, label: h.label, icon: h.icon, done: done.length, of: tracked.length };
+    // Out of the days tracked, or for a week / month goal, out of how many
+    // times the goal asks for in that many days (3× a week over 7 days = 3)
+    const goal = goalOf(h);
+    const of = goal.per === 'day' ? tracked.length
+      : Math.max(tracked.length ? 1 : 0, Math.round(goal.times * tracked.length / (goal.per === 'week' ? 7 : 30.4)));
+    return { id: h.id, label: h.label, icon: h.icon, done: done.length, of };
   }).filter(r => r.of > 0);
-  const done = rows.reduce((a, r) => a + r.done, 0);
+  // Doing more than a goal asks doesn't make up for another habit
+  const done = rows.reduce((a, r) => a + Math.min(r.done, r.of), 0);
   const of = rows.reduce((a, r) => a + r.of, 0);
   return { rows, rate: of ? done / of : null };
 }

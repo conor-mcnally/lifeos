@@ -70,6 +70,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Daily actions** work straight away:
   - tick tasks
   - tap **Log today** on a habit (or click a past day's dot if you forgot); habits show a streak too
+  - **+ Add habit** on the Habits block adds one straight away. Each habit can be every day, or a number of times a week or a month (e.g. 3× a week for the gym): it shows how many this week, and its streak counts the weeks you hit it
   - habits get an emoji picked from their name (e.g. Morning run → 🏃); choose your own in Edit, or leave it empty for the automatic one
   - **Duolingo and Chess.com streaks:** in Habits → Edit, enter your usernames under "Streaks from other apps". Each shows its streak, this week's days and whether today's done. Duolingo's is its own streak; Chess.com has no public streak, so it counts the days in a row you finished a game. Only your username is sent, to read your public profile
   - type a new task and press Enter (or press **N** anywhere to jump straight there)

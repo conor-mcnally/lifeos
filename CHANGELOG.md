@@ -5,7 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- **Habits can have a goal:** every day (as before), or a number of times a week or a month, like 3× a week for running or the gym, so rest days don't break anything. They show "2 of 3 this week", their streak counts the weeks (or months) you hit the goal, and you get a cheer when you hit it. The strip under the header only reminds you once there aren't enough days left to skip, and the weekly review scores them against the goal.
+- **+ Add habit** right on the Habits block, with how often, no Edit needed.
+- Fixed: Cottage and Noir said "1 days".
 
 ### 1.5.0 · 14 Dec 2026
 - **Payday countdown** in Money: set how you're paid (the same date each month, the last working day, the last Thursday or any weekday of the month, or every few weeks) and it shows "Payday in 6 days" and about how much you can spend a day until then.

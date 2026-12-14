@@ -7,6 +7,7 @@ import { fromServer, routineOn, startOfDay } from '../schedule';
 import { useStore } from '../store';
 import { dateKey, dayIndex, useNow } from '../time';
 import { wordInfo } from '../moodmeter';
+import { dueToday, progress } from '../habits';
 import { describe, round, useForecast } from '../weather';
 import { nextDate } from './CountdownsPanel';
 
@@ -70,14 +71,22 @@ function NextChip({ routine, now }) {
   return <Chip emoji="📅"><span className="text-ink-muted">Nothing else on today</span></Chip>;
 }
 
-function HabitsChip({ habits, now }) {
+// Today's habits: done ones, and ones still to do. A 3×-a-week habit only
+// counts as "left" once there aren't enough days left to skip today.
+function HabitsChip({ habits, week, archive, now }) {
   if (!habits.length) return null;
   const day = dayIndex(now);
-  const left = habits.filter(h => !h.pips[day]);
-  const done = habits.length - left.length;
+  const status = habits.map(h => {
+    const p = progress(h, week, archive, now);
+    return { h, done: h.pips[day] || (p.per !== 'day' && p.met), due: dueToday(p, h.pips[day]) };
+  });
+  const left = status.filter(s => !s.done && s.due).map(s => s.h);
+  const done = status.filter(s => s.done).length;
+  const of = done + left.length;
+  if (!of) return null;
   return (
     <Chip emoji={left.length ? '✅' : '🎉'} title={left.length ? `Still to do: ${left.map(h => h.label).join(', ')}` : 'All done today'}>
-      <span className="font-semibold tabular-nums">{done}/{habits.length}</span>
+      <span className="font-semibold tabular-nums">{done}/{of}</span>
       <span className="text-ink-muted">habits{left.length && left.length <= 2 ? ` · ${left.map(h => h.label).join(', ')} left` : ''}</span>
     </Chip>
   );
@@ -161,7 +170,7 @@ export default function Glance({ customising }) {
       <SleepChip vitals={state.vitals} />
       <WeatherChip place={state.weather?.place} />
       <NextChip routine={state.schedule} now={now} />
-      <HabitsChip habits={state.habits} now={now} />
+      <HabitsChip habits={state.habits} week={state.habitsWeek} archive={state.archive} now={now} />
       <TasksChip quests={state.quests} />
       <CountdownChip countdowns={state.countdowns} now={now} />
       <MoodNudgeChip state={state} now={now} />

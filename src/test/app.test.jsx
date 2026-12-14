@@ -233,3 +233,19 @@ test('streak milestones: every week, and a big one every 50 days', async () => {
   expect(milestone(350)).toMatchObject({ big: true, text: "350 days in a row. That's 50 weeks!" });
   expect(milestone(0)).toBeNull();
 });
+
+test('habits: + Add habit from the block, with a goal of 3× a week', () => {
+  const habits = () => panel('Habits');
+  act(() => button(habits(), '+ Add habit').click());
+  const name = habits().querySelector('input[aria-label="New habit"]');
+  act(() => { Simulate.change(name, { target: { value: 'Gym' } }); });
+  act(() => { Simulate.change(habits().querySelector('select[aria-label="How often"]'), { target: { value: 'week-3' } }); });
+  act(() => { Simulate.submit(name.closest('form')); });
+  const gym = saved().habits.find(h => h.label === 'Gym');
+  expect(gym.goal).toEqual({ per: 'week', times: 3 });
+  expect(habits().textContent).toContain('0 of 3 this week');
+  // Log it: 1 of 3
+  const row = [...habits().querySelectorAll('.py-2')].find(r => r.textContent.includes('Gym'));
+  act(() => button(row, 'Log today').click());
+  expect(habits().textContent).toContain('1 of 3 this week');
+});

@@ -27,3 +27,23 @@ describe.each(THEMES.filter(t => t.id !== 'system').map(t => [t.name, t.id]))('%
   test('defines every colour', () => expect(NEEDED.filter(k => !c[k])).toEqual([]));
   test.each(PAIRS)('%s on %s is readable', (fg, bg) => expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5));
 });
+
+// The mood meter's 100 words take their colours from each theme (moodColours.js)
+import { WORDS } from '../moodmeter';
+import { MIN_CONTRAST, paintRgb } from '../moodColours';
+
+describe.each(THEMES.filter(t => t.id !== 'system').map(t => [t.name, t.id]))('%s theme: mood words', (_, id) => {
+  const theme = colours(id);
+  test('every word is readable on its bubble', () => {
+    const unreadable = WORDS.filter(w => paintRgb(theme, w).contrast < MIN_CONTRAST).map(w => w.word);
+    expect(unreadable).toEqual([]);
+  });
+  test('mild words are lighter washes than strong ones', () => {
+    const away = (w) => contrast(paintRgb(theme, w).bg, theme.surface);
+    for (const quad of ['red', 'yellow', 'green', 'blue']) {
+      const q = WORDS.filter(w => w.quad === quad);
+      const mild = q.reduce((a, b) => (b.t < a.t ? b : a)); const strong = q.reduce((a, b) => (b.t > a.t ? b : a));
+      expect(away(strong)).toBeGreaterThan(away(mild));
+    }
+  });
+});

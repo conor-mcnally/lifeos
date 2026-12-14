@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
-import { quadrantColour, quadrantLabel, WORDS, wordAt, wordInfo } from '../moodmeter';
+import { quadrantLabel, WORDS, wordAt, wordInfo } from '../moodmeter';
+import { backdrop, paint, quadrantInk, useMoodTheme } from '../moodColours';
 
 // The mood meter as a map of bubbles (after the JournalOS iPhone picker).
 //   move the mouse   the map glides with it: across the box is across the
@@ -7,7 +8,8 @@ import { quadrantColour, quadrantLabel, WORDS, wordAt, wordInfo } from '../moodm
 //   click            choose the word under the mouse (the big one)
 //   ← ↑ → ↓          move one word; Enter or Space chooses
 // The word you're on swells, its neighbours shrink and ease aside, and the
-// background takes the colour of its quadrant.
+// background takes a hint of its quadrant's colour. Colours come from the
+// current theme (moodColours.js).
 //
 // The animation runs outside React (it moves 100 elements every frame) and
 // stops whenever everything has settled.
@@ -35,6 +37,11 @@ export default function MoodMap({ start, onChoose, className = '' }) {
   const box = useRef(null);
   const bubbleEls = useRef([]);
   const label = useRef(null);
+  const dot = useRef(null);
+  const quad = useRef(null); // the quadrant you're in, for re-colouring on a theme change
+  const theme = useMoodTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
   const choose = useRef(onChoose);
   choose.current = onChoose;
   const id = useId();
@@ -103,9 +110,9 @@ export default function MoodMap({ start, onChoose, className = '' }) {
       selected = b;
       b.el.classList.add('is-selected');
       b.el.setAttribute('aria-selected', 'true');
-      el.style.backgroundColor = quadrantColour(b.quad);
       el.setAttribute('aria-activedescendant', b.el.id);
-      if (label.current) label.current.textContent = quadrantLabel(b.quad);
+      quad.current = b.quad;
+      tint();
     }
 
     function frame() {
@@ -232,6 +239,15 @@ export default function MoodMap({ start, onChoose, className = '' }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The background and label for the quadrant you're in, in the theme's colours
+  function tint() {
+    if (!quad.current || !box.current) return;
+    box.current.style.backgroundColor = backdrop(themeRef.current, quad.current);
+    if (label.current) label.current.textContent = quadrantLabel(quad.current);
+    if (dot.current) dot.current.style.backgroundColor = quadrantInk(themeRef.current, quad.current);
+  }
+  useEffect(tint, [theme]);
+
   return (
     <div>
       <div className={`relative ${className}`}>
@@ -240,24 +256,29 @@ export default function MoodMap({ start, onChoose, className = '' }) {
           role="listbox"
           tabIndex={0}
           aria-label="How do you feel? Arrow keys to move, Enter to choose"
-          className="mood-map relative isolate h-full cursor-pointer select-none overflow-hidden rounded-lg outline-none ring-accent ring-offset-2 ring-offset-surface transition-[background-color] duration-500 focus-visible:ring-2"
+          className="mood-map relative isolate h-full cursor-pointer select-none overflow-hidden rounded-lg border border-line bg-subtle outline-none ring-accent ring-offset-2 ring-offset-surface transition-[background-color] duration-500 focus-visible:ring-2"
         >
-          {WORDS.map((w, i) => (
-            <div
-              key={w.word}
-              id={`${id}-${i}`}
-              ref={n => { bubbleEls.current[i] = n; }}
-              role="option"
-              aria-selected="false"
-              className="mood-bubble absolute left-0 top-0 flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full text-center font-semibold leading-none"
-              style={{ background: w.bg, color: w.fg, visibility: 'hidden' }}
-            >
-              {w.word}
-            </div>
-          ))}
+          {WORDS.map((w, i) => {
+            const { bg, fg, border } = paint(theme, w);
+            return (
+              <div
+                key={w.word}
+                id={`${id}-${i}`}
+                ref={n => { bubbleEls.current[i] = n; }}
+                role="option"
+                aria-selected="false"
+                className="mood-bubble absolute left-0 top-0 flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full border-[1.5px] text-center font-semibold leading-none"
+                style={{ background: bg, color: fg, borderColor: border, visibility: 'hidden' }}
+              >
+                {w.word}
+              </div>
+            );
+          })}
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 rounded-t-lg bg-gradient-to-b from-black/30 to-transparent" />
-        <div ref={label} className="pointer-events-none absolute left-3 top-2 z-10 text-xs font-medium text-white/90" />
+        <div className="pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-2 py-0.5 text-[11px] font-medium text-ink-muted shadow-sm">
+          <span ref={dot} className="size-2 rounded-full" />
+          <span ref={label} />
+        </div>
       </div>
       <p className="mt-1.5 text-center text-[11px] text-ink-faint">Move the mouse to explore · click a word to choose</p>
     </div>

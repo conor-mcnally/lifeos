@@ -9,6 +9,7 @@ import { useSection, useStore } from '../store';
 import { addDays, dateKey, useNow } from '../time';
 import { MOODS } from './MoodPanel';
 import { wordInfo } from '../moodmeter';
+import { paint, useMoodTheme } from '../moodColours';
 import { Panel } from './ui';
 
 // A look back over the last 7 days (or earlier weeks), compared with the week
@@ -174,6 +175,7 @@ function topWords(moods, keys, n = 3) {
 }
 
 function MoodSection({ now, before, words }) {
+  const theme = useMoodTheme();
   if (!now.days) return <p className="text-sm text-ink-muted">No moods logged for these days.</p>;
   const face = MOODS.find(m => m.score === Math.round(now.avg));
   return (
@@ -181,7 +183,7 @@ function MoodSection({ now, before, words }) {
       {words.length > 0 && (
         <div className="mb-1.5 flex flex-wrap gap-1.5" aria-label="Felt most">
           {words.map(([w, count]) => (
-            <span key={w.word} className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: w.bg, color: w.fg }}>
+            <span key={w.word} className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: paint(theme, w).bg, color: paint(theme, w).fg }}>
               {w.word}{count > 1 && <span className="opacity-70"> ×{count}</span>}
             </span>
           ))}

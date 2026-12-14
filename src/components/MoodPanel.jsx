@@ -3,6 +3,7 @@ import { useCopy } from '../copy';
 import { useSection } from '../store';
 import { addDays, dateKey, useNow } from '../time';
 import { quadrantLabel, wordInfo } from '../moodmeter';
+import { paint, useMoodTheme } from '../moodColours';
 import MoodMap from './MoodMap';
 import { Panel } from './ui';
 
@@ -22,9 +23,9 @@ export const MOODS = [
 const faceFor = (score) => MOODS.find(m => m.score === Math.round(score));
 
 // How a day's entry looks: a word in its colour, or an older entry's face
-function describe(entry) {
+function describe(entry, theme) {
   const w = wordInfo(entry?.word);
-  if (w) return { text: w.word, bg: w.bg, fg: w.fg, quad: w.quad };
+  if (w) return { text: w.word, ...paint(theme, w), quad: w.quad };
   const face = entry?.score != null ? faceFor(entry.score) : null;
   return face ? { text: face.label, emoji: face.emoji } : null;
 }
@@ -37,11 +38,12 @@ const dayName = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB',
 export default function MoodPanel() {
   const [moods, setMoods] = useSection('moods');
   const copy = useCopy();
+  const theme = useMoodTheme();
   const today = dateKey(useNow(60 * 1000));
   const entry = moods.find(m => m.date === today);
   const [changing, setChanging] = useState(false);
   const [note, setNote] = useState(null); // text being typed, or null
-  const chosen = describe(entry);
+  const chosen = describe(entry, theme);
   const picking = changing || !chosen;
 
   // Set fields on today's entry (creating it if needed)
@@ -73,7 +75,7 @@ export default function MoodPanel() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(day => ({
     day,
     letter: new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'narrow' }),
-    mood: describe(moods.find(m => m.date === day)),
+    mood: describe(moods.find(m => m.date === day), theme),
   }));
   const counts = {};
   for (const d of week) if (d.mood?.quad) counts[d.mood.quad] = (counts[d.mood.quad] ?? 0) + 1;
@@ -99,7 +101,7 @@ export default function MoodPanel() {
           {chosen.emoji ? (
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-subtle text-2xl" aria-hidden>{chosen.emoji}</span>
           ) : (
-            <span className="size-12 shrink-0 rounded-full shadow-[0_0_0_3px_rgb(var(--surface)),0_2px_10px_rgb(0_0_0/0.25)]" style={{ background: chosen.bg }} aria-hidden />
+            <span className="size-12 shrink-0 rounded-full shadow-[0_0_0_3px_rgb(var(--surface)),0_0_0_4px_rgb(var(--line-strong)),0_4px_12px_rgb(0_0_0/0.15)]" style={{ background: chosen.bg }} aria-hidden />
           )}
           <div className="min-w-0 flex-1">
             <div className="text-xs text-ink-muted">Today you feel</div>
@@ -133,7 +135,7 @@ export default function MoodPanel() {
           {week.map(d => (
             <div key={d.day} role="listitem" className="flex w-7 flex-col items-center" title={`${dayName(d.day)}: ${d.mood ? d.mood.text : 'not logged'}`}>
               {d.mood?.emoji && <span className="text-base leading-none">{d.mood.emoji}</span>}
-              {d.mood && !d.mood.emoji && <span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: d.mood.bg }} />}
+              {d.mood && !d.mood.emoji && <span className="size-4 rounded-full ring-1 ring-line-strong" style={{ background: d.mood.bg }} />}
               {!d.mood && <span className="flex size-4 items-center justify-center text-ink-faint">·</span>}
               <span className="sr-only">{dayName(d.day)}: {d.mood ? d.mood.text : 'not logged'}</span>
               <span aria-hidden className={`mt-1 text-xs ${d.day === today ? 'font-bold text-accent' : 'text-ink-faint'}`}>{d.letter}</span>

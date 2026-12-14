@@ -80,7 +80,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
 - **Tasks**: type one, then `Enter` to add it. To set its priority as you go, press `Tab` and use `↑ ↓` (or `1` `2` `3`) before `Enter`. Click any task's priority to change it from a menu.
 - **Countdowns**: add dates in Edit; each shows the days to go with an emoji picked from its name. Tick **Every year** for birthdays and holidays so they roll over by themselves.
 - **Strava** (optional module, add it with Customise): this week's distance, time and activities against last week, distance per week for the last 8 weeks, your 5 latest activities with pace or speed, and your total for the year. Edit switches between kilometres and miles. See [Strava](#strava) to connect it.
-- **Mood** (optional module, add it with Customise): pick how you feel from the mood meter, 100 words on a map (red: tense, yellow: upbeat, blue: low, green: calm, strongest in the corners). Move the mouse over the map and it glides with you, so every word is a short move away; click a word to choose it (or use the arrow keys and Enter). Add a note if you like; it shows the last 7 days as coloured dots, and the weekly review shows the words you felt most.
+- **Mood** (optional module, add it with Customise): pick how you feel from the mood meter, 100 words on a map (red: tense, yellow: upbeat, blue: low, green: calm, strongest in the corners), coloured to match your theme. Move the mouse over the map and it glides with you, so every word is a short move away; click a word to choose it (or use the arrow keys and Enter). Add a note if you like; it shows the last 7 days as coloured dots, and the weekly review shows the words you felt most.
 - **Weekly review**: the last 7 days against the week before, with ‹ › to look back. It covers sleep (score, length, when you fell asleep and woke up, best and worst night), habits, health, money and mood, and you choose which in Edit. **Insights** look across your whole history for patterns, such as habits or bedtimes against that night's sleep score, and only appear once there's enough data. Garmin history comes from `garmin/history.json`, which each sync updates.
 - **Customise**: the button next to the theme picker lets you arrange the dashboard. Move modules up, down, left or right, remove them, or add them back with **+ Add module**. Removing a module only hides it, and its data is kept. Empty columns disappear and the others widen. Press **Done**, or Escape, when finished.
 - **Theme**: the button next to the clock opens a picker with a preview of each theme: System (follows your Mac's light / dark setting), Light, Dark, Skyrim, Paper, Mocha, Sage, Rose, Terminal and Starship. Every theme is checked by the tests for readable text contrast. Skyrim, Terminal and Starship also rename the app's labels (e.g. Active Quests, `todo.txt`, Active Missions). Your own entries are never renamed.
@@ -144,7 +144,8 @@ src/
   layout.js                ← which modules show where; move / add / remove
   modules.js               ← the list of modules (panels)
   emoji.js                 ← picks an emoji for a habit from its name
-  moodmeter.js             ← the mood meter's 100 words, their colours and places
+  moodmeter.js             ← the mood meter's 100 words and their places
+  moodColours.js           ← the mood words' colours, from the current theme
   avatars.js               ← the animal profile pictures; shrinks an uploaded photo
   review.js                ← weekly review maths and insights
   weather.js               ← Open-Meteo forecast, shared and cached

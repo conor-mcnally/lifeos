@@ -1,7 +1,8 @@
 // The Yale Mood Meter: 100 feeling words on a 10×10 map (ported from the
 // JournalOS iPhone picker). Across: unpleasant → pleasant. Down: high energy →
 // low energy. Red top left, yellow top right, blue bottom left, green bottom
-// right; the strongest words sit in the corners.
+// right; the strongest words sit in the corners. Their colours come from the
+// current theme (moodColours.js).
 //
 // A day's mood is saved as { date, word, score, note }. `score` is how pleasant
 // the word is on the old 1–5 scale (the column, left to right), so the weekly
@@ -9,7 +10,7 @@
 
 const QUADRANTS = {
   red: {
-    hue: 355, label: 'High energy · Unpleasant',
+    label: 'High energy · Unpleasant',
     grid: [
       ['Enraged', 'Panicked', 'Stressed', 'Jittery', 'Shocked'],
       ['Livid', 'Furious', 'Frustrated', 'Tense', 'Stunned'],
@@ -19,7 +20,7 @@ const QUADRANTS = {
     ],
   },
   yellow: {
-    hue: 45, label: 'High energy · Pleasant',
+    label: 'High energy · Pleasant',
     grid: [
       ['Surprised', 'Upbeat', 'Festive', 'Exhilarated', 'Ecstatic'],
       ['Hyper', 'Cheerful', 'Motivated', 'Inspired', 'Elated'],
@@ -29,7 +30,7 @@ const QUADRANTS = {
     ],
   },
   green: {
-    hue: 150, label: 'Low energy · Pleasant',
+    label: 'Low energy · Pleasant',
     grid: [
       ['At ease', 'Easygoing', 'Content', 'Loving', 'Fulfilled'],
       ['Calm', 'Secure', 'Satisfied', 'Grateful', 'Touched'],
@@ -39,7 +40,7 @@ const QUADRANTS = {
     ],
   },
   blue: {
-    hue: 215, label: 'Low energy · Unpleasant',
+    label: 'Low energy · Unpleasant',
     grid: [
       ['Disgusted', 'Glum', 'Disappointed', 'Down', 'Apathetic'],
       ['Pessimistic', 'Morose', 'Discouraged', 'Sad', 'Bored'],
@@ -61,18 +62,15 @@ function intensity(quad, row, col) {
   return (row + col) / 8;
 }
 
-export const quadrantColour = (quad) => `hsl(${QUADRANTS[quad].hue}, 60%, 44%)`;
 export const quadrantLabel = (quad) => QUADRANTS[quad].label;
 
 export const WORDS = Object.entries(QUADRANTS).flatMap(([quad, q]) => {
   const [qr, qc] = PLACEMENT[quad];
   return q.grid.flatMap((cells, r) => cells.map((word, c) => {
-    const t = intensity(quad, r, c);
     const col = qc * 5 + c;
     return {
       word, quad, row: qr * 5 + r, col,
-      bg: `hsl(${q.hue}, ${45 + t * 40}%, ${80 - t * 40}%)`,
-      fg: t > 0.55 ? '#fff' : 'rgba(0,0,0,0.75)',
+      t: intensity(quad, r, c), // 0 mild → 1 strong (its colour: moodColours.js)
       score: Math.round((1 + (col * 4) / 9) * 10) / 10,
     };
   }));

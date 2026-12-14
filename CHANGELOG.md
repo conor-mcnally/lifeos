@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.3.0 · 14 Dec 2026
 - **Koda:** a sleek husky theme for night-time, charcoal and slate with icy blue eyes, in memory of a very good boy. The Trail, The Hunt, The Treat Jar, with a husky in profile in the header, and the whole page a winter night: stars, an aurora and the moon above, snowy ridges and pines along the bottom.
 - **Whiskers:** a cat theme with attitude. "Oh, it's you", Daily Prowl, Things to Knock Off the Table, The Week, Judged, and a cat with a ball of yarn in the header.
 - **Heist:** golden-hour crime caper. Back in town, Daily Hustle, The Job List, The Stash (+ Count the take), and the whole page is a sunset sky, dusky lilac down to gold, with a city skyline and palms along the bottom.

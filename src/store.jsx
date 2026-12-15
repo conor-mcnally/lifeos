@@ -252,7 +252,7 @@ export function rollover(state, now = new Date()) {
   const month = monthKey(now);
   if (state.treasury.month !== month) {
     // Pay still expected by the end of the old month belongs to it
-    const { expected, ...old } = settleExpected(state.treasury, monthRange(state.treasury.month).last, newId);
+    const { expected, ...old } = settleExpected(state.treasury, monthRange(state.treasury.month).last, newId, { closing: true });
     next = {
       ...next,
       // New month: no pay logged yet; fixed costs carry over, variable ones restart at £0, one-offs go

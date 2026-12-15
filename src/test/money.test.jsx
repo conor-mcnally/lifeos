@@ -240,9 +240,9 @@ test('weekly pay: every Wednesday, and which ones are still to log', async () =>
   expect(isPaid([{ date: '2026-12-16', source: 'Tips' }], '2026-12-16')).toBe(false);
   // Changing the day drops amounts that aren't for a payday any more
   const t = { pay: [], payday: wed, expected: { '2026-12-23': 400 } };
-  expect(withPayday(t, { ...wed }).expected).toEqual({ '2026-12-23': 400 });
-  expect(withPayday(t, { ...wed, weekday: 4 }).expected).toBeUndefined();
-  expect(withPayday(t, undefined)).toEqual({ pay: [] });
+  expect(withPayday(t, { ...wed }, '2026-12-15').expected).toEqual({ '2026-12-23': 400 });
+  expect(withPayday(t, { ...wed, weekday: 4 }, '2026-12-15').expected).toBeUndefined();
+  expect(withPayday(t, undefined, '2026-12-15')).toEqual({ pay: [] });
 });
 
 test('expected pay counts from the day, in the right month, and never twice', async () => {
@@ -314,4 +314,71 @@ test('Money: the payday form saves what its menus show', async () => {
   act(() => button('+ Set your payday', container).click());
   set('lastWeekday');
   expect(treasury().payday).toEqual({ rule: 'lastWeekday', day: 25, weekday: 4 });
+});
+
+test('the same pay each time: added by itself, once, from when it was set', async () => {
+  const { settleExpected, withPayday } = await import('../money');
+  const { defaultState, rollover } = await import('../store');
+  let id = 0;
+  const on = (t, day) => settleExpected(t, day, () => ++id);
+  const paid = (t) => t.pay.map(p => [p.date, p.amount]);
+  const rule = { rule: 'weekly', weekday: 3, amounts: false, amount: 400 };
+  const set = withPayday({ month: '2026-12', pay: [], expenses: [] }, rule, '2026-12-15');
+  expect(on(set, '2026-12-15')).toBe(set);               // 2 and 9 Dec aren't made up
+  let t = on(set, '2026-12-16');
+  expect(paid(t)).toEqual([['2026-12-16', 400]]);
+  expect(on(t, '2026-12-16')).toBe(t);
+  expect(paid(on({ ...t, pay: [] }, '2026-12-17'))).toEqual([]); // removed: stays removed
+  t = on({ ...t, expected: { '2026-12-23': 455 } }, '2026-12-31'); // overtime one week; not opened for two
+  expect(paid(t)).toEqual([['2026-12-16', 400], ['2026-12-23', 455], ['2026-12-30', 400]]);
+  expect(t.expected).toBeUndefined();
+  // Set on payday itself: today's counts
+  expect(paid(on(withPayday({ month: '2026-12', pay: [] }, rule, '2026-12-16'), '2026-12-16'))).toEqual([['2026-12-16', 400]]);
+
+  // Into January; and a payday on the 1st that was paid on 31 December isn't paid twice
+  const s = defaultState(new Date(2026, 11, 28));
+  const jan = rollover({ ...s, treasury: { ...s.treasury, pay: [], payday: { ...rule, paidTo: '2026-12-28' } } }, new Date(2027, 0, 7));
+  expect(paid(jan.archive.treasury.at(-1))).toEqual([['2026-12-30', 400]]);
+  expect(paid(jan.treasury)).toEqual([['2027-01-06', 400]]);
+  const first = { rule: 'date', day: 1, amount: 2000, paidTo: '2026-12-28' };
+  const early = rollover({ ...s, treasury: { ...s.treasury, pay: [{ id: 1, date: '2026-12-31', amount: 2000, source: 'Pay' }], payday: first } }, new Date(2027, 0, 2));
+  expect(paid(early.treasury)).toEqual([]);
+  expect(paid(rollover(early, new Date(2027, 1, 1)).treasury)).toEqual([['2027-02-01', 2000]]);
+});
+
+test('Money: unticking "The amount changes each time" asks for the amount', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 15, 9) });
+  try {
+    await open();
+    const amount = () => container.querySelector('input[aria-label="Amount each payday"]');
+    act(() => button('+ Set your payday', container).click());
+    const rule = container.querySelector('select[aria-label="How you\'re paid"]');
+    act(() => { Simulate.change(rule, { target: { value: 'weekly' } }); });
+    act(() => { Simulate.change(container.querySelector('select[aria-label="Day of the week"]'), { target: { value: '3' } }); });
+    expect(amount()).toBeNull();
+    act(() => { Simulate.change(container.querySelector('input[type="checkbox"]'), { target: { checked: false } }); });
+    type(amount(), 'lots');
+    expect(button('Save', container).disabled).toBe(true);
+    type(amount(), '£400');
+    act(() => { Simulate.submit(rule.closest('form')); });
+    expect(treasury().payday).toEqual({ rule: 'weekly', day: 25, weekday: 3, amounts: false, amount: 400, paidTo: '2026-12-14' });
+    expect(treasury().pay).toEqual([]);
+    const cell = (day) => container.querySelector(`button[title="Click to edit pay on ${day}"]`);
+    expect(cell('Wed 9 Dec').textContent).toBe('+ Add £400');  // been: offered
+    expect(cell('Wed 16 Dec').textContent).toBe('£400');       // to come
+    // One week's different, then back to usual
+    const fill = (v) => {
+      act(() => cell('Wed 16 Dec').click());
+      const input = container.querySelector('input[aria-label="pay on Wed 16 Dec"]');
+      type(input, v);
+      act(() => { Simulate.blur(input); });
+    };
+    fill('455');
+    expect(treasury().expected).toEqual({ '2026-12-16': 455 });
+    fill('');
+    expect(cell('Wed 16 Dec').textContent).toBe('£400');
+    // The form shows what was saved
+    act(() => button('💷', container).click());
+    expect(amount().value).toBe('400');
+  } finally { vi.useRealTimers(); }
 });

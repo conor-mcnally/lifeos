@@ -6,6 +6,7 @@ Contributors: if users will notice your change, add a short, plain line under **
 
 ### Next version (not released yet)
 - **Weekly pay, with a different amount each time:** Money's payday can now be every week on the day you choose, like every Wednesday. Each payday gets its own row to fill in when you know the amount. Add next week's early and it waits as "expected", then counts on the day. Paid every few weeks or monthly, but never the same amount? Tick "The amount changes each time".
+- **Pay that adds itself:** if you're paid the same each time, put the amount in your payday and it's added to Money every payday. You can still change a single one, for overtime say.
 - Click any pay amount in Money to correct it, no Edit needed.
 - Fixed: setting your payday without touching the day (or number of weeks) menu saved Sunday (or every week) instead of what it showed. If your countdown looks wrong, set it again.
 

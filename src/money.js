@@ -85,6 +85,9 @@ export function withSubscriptions(treasury, newId) {
 // With amounts: true (pay that changes each time), every payday gets its own
 // row in Money to fill in. Amounts for days still to come are kept in
 // treasury.expected, { '2026-12-23': 412.5 }, and become pay on the day.
+// With amount: 400 (the same each time), that's added by itself on the day;
+// treasury.expected then holds any payday that's different. paidTo is the
+// last day dealt with, so one you remove doesn't come back.
 export const PAYDAY_RULES = [
   { id: 'date',        label: 'Same date each month' },
   { id: 'lastWorking', label: 'Last working day of the month' },
@@ -154,25 +157,51 @@ export function paydaysBetween(payday, first, last) {
 export const isPaid = (pay, day) =>
   pay.some(p => p.source === 'Pay' && p.date >= addDays(day, -3) && p.date <= addDays(day, 3));
 
+// Does each payday get a row in Money (and become pay on the day)?
+export const tracksPay = (payday) => Boolean(payday?.amounts) || Number.isFinite(payday?.amount);
+
+// What's expected on a payday: its own amount, or the usual one
+export const expectedPay = (treasury, day) => treasury.expected?.[day] ?? treasury.payday?.amount;
+
 // Expected amounts whose day has come (up to `today`) become pay, unless
 // that payday's was logged by hand. Same object back if there are none.
-export function settleExpected(treasury, today, newId) {
-  const due = Object.keys(treasury.expected ?? {}).filter(day => day <= today).sort();
-  if (!due.length) return treasury;
-  const { expected, ...rest } = treasury;
-  const later = Object.fromEntries(Object.entries(expected).filter(([day]) => day > today));
-  const arrived = due
-    .filter(day => day.startsWith(treasury.month) && !isPaid(treasury.pay, day))
-    .map(day => ({ id: newId(), date: day, amount: expected[day], source: 'Pay' }));
-  return { ...rest, pay: [...treasury.pay, ...arrived], ...(Object.keys(later).length ? { expected: later } : {}) };
+// `closing`: the month's ending, so next month's first payday is dealt with
+// too if its pay already landed in this one.
+export function settleExpected(treasury, today, newId, { closing = false } = {}) {
+  const { payday, expected = {}, pay } = treasury;
+  const until = closing ? addDays(today, 3) : today;
+  const usual = Number.isFinite(payday?.amount) && payday.paidTo ? paydaysBetween(payday, addDays(payday.paidTo, 1), until) : [];
+  const done = [...new Set([...Object.keys(expected), ...usual])].sort()
+    .filter(day => day <= today || (day <= until && isPaid(pay, day)));
+  if (!done.length) return treasury;
+  const arrived = done
+    .filter(day => day.startsWith(treasury.month) && !isPaid(pay, day))
+    .map(day => ({ id: newId(), date: day, amount: expectedPay(treasury, day), source: 'Pay' }));
+  const { expected: _, ...rest } = treasury;
+  const later = Object.entries(expected).filter(([day]) => !done.includes(day));
+  return {
+    ...rest,
+    pay: [...pay, ...arrived],
+    ...(payday?.paidTo ? { payday: { ...payday, paidTo: [payday.paidTo, done.at(-1)].sort().at(-1) } } : {}),
+    ...(later.length ? { expected: Object.fromEntries(later) } : {}),
+  };
 }
 
-// Change (or remove) the payday rule. Expected amounts stay only where
-// they're still for a payday.
-export function withPayday(treasury, payday) {
+// Change (or remove) the payday rule, from `today` on: a usual amount isn't
+// added for paydays that have already been. Amounts set for single paydays
+// stay where they still make sense.
+export function withPayday(treasury, payday, today) {
   const { expected, payday: old, ...rest } = treasury;
-  const kept = Object.entries(expected ?? {}).filter(([day]) => payday?.amounts && paydaysBetween(payday, day, day).length);
-  return { ...rest, ...(payday ? { payday } : {}), ...(kept.length ? { expected: Object.fromEntries(kept) } : {}) };
+  const fixed = Number.isFinite(payday?.amount);
+  const keep = payday?.amounts || (fixed && Number.isFinite(old?.amount));
+  const kept = Object.entries(expected ?? {}).filter(([day]) => keep && paydaysBetween(payday, day, day).length);
+  const { paidTo, ...rule } = payday ?? {};
+  const from = [addDays(today, -1), paidTo ?? ''].sort().at(-1);
+  return {
+    ...rest,
+    ...(payday ? { payday: fixed ? { ...rule, paidTo: from } : rule } : {}),
+    ...(kept.length ? { expected: Object.fromEntries(kept) } : {}),
+  };
 }
 
 // Whole days from today to a date (0 = today)

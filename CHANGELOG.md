@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.8.0 · 15 Dec 2026
 - **Windows: updating works now.** "Restart to update" closed LifeOS but never installed anything, so it kept offering the same update. The broken part is in the version you already have, so **on Windows, install this one by hand, once**: download LifeOS.Setup.1.8.0.exe, quit LifeOS, and open it. Your data is kept, and updates after this one install themselves. (Macs weren't affected.)
 - **Weekly pay, with a different amount each time:** Money's payday can now be every week on the day you choose, like every Wednesday. Each payday gets its own row to fill in when you know the amount. Add next week's early and it waits as "expected", then counts on the day. Paid every few weeks or monthly, but never the same amount? Tick "The amount changes each time".
 - **Pay that adds itself:** if you're paid the same each time, put the amount in your payday and it's added to Money every payday. You can still change a single one, for overtime say.

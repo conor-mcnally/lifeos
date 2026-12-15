@@ -110,5 +110,11 @@
       "oneClick": true,
       "perMachine": false
     }
+  },
+  "overrides": {
+    "@electron/asar": "^4.3.4",
+    "glob": "^15.0.5",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.13",
+    "tar": "^8.1.9"
   }
 }

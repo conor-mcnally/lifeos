@@ -5,6 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
+- Nothing yet.
+
+### 1.7.0 · 15 Dec 2026
 - **Focus:** a new module, a simple pomodoro timer. 25 minutes of focus, then a 5 minute break, and a longer one after every 4th session, with a soft chime when each one ends. The time left shows in the window title and in the strip under the header, it keeps going if you close the app, and it counts your focus time today and this week. Change the lengths in Edit. Add it with Customise.
 - **Ambient mode:** a calm full-screen view for when you step away, or for a second screen: a big clock, the weather, what's on now, a running focus timer and what's playing, all in your theme: its scene, header art, fonts and greeting (Koda's husky, the Scrambler bike, "Lead the pack"). It starts by itself after 10 minutes away, or press **A** or the ☾ button. Move the mouse or press any key to come back. Change when it starts (or make it only start when you ask), and choose whether to keep the screen on, in Customise.
 

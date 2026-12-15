@@ -31,3 +31,15 @@ test('links: webcal is rewritten, Google public addresses are refused', () => {
   expect(normaliseLink(`${google}/private-abc123/basic.ics`)).toBe(`${google}/private-abc123/basic.ics`);
   expect(() => normaliseLink(`${google}/public/basic.ics`)).toThrow(/Secret address/);
 });
+
+test('links: redirects are followed over https only, and size is limited', async () => {
+  const { download } = createRequire(import.meta.url)('./calendar.js');
+  const site = (pages) => async (url) => {
+    const page = pages[url];
+    return page.to ? new Response(null, { status: 302, headers: { location: page.to } }) : new Response(page.body, { status: 200 });
+  };
+  expect(await download('https://a.com/x', site({ 'https://a.com/x': { to: '/y' }, 'https://a.com/y': { body: 'caf\u00e9' } }))).toBe('caf\u00e9');
+  await expect(download('https://a.com/x', site({ 'https://a.com/x': { to: 'http://192.168.1.1/' } }))).rejects.toThrow(/isn't secure/);
+  await expect(download('https://a.com/x', site({ 'https://a.com/x': { to: '/x' } }))).rejects.toThrow(/too many/);
+  await expect(download('https://a.com/x', site({ 'https://a.com/x': { body: new Uint8Array(21 * 1024 * 1024) } }))).rejects.toThrow(/too big/);
+});

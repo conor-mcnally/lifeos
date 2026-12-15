@@ -7,6 +7,8 @@ import { createRequire } from 'node:module';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lifeos-test-'));
 process.env.LIFEOS_DIR = dir;
+// Backups go to your real Documents folder unless told otherwise
+fs.writeFileSync(path.join(dir, 'backup.json'), JSON.stringify({ folder: path.join(dir, 'backups') }));
 const require = createRequire(import.meta.url);
 const express = require('express');
 const backups = require('./backups.js');

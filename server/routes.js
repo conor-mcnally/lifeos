@@ -61,8 +61,8 @@
 //   GET  /streaks/chess?username=…     days in a row with a finished Chess.com game
 //   (add &fresh=1 to skip the 10-minute cache; logic in server/streaks.js)
 //
-// Everything only answers requests from this computer: the dev server is
-// reachable from other devices on the network, and this is personal data.
+// Everything only answers the dashboard itself, on this computer: not other
+// devices, and not other websites open in your browser (see security.js).
 // Passwords and codes are passed to the Python script on stdin and are never
 // stored or logged.
 const fs = require('fs');
@@ -74,27 +74,12 @@ const streaks = require('./streaks');
 const strava = require('./strava');
 const spotify = require('./spotify');
 const mail = require('./mail');
+const { guard, safeHeaders } = require('./security');
 const garmin = require('./garmin'); // paths, Python, install: per macOS / Windows / Linux
 
 const { GARMIN_FILE, TOKEN_FILE, runScript } = garmin;
 
-const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-
 // ── Helpers ────────────────────────────────────────────────
-
-// Local requests only; POSTs also need a custom header, which other websites
-// can't send to this server from your browser.
-function guard(req, res) {
-  if (!LOCAL.has(req.socket.remoteAddress)) {
-    res.status(403).json({ error: 'This is only available on this computer' });
-    return false;
-  }
-  if (req.method !== 'GET' && req.get('X-Requested-With') !== 'lifeos') {
-    res.status(400).json({ error: 'Bad request' });
-    return false;
-  }
-  return true;
-}
 
 function readJsonBody(req, limit = 10 * 1024) {
   return new Promise((resolve, reject) => {
@@ -168,6 +153,8 @@ async function reply(res, fn) {
 }
 
 module.exports = function (app) {
+  app.use(safeHeaders);
+
   // Back up when the server starts, if one's due
   try { backups.backup(); } catch (err) { console.error('Backup failed:', err.message); }
 
@@ -294,7 +281,7 @@ module.exports = function (app) {
 
   // The browser lands here from Strava (a plain page, not the dashboard)
   app.get('/strava/callback', async (req, res) => {
-    if (!guard(req, res)) return;
+    if (!guard(req, res, { fromOtherSites: true })) return;
     const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
     try {
       const athlete = await strava.finish(req.query);
@@ -359,7 +346,7 @@ module.exports = function (app) {
 
   // The browser lands here from Spotify (a plain page, not the dashboard)
   app.get('/spotify/callback', async (req, res) => {
-    if (!guard(req, res)) return;
+    if (!guard(req, res, { fromOtherSites: true })) return;
     const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
     try {
       const user = await spotify.finish(req.query);
@@ -417,7 +404,7 @@ module.exports = function (app) {
 
   // The browser lands here from Google or Microsoft (a plain page, not the dashboard)
   app.get('/mail/callback', async (req, res) => {
-    if (!guard(req, res)) return;
+    if (!guard(req, res, { fromOtherSites: true })) return;
     const page = (title, text) => res.set('Cache-Control', 'no-store').type('html').send(callbackPage(title, text));
     try {
       const account = await mail.finish(req.query);

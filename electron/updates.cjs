@@ -19,7 +19,7 @@ function isNewer(latest, current) {
 // Each is { name, url, size, sha256 } or null. GitHub turns spaces in file
 // names into dots ("LifeOS.Setup.1.1.0.exe").
 function pickAssets(assets, platform = process.platform, arch = process.arch) {
-  const files = (assets ?? []).map(a => ({
+  const files = (assets ?? []).filter(a => /^[\w .-]+$/.test(a.name)).map(a => ({
     name: a.name,
     url: a.browser_download_url,
     size: a.size,
@@ -49,6 +49,8 @@ async function latestUpdate(currentVersion, fetchImpl = fetch, platform = proces
     if (!res.ok) return undefined;
     const release = await res.json();
     if (!release.tag_name || release.draft || release.prerelease) return null;
+    // The version and file names become paths on this computer: nothing but plain ones
+    if (!/^v?\d+\.\d+\.\d+$/.test(release.tag_name)) return null;
     return isNewer(release.tag_name, currentVersion)
       ? { version: release.tag_name.replace(/^v/, ''), url: release.html_url, ...pickAssets(release.assets, platform, arch) }
       : null;

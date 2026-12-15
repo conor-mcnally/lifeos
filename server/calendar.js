@@ -159,13 +159,39 @@ function normaliseLink(link) {
 }
 
 const icsCache = new Map(); // url → { at, text }
+const MAX_ICS = 20 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
+
+// Fetch a calendar link's text. Redirects are followed by hand so every step
+// stays https (the address is a secret, and a calendar's site mustn't be able
+// to send this computer to things on your own network over http).
+async function download(url, fetchImpl = fetch) {
+  const signal = AbortSignal.timeout(20 * 1000);
+  let res;
+  for (let hop = 0; ; hop++) {
+    res = await fetchImpl(url, { headers: { Accept: 'text/calendar' }, redirect: 'manual', signal });
+    const next = [301, 302, 303, 307, 308].includes(res.status) && res.headers.get('location');
+    if (!next) break;
+    await res.body?.cancel();
+    if (hop === MAX_REDIRECTS) throw new Error('The calendar link redirects too many times.');
+    url = new URL(next, url).toString();
+    if (!url.startsWith('https://')) throw new Error('The calendar link leads to an address that isn\'t secure (https).');
+  }
+  if (!res.ok) throw new Error(`The calendar link returned an error (${res.status}).`);
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.length;
+    if (size > MAX_ICS) throw new Error('That calendar is too big to load.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
 
 async function fetchIcs(url, { fresh = false } = {}) {
   const hit = icsCache.get(url);
   if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.text;
-  const res = await fetch(url, { headers: { Accept: 'text/calendar' }, signal: AbortSignal.timeout(20 * 1000) });
-  if (!res.ok) throw new Error(`The calendar link returned an error (${res.status}).`);
-  const text = await res.text();
+  const text = await download(url);
   if (!text.includes('BEGIN:VCALENDAR')) throw new Error("That link didn't return a calendar.");
   icsCache.set(url, { at: Date.now(), text });
   return text;
@@ -311,6 +337,6 @@ async function eventsFor(day, { days = 1, fresh = false } = {}) {
 
 module.exports = {
   status, connectApple, disconnectApple, addLink, removeLink, setSelected, eventsFor,
-  eventsBetween, normaliseLink, // exported for tests
+  eventsBetween, normaliseLink, download, // exported for tests
   CONFIG_FILE,
 };

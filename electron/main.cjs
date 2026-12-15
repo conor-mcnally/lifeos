@@ -10,11 +10,13 @@
 //  release. If it's newer, it downloads it in the background and the
 //  dashboard offers "Restart to update" (see electron/updater.cjs).
 // ============================================================
+const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const express = require('express');
 const addRoutes = require('../server/routes.js');
 const garmin = require('../server/garmin.js');
+const { contentPolicy, guard, isWebUrl, refusal } = require('../server/security.js');
 const { latestUpdate } = require('./updates.cjs');
 const { cleanUp: cleanUpUpdates, createUpdater } = require('./updater.cjs');
 
@@ -39,8 +41,17 @@ async function checkForUpdate() {
 
 function startServer() {
   const server = express();
+  // The dashboard's files too: only for this computer, under its own address
+  const policy = contentPolicy(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'));
+  server.use((req, res, next) => {
+    const no = refusal(req, { fromOtherSites: true }); // a link here is fine; the routes below are stricter
+    if (no) return res.status(no.status).json({ error: no.error });
+    res.set('Content-Security-Policy', policy);
+    next();
+  });
   // What the dashboard asks the desktop app (version, update banner)
   server.get('/app/info', (req, res) => {
+    if (!guard(req, res)) return;
     res.set('Cache-Control', 'no-store').json({
       desktop: true,
       version: app.getVersion(),
@@ -49,19 +60,13 @@ function startServer() {
       updateState: update ? updater.state : null, // { stage, progress, error, reason }
     });
   });
-  // Restart to update / try the download again. Only from the dashboard
-  // (other websites can't send this header to the local server).
-  const fromDashboard = (req, res) => {
-    if (req.get('X-Requested-With') === 'lifeos') return true;
-    res.status(400).json({ error: 'Bad request' });
-    return false;
-  };
+  // Restart to update / try the download again
   server.post('/app/update/install', (req, res) => {
-    if (!fromDashboard(req, res)) return;
+    if (!guard(req, res)) return;
     updater.install().then(() => res.json({ ok: true }), err => res.status(409).json({ error: err.message }));
   });
   server.post('/app/update/retry', (req, res) => {
-    if (!fromDashboard(req, res)) return;
+    if (!guard(req, res)) return;
     if (update) updater.retry(update);
     res.json({ ok: true });
   });
@@ -79,6 +84,18 @@ function startServer() {
 
 // ── The window ──────────────────────────────────────────────
 
+// All the dashboard needs: the weather's "use my location", the focus timer's
+// notification, copying a redirect address, and Ambient mode's screen lock.
+// Electron would otherwise allow everything, camera and microphone included.
+const ALLOWED = new Set(['geolocation', 'notifications', 'clipboard-sanitized-write', 'screen-wake-lock', 'fullscreen']);
+
+function limitPermissions(session, url) {
+  const { origin } = new URL(url);
+  const ours = (from) => { try { return new URL(from).origin === origin; } catch { return false; } };
+  session.setPermissionRequestHandler((contents, permission, done, details) => done(ALLOWED.has(permission) && ours(details.requestingUrl)));
+  session.setPermissionCheckHandler((contents, permission, from) => ALLOWED.has(permission) && ours(from));
+}
+
 function openWindow(url) {
   const win = new BrowserWindow({
     width: 1440,
@@ -93,14 +110,18 @@ function openWindow(url) {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
 
-  // Links to other sites open in your normal browser, not in the app
-  win.webContents.setWindowOpenHandler(({ url: target }) => {
-    if (/^https?:\/\//.test(target)) shell.openExternal(target);
-    return { action: 'deny' };
-  });
-  win.webContents.on('will-navigate', (event, target) => {
-    if (!target.startsWith(url)) { event.preventDefault(); shell.openExternal(target); }
-  });
+  limitPermissions(win.webContents.session, url);
+
+  // Links to other sites open in your normal browser, not in the app. Only
+  // web addresses: a file dropped on the window must not be opened or run.
+  const openOutside = (target) => { if (isWebUrl(target)) shell.openExternal(target); };
+  win.webContents.setWindowOpenHandler(({ url: target }) => { openOutside(target); return { action: 'deny' }; });
+  const stayHere = (event, target) => {
+    if (!target.startsWith(url)) { event.preventDefault(); openOutside(target); }
+  };
+  win.webContents.on('will-navigate', stayHere);
+  win.webContents.on('will-redirect', stayHere);
+  win.webContents.on('will-attach-webview', (event) => event.preventDefault());
 
   if (SMOKE_TEST) {
     win.webContents.once('did-finish-load', async () => {

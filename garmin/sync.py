@@ -179,8 +179,11 @@ def fetch(api: Garmin, day: str) -> dict:
 
 def _write_json(path: Path, data) -> None:
     # Write to a temp file then rename, so the dashboard never reads half a file
-    path.parent.mkdir(parents=True, exist_ok=True)
+    # (readable only by you: it's health data)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
+    tmp.touch(mode=0o600)
+    tmp.chmod(0o600)
     tmp.write_text(json.dumps(data, indent=2) + "\n")
     os.replace(tmp, path)
 

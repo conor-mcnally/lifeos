@@ -49,9 +49,11 @@ function cannotSelfUpdate({ packaged, platform = process.platform, exePath = pro
 }
 
 // Download `file` ({ url, size, sha256 }) to `dest`, reporting progress 0–1.
-// Throws unless the size and checksum match what GitHub published.
+// Throws unless the size and checksum match what GitHub published (or if it
+// published no checksum: a file that can't be checked is never installed).
 async function download(file, dest, onProgress = () => {}, fetchImpl = fetch) {
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  if (!file.sha256) throw new Error("The release has no checksum, so the download can't be checked.");
+  fs.mkdirSync(path.dirname(dest), { recursive: true, mode: 0o700 });
   const res = await fetchImpl(file.url, { redirect: 'follow', signal: AbortSignal.timeout(30 * 60 * 1000) });
   if (!res.ok || !res.body) throw new Error(`GitHub answered ${res.status}`);
   const total = file.size || Number(res.headers.get('content-length')) || 0;
@@ -69,7 +71,7 @@ async function download(file, dest, onProgress = () => {}, fetchImpl = fetch) {
   const partial = `${dest}.part`;
   await pipeline(Readable.fromWeb(res.body), count, fs.createWriteStream(partial));
   if (file.size && got !== file.size) throw new Error('The download was cut short. It will try again.');
-  if (file.sha256 && hash.digest('hex') !== file.sha256) throw new Error("The download didn't match the release. It will try again.");
+  if (hash.digest('hex') !== file.sha256) throw new Error("The download didn't match the release. It will try again.");
   fs.renameSync(partial, dest);
   onProgress(1);
   return dest;
@@ -148,8 +150,8 @@ function createUpdater({ packaged, quit, log = console }) {
 
   async function prepare(update) {
     const reason = cannotSelfUpdate({ packaged });
-    if (reason || !update.install) {
-      state = { stage: 'manual', reason: reason || 'no file for this computer' };
+    if (reason || !update.install?.sha256) {
+      state = { stage: 'manual', reason: reason || (update.install ? 'the release has no checksum' : 'no file for this computer') };
       return;
     }
     if (job === update.version && state?.stage !== 'failed') return; // already on it

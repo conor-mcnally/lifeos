@@ -239,11 +239,11 @@ npm version minor --no-git-tag-version
 npm run release -- "What changed"
 ```
 
-This builds both apps and creates a GitHub release with the Mac disk images, the Mac zips (what Macs update themselves from) and the Windows installer. Installed copies (1.1.0 and later) check GitHub when they open and every 6 hours. They download the right file for the computer, check its size and SHA-256 against the release, and offer **Restart to update**:
+This builds both apps and creates a GitHub release with the Mac disk images, the Mac zips (what Macs update themselves from) and the Windows installer. Installed copies (1.1.0 and later) check GitHub when they open and every 6 hours. They download the right file for the computer, check its size and SHA-256 against the release (no checksum, no install), and offer **Restart to update**:
 - **Windows:** LifeOS quits, and a small helper waits until it has fully closed, then runs the new installer, which opens LifeOS again.
 - **Mac:** the new LifeOS.app is unzipped, LifeOS quits, and a helper swaps the new app in place of the old one, then opens it. If the swap fails, the old app is put back. Electron's built-in updater only works for code-signed Mac apps, so LifeOS does this step itself.
 
-To try an update without publishing, point an installed copy at a test release: `open --env LIFEOS_UPDATES_URL=http://127.0.0.1:PORT/release --env LIFEOS_DIR=/tmp/lifeos-test /path/to/LifeOS.app`, where the URL answers like GitHub's `releases/latest` API.
+To try an update without publishing, point an installed copy at a test release: `open --env LIFEOS_UPDATES_URL=http://127.0.0.1:PORT/release --env LIFEOS_DIR=/tmp/lifeos-test /path/to/LifeOS.app`, where the URL answers like GitHub's `releases/latest` API (each file needs its `digest`).
 
 **Updating the README previews.** After a big UI change, remake the GIF and screenshots in `docs/`:
 

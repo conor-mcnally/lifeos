@@ -25,6 +25,7 @@ test('update check', async () => {
     .toMatchObject({ version: '1.1.0', url: 'https://x/r', install: { name: 'LifeOS.Setup.1.1.0.exe', sha256: 'a'.repeat(64) } });
   expect(await latestUpdate('1.1.0', reply({ tag_name: 'v1.1.0' }))).toBeNull();
   expect(await latestUpdate('1.0.0', reply({ tag_name: 'v2.0.0', prerelease: true }))).toBeNull();
+  expect(await latestUpdate('1.0.0', reply({ tag_name: 'v2.0.0/../../x', assets: ASSETS }))).toBeNull(); // it becomes a folder name
   expect(await latestUpdate('1.0.0', reply({}, false))).toBeUndefined();
   expect(await latestUpdate('1.0.0', async () => { throw new Error('offline'); })).toBeUndefined();
 });
@@ -37,6 +38,7 @@ test('each computer gets its own files', () => {
   expect(names('linux', 'x64')).toEqual([undefined, undefined]);
   // A release from before the zips: Macs fall back to downloading by hand
   expect(pickAssets(ASSETS.filter(a => !a.name.endsWith('.zip')), 'darwin', 'arm64').install).toBeNull();
+  expect(pickAssets([asset('../../evil.exe')], 'win32', 'x64').install).toBeNull();
 });
 
 test('when the app can update itself', () => {
@@ -62,6 +64,7 @@ test('downloads are checked against the release', async () => {
   await expect(download({ url: 'x', size: bytes.length, sha256: 'b'.repeat(64) }, path.join(dir, 'b.exe'), undefined, serve(bytes))).rejects.toThrow(/didn't match/);
   await expect(download({ url: 'x', size: 999, sha256 }, path.join(dir, 'c.exe'), undefined, serve(bytes))).rejects.toThrow(/cut short/);
   expect(fs.existsSync(path.join(dir, 'b.exe'))).toBe(false);
+  await expect(download({ url: 'x', size: bytes.length, sha256: null }, path.join(dir, 'd.exe'), undefined, serve(bytes))).rejects.toThrow(/no checksum/);
   fs.rmSync(dir, { recursive: true });
 });
 

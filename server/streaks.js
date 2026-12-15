@@ -85,6 +85,7 @@ async function chess(username, now = new Date()) {
   let days = [];
   let run = [];
   for (const url of months.slice(0, MAX_MONTHS)) {
+    if (!String(url).startsWith('https://api.chess.com/')) break; // only ever Chess.com itself
     const month = await getJson(url);
     days = [...days, ...gameDays(month?.games)];
     run = currentRun(days, today);

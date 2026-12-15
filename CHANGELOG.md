@@ -5,7 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- **Security:** a website open in your browser could, with some effort, have reached LifeOS while the desktop app was running, and read or changed your dashboard. It's now refused, and LifeOS can't be shown inside another site's page.
+- **Security:** the desktop app only runs its own code, only opens web links (never a file dropped on the window), can't use your camera or microphone, and never installs an update it can't check. It also has the latest Electron, with its browser security fixes.
+- Calendar links have to stay on https all the way, even when they redirect.
 
 ### 1.7.0 · 15 Dec 2026
 - **Focus:** a new module, a simple pomodoro timer. 25 minutes of focus, then a 5 minute break, and a longer one after every 4th session, with a soft chime when each one ends. The time left shows in the window title and in the strip under the header, it keeps going if you close the app, and it counts your focus time today and this week. Change the lengths in Edit. Add it with Customise.

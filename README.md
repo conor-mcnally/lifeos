@@ -75,7 +75,7 @@ Everything is edited on the dashboard itself and saved automatically (see **Wher
   - **Duolingo and Chess.com streaks:** in Habits → Edit, enter your usernames under "Streaks from other apps". Each shows its streak, this week's days and whether today's done. Duolingo's is its own streak; Chess.com has no public streak, so it counts the days in a row you finished a game. Only your username is sent, to read your public profile
   - type a new task and press Enter (or press **N** anywhere to jump straight there)
   - press `+ Log pay` in Money on payday, and click an expense amount to update it
-  - set your payday under Money (**+ Set your payday**) to see how many days are left and about how much you can spend a day
+  - set your payday under Money (**+ Set your payday**) to see how many days are left and about how much you can spend a day. If your pay changes each time (say, every Wednesday but a different amount), choose **Every week** and each payday gets a row to fill in, early if you know it
   - add your birthday in the profile picture menu
   - click a vital's number to log it, or add your sleep score on the Slumber card
   - click your name, your title or the motto to change them

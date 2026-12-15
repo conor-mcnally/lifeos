@@ -212,7 +212,7 @@ export function NumberField({ value, onChange, min, max, className = '', ...prop
 
 // Text that turns into an input when clicked. Enter or clicking away saves,
 // Escape cancels. `children` is what shows when not editing (defaults to value).
-export function InlineEdit({ value, onSave, type = 'text', min, max, label, className = '', inputClassName = '', children }) {
+export function InlineEdit({ value, onSave, onClear, type = 'text', min, max, label, className = '', inputClassName = '', children }) {
   const [draft, setDraft] = useState(null);
   const inputRef = useRef(null);
   const cancelled = useRef(false);
@@ -239,7 +239,9 @@ export function InlineEdit({ value, onSave, type = 'text', min, max, label, clas
 
   const commit = () => {
     if (!cancelled.current) {
-      if (type === 'number') {
+      if (onClear && draft.trim() === '') {
+        onClear();
+      } else if (type === 'number') {
         const n = toNumber(draft, min, max);
         if (n !== null) onSave(n);
       } else if (draft.trim()) {

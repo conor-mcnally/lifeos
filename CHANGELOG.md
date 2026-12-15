@@ -5,7 +5,9 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- **Weekly pay, with a different amount each time:** Money's payday can now be every week on the day you choose, like every Wednesday. Each payday gets its own row to fill in when you know the amount. Add next week's early and it waits as "expected", then counts on the day. Paid every few weeks or monthly, but never the same amount? Tick "The amount changes each time".
+- Click any pay amount in Money to correct it, no Edit needed.
+- Fixed: setting your payday without touching the day (or number of weeks) menu saved Sunday (or every week) instead of what it showed. If your countdown looks wrong, set it again.
 
 ### 1.7.2 · 15 Dec 2026
 - **Safer updates:** every update is now signed, and LifeOS ignores any that isn't. Nobody can slip you a fake one, even if they got into the project's GitHub account.

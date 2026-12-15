@@ -220,3 +220,98 @@ test('Money: set your payday, see the countdown and a daily budget', async () =>
   expect(money()).toMatch(/Payday in \d+ days? · \w{3} \d+ \w{3}/);
   expect(container.querySelector('[title^="Paid the last Thursday of the month"]')).toBeTruthy();
 });
+
+test('weekly pay: every Wednesday, and which ones are still to log', async () => {
+  const { describePayday, isPaid, nextPayday, paydaysBetween, withPayday } = await import('../money');
+  const wed = { rule: 'weekly', weekday: 3, amounts: true };
+  const next = (s) => nextPayday(wed, new Date(`${s}T09:00:00`)).toLocaleDateString('en-CA');
+  expect(next('2026-12-15')).toBe('2026-12-16');
+  expect(next('2026-12-16')).toBe('2026-12-16'); // today counts
+  expect(next('2026-12-31')).toBe('2027-01-06');
+  expect(describePayday(wed)).toBe('every Wednesday');
+  expect(paydaysBetween(wed, '2026-12-01', '2026-12-31')).toEqual(['2026-12-02', '2026-12-09', '2026-12-16', '2026-12-23', '2026-12-30']);
+  // (the clocks go forward on 28 March 2027)
+  expect(paydaysBetween(wed, '2027-03-20', '2027-04-08')).toEqual(['2027-03-24', '2027-03-31', '2027-04-07']);
+  expect(paydaysBetween({ rule: 'date', day: 25 }, '2026-12-01', '2027-01-31')).toEqual(['2026-12-25', '2027-01-25']);
+  expect(paydaysBetween(null, '2026-12-01', '2026-12-31')).toEqual([]);
+  // Landing a day early still counts; tips don't
+  expect(isPaid([{ date: '2026-12-15', source: 'Pay' }], '2026-12-16')).toBe(true);
+  expect(isPaid([{ date: '2026-12-15', source: 'Pay' }], '2026-12-09')).toBe(false);
+  expect(isPaid([{ date: '2026-12-16', source: 'Tips' }], '2026-12-16')).toBe(false);
+  // Changing the day drops amounts that aren't for a payday any more
+  const t = { pay: [], payday: wed, expected: { '2026-12-23': 400 } };
+  expect(withPayday(t, { ...wed }).expected).toEqual({ '2026-12-23': 400 });
+  expect(withPayday(t, { ...wed, weekday: 4 }).expected).toBeUndefined();
+  expect(withPayday(t, undefined)).toEqual({ pay: [] });
+});
+
+test('expected pay counts from the day, in the right month, and never twice', async () => {
+  const { defaultState, rollover } = await import('../store');
+  const start = (pay, expected) => {
+    const s = defaultState(new Date(2026, 11, 28));
+    return { ...s, treasury: { ...s.treasury, pay, expected, payday: { rule: 'weekly', weekday: 3, amounts: true } } };
+  };
+  const s = start([], { '2026-12-30': 410.5, '2027-01-06': 380 });
+  expect(rollover(s, new Date(2026, 11, 29)).treasury).toBe(s.treasury);
+  const day = rollover(s, new Date(2026, 11, 30, 8)).treasury;
+  expect(day.pay).toMatchObject([{ date: '2026-12-30', amount: 410.5, source: 'Pay' }]);
+  expect(day.expected).toEqual({ '2027-01-06': 380 });
+  // Not opened until January: December's pay goes in December
+  const jan = rollover(s, new Date(2027, 0, 2));
+  expect(jan.archive.treasury.at(-1)).toMatchObject({ month: '2026-12', pay: [{ date: '2026-12-30', amount: 410.5 }] });
+  expect(jan.archive.treasury.at(-1).expected).toBeUndefined();
+  expect(jan.treasury).toMatchObject({ month: '2027-01', pay: [], expected: { '2027-01-06': 380 } });
+  expect(rollover(jan, new Date(2027, 0, 7)).treasury.pay).toMatchObject([{ date: '2027-01-06', amount: 380 }]);
+  // Logged by hand the day before: that's the real one
+  const logged = [{ id: 1, date: '2026-12-29', amount: 402, source: 'Pay' }];
+  expect(rollover(start(logged, { '2026-12-30': 410.5 }), new Date(2026, 11, 30)).treasury.pay).toEqual(logged);
+});
+
+test('Money: paid every Wednesday, a different amount each week', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 15, 9) });
+  try {
+    await open();
+    act(() => button('+ Set your payday', container).click());
+    const rule = container.querySelector('select[aria-label="How you\'re paid"]');
+    act(() => { Simulate.change(rule, { target: { value: 'weekly' } }); });
+    act(() => { Simulate.change(container.querySelector('select[aria-label="Day of the week"]'), { target: { value: '3' } }); });
+    expect(container.querySelector('input[type="checkbox"]').checked).toBe(true);
+    act(() => { Simulate.submit(rule.closest('form')); });
+    expect(treasury().payday).toEqual({ rule: 'weekly', day: 25, weekday: 3, amounts: true });
+
+    const cell = (day) => container.querySelector(`button[title="Click to edit pay on ${day}"]`);
+    const fill = (day, amount) => {
+      act(() => cell(day).click());
+      const input = container.querySelector(`input[aria-label="pay on ${day}"]`);
+      type(input, amount);
+      act(() => { Simulate.blur(input); });
+    };
+    expect(['Wed 2 Dec', 'Wed 9 Dec', 'Wed 16 Dec', 'Wed 23 Dec', 'Wed 30 Dec'].every(cell)).toBe(true);
+
+    // One that's been: it's pay now. One to come: expected, not counted yet
+    fill('Wed 9 Dec', '£412.50');
+    expect(treasury().pay).toMatchObject([{ date: '2026-12-09', amount: 412.5, source: 'Pay' }]);
+    expect(cell('Wed 9 Dec')).toBeNull();
+    fill('Wed 16 Dec', '380');
+    expect(treasury().expected).toEqual({ '2026-12-16': 380 });
+    expect(container.textContent).toContain('+£412.50');
+    expect(container.textContent).toContain('Pay · expected£380');
+    expect(treasury().pay).toHaveLength(1);
+    // Emptied again
+    fill('Wed 16 Dec', '');
+    expect(treasury().expected).toEqual({});
+    expect(cell('Wed 16 Dec').textContent).toBe('+ Add amount');
+  } finally { vi.useRealTimers(); }
+});
+
+test('Money: the payday form saves what its menus show', async () => {
+  await open();
+  const set = (value) => {
+    const rule = container.querySelector('select[aria-label="How you\'re paid"]');
+    act(() => { Simulate.change(rule, { target: { value } }); });
+    act(() => { Simulate.submit(rule.closest('form')); });
+  };
+  act(() => button('+ Set your payday', container).click());
+  set('lastWeekday');
+  expect(treasury().payday).toEqual({ rule: 'lastWeekday', day: 25, weekday: 4 });
+});

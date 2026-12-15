@@ -75,6 +75,7 @@ export const CAMPAIGNS = [
 // The month is filled in automatically.
 // pay: each payday this month, e.g. { id, date: "2026-12-04", amount: 780 }.
 //   Starts empty every month (past months are kept in the archive).
+// payday: when you're paid, and expected: amounts for paydays to come (see money.js)
 // expenses: amounts are negative.
 //   fixed: true  → same every month (rent), carried over as-is
 //   fixed: false → varies (shopping), reset to £0 each month

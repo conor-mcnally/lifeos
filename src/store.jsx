@@ -11,8 +11,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as seed from './data';
 import { applyTheme, followSystemTheme } from './themes';
 import { cleanLayout, DEFAULT_LAYOUT, introduceModules } from './layout';
-import { nextMonthExpenses, withSubscriptions } from './money';
-import { dateKey, fromMinutes, isMonthKey, monthKey, romanToTime, toMinutes, useNow, weekKey } from './time';
+import { nextMonthExpenses, settleExpected, withSubscriptions } from './money';
+import { dateKey, fromMinutes, isMonthKey, monthKey, monthRange, romanToTime, toMinutes, useNow, weekKey } from './time';
 
 const STORAGE_KEY = 'lifeos';
 const VERSION = 12;
@@ -251,18 +251,24 @@ export function rollover(state, now = new Date()) {
 
   const month = monthKey(now);
   if (state.treasury.month !== month) {
+    // Pay still expected by the end of the old month belongs to it
+    const { expected, ...old } = settleExpected(state.treasury, monthRange(state.treasury.month).last, newId);
     next = {
       ...next,
       // New month: no pay logged yet; fixed costs carry over, variable ones restart at £0, one-offs go
       treasury: {
-        ...state.treasury,
+        ...old,
+        ...(expected ? { expected } : {}),
         month,
         pay: [],
         expenses: nextMonthExpenses(state.treasury.expenses),
       },
-      archive: { ...next.archive, treasury: [...next.archive.treasury, state.treasury] },
+      archive: { ...next.archive, treasury: [...next.archive.treasury, old] },
     };
   }
+  // Payday: an amount you expected counts from today
+  const treasury = settleExpected(next.treasury, day, newId);
+  if (treasury !== next.treasury) next = { ...next, treasury };
 
   return next;
 }

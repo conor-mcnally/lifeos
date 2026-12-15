@@ -2,6 +2,7 @@
 // treasury.subscriptions (carried over every month) and added to the month's
 // spending as a monthly cost:
 //   { id, label, amount (positive, per charge), every: 'week' | '2weeks' | 'month' | '3months' | 'year' }
+import { addDays, dateKey } from './time';
 
 export const EVERY = [
   { id: 'week',    label: 'Weekly',         short: '/wk',  perMonth: 52 / 12 },
@@ -79,11 +80,16 @@ export function withSubscriptions(treasury, newId) {
 //   { rule: 'date', day: 25 }               the 25th (the Friday before, if it's a weekend)
 //   { rule: 'lastWorking' }                 the last weekday of the month
 //   { rule: 'lastWeekday', weekday: 4 }     the last Thursday (0 Sunday … 6 Saturday)
+//   { rule: 'weekly', weekday: 3 }          every Wednesday
 //   { rule: 'every', weeks: 2, from: '2026-12-04' }   every 2 weeks from a day you were paid
+// With amounts: true (pay that changes each time), every payday gets its own
+// row in Money to fill in. Amounts for days still to come are kept in
+// treasury.expected, { '2026-12-23': 412.5 }, and become pay on the day.
 export const PAYDAY_RULES = [
   { id: 'date',        label: 'Same date each month' },
   { id: 'lastWorking', label: 'Last working day of the month' },
   { id: 'lastWeekday', label: 'Last … of the month' },
+  { id: 'weekly',      label: 'Every week' },
   { id: 'every',       label: 'Every few weeks' },
 ];
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -113,6 +119,9 @@ function paydayIn(payday, y, m) {
 export function nextPayday(payday, today = new Date()) {
   if (!payday?.rule) return null;
   const start = atNoon(today.getFullYear(), today.getMonth(), today.getDate());
+  if (payday.rule === 'weekly') {
+    return atNoon(start.getFullYear(), start.getMonth(), start.getDate() + (((Number(payday.weekday) || 0) - start.getDay() + 7) % 7));
+  }
   if (payday.rule === 'every') {
     const weeks = Math.max(1, Number(payday.weeks) || 1);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(payday.from ?? '')) return null;
@@ -129,6 +138,43 @@ export function nextPayday(payday, today = new Date()) {
   return null;
 }
 
+// Every payday from one day to another (both included): ["2026-12-02", …]
+export function paydaysBetween(payday, first, last) {
+  const days = [];
+  for (let key = first; key <= last;) {
+    const next = nextPayday(payday, new Date(`${key}T12:00:00`));
+    if (!next || dateKey(next) > last) break;
+    days.push(dateKey(next));
+    key = addDays(dateKey(next), 1);
+  }
+  return days;
+}
+
+// Has this payday's pay been logged? (It can land a few days either side.)
+export const isPaid = (pay, day) =>
+  pay.some(p => p.source === 'Pay' && p.date >= addDays(day, -3) && p.date <= addDays(day, 3));
+
+// Expected amounts whose day has come (up to `today`) become pay, unless
+// that payday's was logged by hand. Same object back if there are none.
+export function settleExpected(treasury, today, newId) {
+  const due = Object.keys(treasury.expected ?? {}).filter(day => day <= today).sort();
+  if (!due.length) return treasury;
+  const { expected, ...rest } = treasury;
+  const later = Object.fromEntries(Object.entries(expected).filter(([day]) => day > today));
+  const arrived = due
+    .filter(day => day.startsWith(treasury.month) && !isPaid(treasury.pay, day))
+    .map(day => ({ id: newId(), date: day, amount: expected[day], source: 'Pay' }));
+  return { ...rest, pay: [...treasury.pay, ...arrived], ...(Object.keys(later).length ? { expected: later } : {}) };
+}
+
+// Change (or remove) the payday rule. Expected amounts stay only where
+// they're still for a payday.
+export function withPayday(treasury, payday) {
+  const { expected, payday: old, ...rest } = treasury;
+  const kept = Object.entries(expected ?? {}).filter(([day]) => payday?.amounts && paydaysBetween(payday, day, day).length);
+  return { ...rest, ...(payday ? { payday } : {}), ...(kept.length ? { expected: Object.fromEntries(kept) } : {}) };
+}
+
 // Whole days from today to a date (0 = today)
 export const daysUntil = (date, today = new Date()) =>
   Math.round((atNoon(date.getFullYear(), date.getMonth(), date.getDate()) - atNoon(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
@@ -139,6 +185,7 @@ export function describePayday(payday) {
     case 'date': { const n = Number(payday.day) || 1; const th = [, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'; return `the ${n}${th} of each month`; }
     case 'lastWorking': return 'the last working day of the month';
     case 'lastWeekday': return `the last ${WEEKDAYS[Number(payday.weekday) || 0]} of the month`;
+    case 'weekly': return `every ${WEEKDAYS[Number(payday.weekday) || 0]}`;
     case 'every': { const w = Math.max(1, Number(payday.weeks) || 1); return w === 1 ? 'every week' : `every ${w} weeks`; }
     default: return '';
   }

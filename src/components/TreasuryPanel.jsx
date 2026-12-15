@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useCopy } from '../copy';
 import { newId, useSection } from '../store';
 import { dateKey, monthLabel, monthRange, shortDay, useNow } from '../time';
-import { addTo, daysUntil, describePayday, EVERY, every, KINDS, kindOf, monthly, monthSpend, nextPayday, PAYDAY_RULES, subscriptionsTotal, WEEKDAYS, withKind } from '../money';
+import { addTo, daysUntil, describePayday, EVERY, every, isPaid, KINDS, kindOf, monthly, monthSpend, nextPayday, PAYDAY_RULES, paydaysBetween, subscriptionsTotal, WEEKDAYS, withKind, withPayday } from '../money';
 import { AddButton, DateField, InlineEdit, Modal, named, NumberField, Panel, parseAmount, RemoveButton, TextField } from './ui';
 
 // £1,234 — or £12.50 when there are pence
@@ -434,13 +434,27 @@ function SubscriptionsDialog({ treasury, setTreasury, onClose }) {
 // ── Payday: when you're next paid, and what that leaves per day ──
 const SELECT = 'rounded-md border border-line-strong bg-surface px-1.5 py-1 text-xs text-ink outline-none focus:border-accent';
 
-function PaydayForm({ payday, onSave, onRemove, onClose }) {
-  const [draft, setDraft] = useState(payday ?? { rule: 'date', day: 25 });
-  const set = (patch) => setDraft(d => ({ ...d, ...patch }));
+// What each rule's menus start on, so what's showing is what gets saved
+const ruleDefaults = (d) => ({
+  ...d,
+  ...(d.rule === 'lastWeekday' ? { weekday: d.weekday ?? 4 } : {}),
+  ...(d.rule === 'weekly' ? { weekday: d.weekday ?? 5 } : {}),
+  ...(d.rule === 'every' ? { weeks: d.weeks ?? 2 } : {}),
+});
+
+function PaydayForm({ payday, moneyIn, onSave, onRemove, onClose }) {
+  const [draft, setDraft] = useState(() => ruleDefaults(payday ?? { rule: 'date', day: 25 }));
+  const set = (patch) => setDraft(d => ruleDefaults({ ...d, ...patch }));
+  const weekly = draft.rule === 'weekly';
+  const amounts = draft.amounts ?? weekly; // weekly pay usually changes; a salary usually doesn't
+  const save = () => {
+    const { amounts: _, ...rule } = draft;
+    onSave(amounts || weekly ? { ...rule, amounts } : rule);
+  };
   const valid = draft.rule !== 'every' || /^\d{4}-\d{2}-\d{2}$/.test(draft.from ?? '');
   return (
     <form
-      onSubmit={e => { e.preventDefault(); if (valid) { onSave(draft); onClose(); } }}
+      onSubmit={e => { e.preventDefault(); if (valid) { save(); onClose(); } }}
       onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
       className="mt-2 space-y-2 rounded-lg bg-subtle p-2 text-xs"
     >
@@ -454,15 +468,15 @@ function PaydayForm({ payday, onSave, onRemove, onClose }) {
             {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
           </select>
         )}
-        {draft.rule === 'lastWeekday' && (
-          <select value={draft.weekday ?? 4} onChange={e => set({ weekday: Number(e.target.value) })} aria-label="Day of the week" className={SELECT}>
+        {(draft.rule === 'lastWeekday' || weekly) && (
+          <select value={draft.weekday} onChange={e => set({ weekday: Number(e.target.value) })} aria-label="Day of the week" className={SELECT}>
             {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
           </select>
         )}
         {draft.rule === 'every' && (
           <>
-            <select value={draft.weeks ?? 2} onChange={e => set({ weeks: Number(e.target.value) })} aria-label="How many weeks" className={SELECT}>
-              {[1, 2, 4].map(w => <option key={w} value={w}>{w === 1 ? 'week' : `${w} weeks`}</option>)}
+            <select value={draft.weeks} onChange={e => set({ weeks: Number(e.target.value) })} aria-label="How many weeks" className={SELECT}>
+              {(payday?.weeks === 1 ? [1, 2, 4] : [2, 4]).map(w => <option key={w} value={w}>{w === 1 ? 'week' : `${w} weeks`}</option>)}
             </select>
             <span className="text-ink-muted">last paid</span>
             <DateField value={draft.from ?? ''} onChange={from => set({ from })} aria-label="A day you were paid" className="w-[8.75rem]" />
@@ -470,6 +484,11 @@ function PaydayForm({ payday, onSave, onRemove, onClose }) {
         )}
       </div>
       {draft.rule === 'date' && <p className="text-[11px] text-ink-faint">If it lands on a weekend, the Friday before counts.</p>}
+      <label className="flex w-fit items-center gap-1.5 text-ink">
+        <input type="checkbox" checked={amounts} onChange={e => set({ amounts: e.target.checked })} className="size-4 accent-accent" />
+        The amount changes each time
+      </label>
+      {amounts && <p className="text-[11px] text-ink-faint">Each payday gets a row under {moneyIn}. Fill it in when you know the amount; it counts from that day.</p>}
       <div className="flex items-center gap-2">
         <button type="submit" disabled={!valid} className="rounded-md bg-accent px-3 py-1 font-semibold text-on-accent disabled:opacity-40">Save</button>
         <button type="button" onClick={onClose} className="rounded px-1.5 py-1 font-medium text-ink-muted hover:text-ink">Cancel</button>
@@ -479,7 +498,7 @@ function PaydayForm({ payday, onSave, onRemove, onClose }) {
   );
 }
 
-function Payday({ payday, remaining, onChange }) {
+function Payday({ payday, moneyIn, remaining, onChange }) {
   const [open, setOpen] = useState(false);
   const now = useNow(60 * 1000);
   const next = nextPayday(payday, now);
@@ -507,7 +526,31 @@ function Payday({ payday, remaining, onChange }) {
           + Set your payday
         </button>
       ))}
-      {open && <PaydayForm payday={payday} onSave={onChange} onRemove={() => onChange(undefined)} onClose={() => setOpen(false)} />}
+      {open && <PaydayForm payday={payday} moneyIn={moneyIn} onSave={onChange} onRemove={() => onChange(undefined)} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+// A payday that hasn't been logged: its amount goes in here. One still to
+// come can be filled in early, and waits as "expected" until the day.
+function PaydayRow({ day, today, amount, onSave, onClear }) {
+  const known = amount !== undefined;
+  return (
+    <div className="flex items-center gap-2 py-0.5 text-xs text-ink-faint">
+      <span className="w-[4.5rem] shrink-0">{shortDay(day)}</span>
+      <span className="flex-1 truncate">Pay{known ? ' · expected' : day === today ? ' · today' : ''}</span>
+      <InlineEdit
+        type="number"
+        min={0}
+        value={amount ?? ''}
+        onSave={onSave}
+        onClear={known ? onClear : undefined}
+        label={`pay on ${shortDay(day)}`}
+        className={known ? 'tabular-nums' : `font-medium ${day <= today ? 'text-accent' : 'hover:text-ink'}`}
+        inputClassName="w-20 py-0.5 text-right text-xs"
+      >
+        {known ? money(amount) : '+ Add amount'}
+      </InlineEdit>
     </div>
   );
 }
@@ -540,6 +583,24 @@ export default function TreasuryPanel() {
   const setList = (key, fn) => setTreasury(t => ({ ...t, [key]: fn(t[key]) }));
   const updateIn = (key, id, patch) => setList(key, list => list.map(x => (x.id === id ? { ...x, ...patch } : x)));
   const removeFrom = (key, id) => setList(key, list => list.filter(x => x.id !== id));
+  // Pay that changes each time: the paydays this month (and the next one, if
+  // that's next month) still waiting for an amount
+  const today = dateKey(useNow(60 * 1000));
+  const next = treasury.payday?.amounts ? nextPayday(treasury.payday, new Date(`${today}T12:00:00`)) : null;
+  const unpaid = next
+    ? paydaysBetween(treasury.payday, range.first, dateKey(next) > range.last ? dateKey(next) : range.last).filter(day => !isPaid(treasury.pay, day))
+    : [];
+  const moneyIn = [...pay, ...(editing ? [] : unpaid.map(day => ({ day, date: day })))].sort((a, b) => a.date.localeCompare(b.date));
+  const expect = (day, amount) => setTreasury(t => {
+    const { [day]: _, ...others } = t.expected ?? {};
+    return { ...t, expected: amount === undefined ? others : { ...others, [day]: amount } };
+  });
+  const savePayday = (day, n) => {
+    const amount = Math.round(n * 100) / 100;
+    if (day <= today) addPay({ date: day, amount, source: 'Pay' });
+    else expect(day, amount);
+  };
+
   const addPay = (entry) => setList('pay', list => [...list, { id: newId(), ...entry }]);
   const replaceExpense = (next) => setList('expenses', list => list.map(x => (x.id === next.id ? next : x)));
 
@@ -566,13 +627,22 @@ export default function TreasuryPanel() {
           {bySource.map(({ source, total }) => `${source} ${money(total)}`).join(' · ')}
         </p>
       )}
-      {pay.length === 0 && !logging && (
+      {moneyIn.length === 0 && !logging && (
         <p className="mt-0.5 text-xs text-ink-faint">No pay logged yet this month</p>
       )}
 
       <div className="mt-1">
-        {pay.map(p =>
-          editing ? (
+        {moneyIn.map(p =>
+          p.day ? (
+            <PaydayRow
+              key={p.day}
+              day={p.day}
+              today={today}
+              amount={treasury.expected?.[p.day]}
+              onSave={n => savePayday(p.day, n)}
+              onClear={() => expect(p.day, undefined)}
+            />
+          ) : editing ? (
             <div key={p.id} className="flex items-center gap-1.5 py-1">
               <DateField
                 value={p.date}
@@ -601,7 +671,17 @@ export default function TreasuryPanel() {
             <div key={p.id} className="flex gap-2 py-0.5 text-xs text-ink-muted">
               <span className="w-[4.5rem] shrink-0">{shortDay(p.date)}</span>
               <span className="flex-1 truncate">{p.source}</span>
-              <span className="tabular-nums">+{money(p.amount)}</span>
+              <InlineEdit
+                type="number"
+                min={0}
+                value={p.amount}
+                onSave={amount => updateIn('pay', p.id, { amount })}
+                label={`${p.source} on ${shortDay(p.date)}`}
+                className="tabular-nums"
+                inputClassName="w-20 py-0.5 text-right text-xs"
+              >
+                +{money(p.amount)}
+              </InlineEdit>
             </div>
           )
         )}
@@ -662,7 +742,7 @@ export default function TreasuryPanel() {
         </div>
         <div className="text-xs text-ink-muted">{copy.leftNote}</div>
       </div>
-      <Payday payday={treasury.payday} remaining={remaining} onChange={payday => setTreasury(t => ({ ...t, payday }))} />
+      <Payday payday={treasury.payday} moneyIn={copy.moneyIn} remaining={remaining} onChange={payday => setTreasury(t => withPayday(t, payday))} />
     </Panel>
   );
 }

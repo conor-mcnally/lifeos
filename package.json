@@ -18,7 +18,7 @@
     "garmin:login": "node scripts/garmin.js login",
     "garmin": "node scripts/garmin.js sync",
     "app": "vite build && electron .",
-    "app:check": "vite build && LIFEOS_SMOKE_TEST=1 electron .",
+    "app:check": "vite build && node scripts/ci/smoke.mjs",
     "dist:mac": "vite build && electron-builder --mac",
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js",

@@ -249,3 +249,29 @@ test('habits: + Add habit from the block, with a goal of 3× a week', () => {
   act(() => button(row, 'Log today').click());
   expect(habits().textContent).toContain('1 of 3 this week');
 });
+
+test('ambient mode: opens from the header or A, a key brings the dashboard back; its setting is in Customise', () => {
+  const ambient = () => container.querySelector('[data-ambient]');
+  act(() => button(container.querySelector('header'), 'Ambient mode').click());
+  expect(ambient().textContent).toMatch(/^10:00Wednesday 9 December/);
+  vi.setSystemTime(new Date(2026, 11, 9, 10, 0, 1));
+  act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); });
+  expect(ambient()).toBeNull();
+  document.activeElement?.blur(); // the weather box starts focused
+  // A opens it, but not while typing in a box
+  act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' })); });
+  expect(ambient()).toBeTruthy();
+  vi.setSystemTime(new Date(2026, 11, 9, 10, 0, 2));
+  act(() => { window.dispatchEvent(new MouseEvent('mousedown')); });
+  expect(ambient()).toBeNull();
+  const input = container.querySelector('input[aria-label="New task"]');
+  input.focus();
+  act(() => { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true })); });
+  expect(ambient()).toBeNull();
+  input.blur();
+  // Customise: start after 30 minutes, keep the screen on
+  act(() => button(container.querySelector('header'), 'Customise').click());
+  const select = [...container.querySelectorAll('select')].find(s => s.closest('div').textContent.includes('Ambient mode'));
+  act(() => { Simulate.change(select, { target: { value: '30' } }); });
+  expect(saved().ambient).toEqual({ idle: 30, awake: false });
+});

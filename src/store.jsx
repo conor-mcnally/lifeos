@@ -41,6 +41,7 @@ export function defaultState(now = new Date()) {
     notes:      { text: '' },             // Quick notes: { text, editedAt }
     mail:       { tab: 'all' },           // Mail block: which inbox tab is showing
     focus:      { mode: 'focus' },        // Focus timer (see focus.js)
+    ambient:    { idle: 10, awake: false }, // Ambient mode: minutes idle before it starts (0 = only by hand); keep the screen on
     moodNudge:  { time: '19:00' },        // Ask "How was today?" from this time if no mood yet ('' = off)
     weather:    { place: null },          // { name, detail, lat, lon } once chosen
     streaks:    { duolingo: '', chess: '' }, // usernames shown under Habits (empty = hidden)

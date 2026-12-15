@@ -7,6 +7,7 @@ import AvatarPicker from './AvatarPicker';
 import HeaderArt from './HeaderArt';
 import { dateKey, useNow } from '../time';
 import { InlineEdit } from './ui';
+import { OPEN_AMBIENT } from './Ambient';
 
 export default function Header({ customising, onCustomise }) {
   const [hero, setHero] = useSection('hero');
@@ -60,6 +61,15 @@ export default function Header({ customising, onCustomise }) {
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_AMBIENT))}
+            title="Ambient mode: a calm full-screen clock (A)"
+            aria-label="Ambient mode"
+            className="flex size-[30px] items-center justify-center rounded-lg border border-line bg-surface text-sm text-ink-muted transition-colors hover:border-accent hover:text-ink"
+          >
+            <span aria-hidden>☾</span>
+          </button>
           <button
             type="button"
             onClick={onCustomise}

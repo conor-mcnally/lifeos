@@ -107,3 +107,12 @@
   .celebrate-pop { animation: none; }
   .confetti { display: none; }
 }
+
+/* Ambient mode: fades in; the clock's colon breathes */
+.ambient-in { animation: ambient-in 1.2s ease-out both; }
+@keyframes ambient-in { from { opacity: 0; } to { opacity: 1; } }
+.ambient-colon { animation: ambient-colon 2s ease-in-out infinite; }
+@keyframes ambient-colon { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-in, .ambient-colon { animation: none; }
+}

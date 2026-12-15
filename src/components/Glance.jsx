@@ -40,7 +40,7 @@ function SleepChip({ vitals }) {
   );
 }
 
-function WeatherChip({ place }) {
+export function WeatherChip({ place }) {
   const { data } = useForecast(place);
   if (!place || !data) return null;
   const now = describe(data.current.weather_code, data.current.is_day === 1);
@@ -53,7 +53,7 @@ function WeatherChip({ place }) {
 }
 
 // What's on now, or next, from your calendar and routine
-function NextChip({ routine, now }) {
+export function NextChip({ routine, now }) {
   const cal = useCalendar();
   const today = startOfDay(now);
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
@@ -106,7 +106,7 @@ function TasksChip({ quests }) {
   );
 }
 
-function CountdownChip({ countdowns, now }) {
+export function CountdownChip({ countdowns, now }) {
   const today = startOfDay(now);
   const soonest = countdowns
     .map(c => ({ c, date: nextDate(c, today) }))

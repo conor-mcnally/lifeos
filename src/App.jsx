@@ -11,9 +11,12 @@ import SpotifyDialog from './components/SpotifyDialog';
 import { StravaSync } from './strava';
 import { PageArt } from './components/HeaderArt';
 import Celebrations from './components/Celebrate';
+import Ambient, { AmbientSetting } from './components/Ambient';
+import { useSection } from './store';
 
 export default function App() {
   const [customising, setCustomising] = useState(false);
+  const [ambient, setAmbient] = useSection('ambient');
 
   // Escape leaves Customise
   useEffect(() => {
@@ -30,6 +33,7 @@ export default function App() {
         <Header customising={customising} onCustomise={() => setCustomising(c => !c)} />
         <UpdateBanner />
         <Glance customising={customising} />
+        {customising && <AmbientSetting ambient={ambient} setAmbient={setAmbient} />}
         <div className="flex-1">
           <Dashboard customising={customising} />
         </div>
@@ -41,6 +45,7 @@ export default function App() {
       <StravaDialog />
       <SpotifyDialog />
       <StravaSync />
+      <Ambient paused={customising} />
       <Celebrations />
     </div>
   );

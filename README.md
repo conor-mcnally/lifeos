@@ -243,7 +243,9 @@ This builds both apps and creates a GitHub release with the Mac disk images, the
 - **Windows:** LifeOS quits, and a small helper waits until it has fully closed, then runs the new installer, which opens LifeOS again.
 - **Mac:** the new LifeOS.app is unzipped, LifeOS quits, and a helper swaps the new app in place of the old one, then opens it. If the swap fails, the old app is put back. Electron's built-in updater only works for code-signed Mac apps, so LifeOS does this step itself.
 
-To try an update without publishing, point an installed copy at a test release: `open --env LIFEOS_UPDATES_URL=http://127.0.0.1:PORT/release --env LIFEOS_DIR=/tmp/lifeos-test /path/to/LifeOS.app`, where the URL answers like GitHub's `releases/latest` API (each file needs its `digest`).
+**The update key.** Every release is signed, so nobody can push out a fake update, even from inside the GitHub account. `npm run release` signs a list of the release's files and their checksums (`lifeos-update.json`) with a private key kept on the maintainer's computer (`~/.config/lifeos-release/update-key.pem`, made once with `npm run update-key`). Installed copies ignore any release that isn't signed with it, or whose files don't match the list. Keep a backup of the key: without it, installed copies refuse every later update and everyone has to download LifeOS again by hand. The public half is in `electron/update-keys.json`.
+
+To try an update without publishing, point an installed copy at a test release: `open --env LIFEOS_UPDATES_URL=http://127.0.0.1:PORT/release --env LIFEOS_DIR=/tmp/lifeos-test /path/to/LifeOS.app`, where the URL answers like GitHub's `releases/latest` API (each file needs its `digest`, and the release its signed `lifeos-update.json`).
 
 **Updating the README previews.** After a big UI change, remake the GIF and screenshots in `docs/`:
 

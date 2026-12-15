@@ -4,6 +4,7 @@
 //   1. Anything you can see changed → the description shows it (GIF, video or screenshot)
 //   2. No version bump: releases are made by the maintainer
 //   3. No private files: logins, tokens, real dashboard data
+//   4. The update key LifeOS trusts stays as it is
 // Reads BODY (the PR description), BASE and HEAD (commits) from the environment.
 import { execFileSync } from 'node:child_process';
 
@@ -51,6 +52,11 @@ const PRIVATE = [
 for (const file of added) {
   const hit = PRIVATE.find(([re]) => re.test(file));
   if (hit) problems.push(`${file} looks like ${hit[1]}. Remove it from the pull request.`);
+}
+
+// 4. The update key: whoever holds its other half can update everyone's LifeOS
+if (changed.includes('electron/update-keys.json')) {
+  problems.push('electron/update-keys.json changed. It decides whose updates LifeOS trusts, so only the maintainer changes it.');
 }
 
 if (problems.length) {

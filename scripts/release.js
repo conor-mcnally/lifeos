@@ -9,10 +9,14 @@
 // notes, and the changelog is updated (that list is filed under the version
 // and today's date, with a fresh empty "Next version") and pushed.
 //
+// Each release is signed with your update key (npm run update-key), or
+// installed copies would ignore it.
+//
 // Before running: bump the version, e.g.  npm version minor --no-git-tag-version
 const { execFileSync, execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { readKey, signRelease } = require('./update-key.js');
 
 const root = path.join(__dirname, '..');
 const { version } = require('../package.json');
@@ -55,6 +59,7 @@ function fail(message) {
 }
 
 try { execFileSync('gh', ['auth', 'status'], { stdio: 'ignore' }); } catch { fail('Log in to GitHub first: gh auth login'); }
+try { readKey(); } catch (err) { fail(err.message); }
 let exists = true;
 try { execFileSync('gh', ['release', 'view', tag], { cwd: root, stdio: 'ignore' }); } catch { exists = false; }
 if (exists) fail(`${tag} is already released. Bump the version first: npm version minor --no-git-tag-version`);
@@ -74,6 +79,7 @@ const files = [
 const missing = files.filter(f => !fs.existsSync(f));
 if (missing.length) fail(`Build files missing: ${missing.map(f => path.basename(f)).join(', ')}`);
 
+files.push(signRelease(version, files));
 execFileSync('gh', ['release', 'create', tag, ...files, '--title', `LifeOS ${version}`, '--notes', notes], { cwd: root, stdio: 'inherit' });
 if (fileChangelog) fileChangelog();
 console.log(`\nReleased ${tag}. Installed apps (1.1.0 and later) download it by themselves within a few hours, or on next launch, and offer "Restart to update".`);

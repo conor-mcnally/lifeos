@@ -1,7 +1,10 @@
 // Is there a newer release on GitHub, and which of its files is for this
 // computer? (Used by the desktop app's main process; electron/updater.cjs
 // downloads and installs it.)
+// A release only counts if it's signed with the update key (electron/signing.cjs).
 // LIFEOS_UPDATES_URL points it at a test release instead (for trying updates out)
+const { SIGNED_LIST, verify } = require('./signing.cjs');
+
 const RELEASES = process.env.LIFEOS_UPDATES_URL || 'https://api.github.com/repos/conor-mcnally/lifeos/releases/latest';
 
 const parts = (v) => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -41,9 +44,21 @@ function pickAssets(assets, platform = process.platform, arch = process.arch) {
   return { install: null, download: null };
 }
 
+// The release's files that are exactly the ones in its signed list. Anything
+// swapped, added or unsigned is left out. Null if the list itself is missing
+// or not signed by us; throws if it couldn't be fetched (try again later).
+async function signedAssets(release, version, fetchImpl, keys) {
+  const listed = (release.assets ?? []).find(a => a.name === SIGNED_LIST);
+  if (!listed) return null;
+  const res = await fetchImpl(listed.browser_download_url, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+  const list = verify(await res.text(), version, keys);
+  return list && release.assets.filter(a => list.files.some(f => f.name === a.name && f.size === a.size && `sha256:${f.sha256}` === a.digest));
+}
+
 // { version, url, install, download } for a newer release, null if up to
 // date, undefined if we couldn't tell. `url` is the release's page.
-async function latestUpdate(currentVersion, fetchImpl = fetch, platform = process.platform, arch = process.arch) {
+async function latestUpdate(currentVersion, fetchImpl = fetch, platform = process.platform, arch = process.arch, keys = undefined) {
   try {
     const res = await fetchImpl(RELEASES, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return undefined;
@@ -51,9 +66,13 @@ async function latestUpdate(currentVersion, fetchImpl = fetch, platform = proces
     if (!release.tag_name || release.draft || release.prerelease) return null;
     // The version and file names become paths on this computer: nothing but plain ones
     if (!/^v?\d+\.\d+\.\d+$/.test(release.tag_name)) return null;
-    return isNewer(release.tag_name, currentVersion)
-      ? { version: release.tag_name.replace(/^v/, ''), url: release.html_url, ...pickAssets(release.assets, platform, arch) }
-      : null;
+    if (!isNewer(release.tag_name, currentVersion)) return null;
+    const version = release.tag_name.replace(/^v/, '');
+    const assets = await signedAssets(release, version, fetchImpl, keys);
+    // Not even offered as a download by hand: it may not be ours
+    if (!assets) { console.error(`Ignoring release ${version}: it isn't signed with LifeOS's update key.`); return null; }
+    const files = pickAssets(assets, platform, arch);
+    return files.download || files.install ? { version, url: release.html_url, ...files } : null;
   } catch {
     return undefined; // offline: try again later
   }

@@ -5,7 +5,7 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- **Safer updates:** every update is now signed, and LifeOS ignores any that isn't. Nobody can slip you a fake one, even if they got into the project's GitHub account.
 
 ### 1.7.1 · 15 Dec 2026
 - **Security:** a website open in your browser could, with some effort, have reached LifeOS while the desktop app was running, and read or changed your dashboard. It's now refused, and LifeOS can't be shown inside another site's page.

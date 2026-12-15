@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { isNewer, latestUpdate, pickAssets } = require('../electron/updates.cjs');
+const { PUBLIC_KEYS, sign, verify } = require('../electron/signing.cjs');
 const { cannotSelfUpdate, download, winCommand, appBundle } = require('../electron/updater.cjs');
 const reply = (body, ok = true) => async () => ({ ok, json: async () => body });
 
@@ -20,14 +21,63 @@ test('version comparison', () => {
   expect(isNewer('0.9.0', '1.0.0')).toBe(false);
 });
 
+// A release as GitHub shows it, with its signed list (lifeos-update.json)
+const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+const KEYS = [publicKey.export({ format: 'der', type: 'spki' }).toString('base64')];
+const LIST = { version: '1.1.0', files: ASSETS.map(a => ({ name: a.name, size: a.size, sha256: 'a'.repeat(64) })) };
+const github = ({ list = LIST, key = privateKey, text = sign(list, key), assets = ASSETS, tag = 'v1.1.0' } = {}) => async (url) => (
+  url === 'https://x/lifeos-update.json'
+    ? { ok: true, text: async () => text }
+    : { ok: true, json: async () => ({ tag_name: tag, html_url: 'https://x/r', assets: [...assets, asset('lifeos-update.json')] }) }
+);
+const check = (fetchImpl, current = '1.0.0') => latestUpdate(current, fetchImpl, 'win32', 'x64', KEYS);
+
 test('update check', async () => {
-  expect(await latestUpdate('1.0.0', reply({ tag_name: 'v1.1.0', html_url: 'https://x/r', assets: ASSETS }), 'win32'))
-    .toMatchObject({ version: '1.1.0', url: 'https://x/r', install: { name: 'LifeOS.Setup.1.1.0.exe', sha256: 'a'.repeat(64) } });
-  expect(await latestUpdate('1.1.0', reply({ tag_name: 'v1.1.0' }))).toBeNull();
-  expect(await latestUpdate('1.0.0', reply({ tag_name: 'v2.0.0', prerelease: true }))).toBeNull();
-  expect(await latestUpdate('1.0.0', reply({ tag_name: 'v2.0.0/../../x', assets: ASSETS }))).toBeNull(); // it becomes a folder name
-  expect(await latestUpdate('1.0.0', reply({}, false))).toBeUndefined();
-  expect(await latestUpdate('1.0.0', async () => { throw new Error('offline'); })).toBeUndefined();
+  expect(await check(github())).toMatchObject({ version: '1.1.0', url: 'https://x/r', install: { name: 'LifeOS.Setup.1.1.0.exe', sha256: 'a'.repeat(64) } });
+  expect(await check(github(), '1.1.0')).toBeNull();
+  expect(await check(reply({ tag_name: 'v2.0.0', prerelease: true }))).toBeNull();
+  expect(await check(reply({ tag_name: 'v2.0.0/../../x', assets: ASSETS }))).toBeNull(); // it becomes a folder name
+  expect(await check(reply({}, false))).toBeUndefined();
+  expect(await check(async () => { throw new Error('offline'); })).toBeUndefined();
+});
+
+test('only releases signed with the update key are offered at all', async () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const other = crypto.generateKeyPairSync('ed25519').privateKey;
+  const good = JSON.parse(sign(LIST, privateKey));
+  // No list, someone else's key, a list edited after signing, nonsense
+  expect(await check(reply({ tag_name: 'v1.1.0', assets: ASSETS }))).toBeNull();
+  expect(await check(github({ key: other }))).toBeNull();
+  expect(await check(github({ text: JSON.stringify({ ...good, signed: good.signed.replace(/a{64}/, 'b'.repeat(64)) }) }))).toBeNull();
+  expect(await check(github({ text: 'nonsense' }))).toBeNull();
+  // An old release's list, reused for a "newer" version
+  expect(await check(github({ tag: 'v9.0.0' }))).toBeNull();
+  // The installer swapped after signing, or with no checksum from GitHub
+  const swap = (digest) => ASSETS.map(a => (a.name.endsWith('.exe') ? { ...a, digest } : a));
+  expect(await check(github({ assets: swap(`sha256:${'c'.repeat(64)}`) }))).toBeNull();
+  expect(await check(github({ assets: swap(undefined) }))).toBeNull();
+  // Couldn't fetch the list: try again later, rather than "up to date"
+  const down = async (url) => (url.endsWith('lifeos-update.json') ? { ok: false, status: 503 } : github()(url));
+  expect(await check(down)).toBeUndefined();
+  quiet.mockRestore();
+});
+
+test('signing a release: real files, names as GitHub shows them', () => {
+  const { signRelease } = require('../scripts/update-key.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lifeos-sign-'));
+  const file = path.join(dir, 'LifeOS Setup 1.1.0.exe');
+  fs.writeFileSync(file, 'installer');
+  const out = signRelease('1.1.0', [file], privateKey);
+  expect(path.basename(out)).toBe('lifeos-update.json');
+  expect(verify(fs.readFileSync(out, 'utf8'), '1.1.0', KEYS).files).toEqual([
+    { name: 'LifeOS.Setup.1.1.0.exe', size: 9, sha256: crypto.createHash('sha256').update('installer').digest('hex') },
+  ]);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('LifeOS trusts exactly one update key', () => {
+  expect(PUBLIC_KEYS).toHaveLength(1);
+  expect(crypto.createPublicKey({ key: Buffer.from(PUBLIC_KEYS[0], 'base64'), format: 'der', type: 'spki' }).asymmetricKeyType).toBe('ed25519');
 });
 
 test('each computer gets its own files', () => {

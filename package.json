@@ -22,6 +22,7 @@
     "dist:mac": "vite build && electron-builder --mac",
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js",
+    "update-key": "node scripts/update-key.js",
     "previews": "playwright install chromium && node scripts/previews/run.mjs",
     "icon": "node scripts/icon.mjs",
     "site": "node scripts/site/build.mjs",

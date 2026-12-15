@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { isNewer, latestUpdate, pickAssets } = require('../electron/updates.cjs');
 const { PUBLIC_KEYS, sign, verify } = require('../electron/signing.cjs');
-const { cannotSelfUpdate, download, winCommand, appBundle } = require('../electron/updater.cjs');
+const { cannotSelfUpdate, download, winInstaller, appBundle } = require('../electron/updater.cjs');
 const reply = (body, ok = true) => async () => ({ ok, json: async () => body });
 
 const asset = (name, size = 10) => ({ name, size, browser_download_url: `https://x/${name}`, digest: `sha256:${'a'.repeat(64)}` });
@@ -118,9 +118,10 @@ test('downloads are checked against the release', async () => {
   fs.rmSync(dir, { recursive: true });
 });
 
-test('the Windows helper quotes the installer path', () => {
-  expect(winCommand(42, "C:\\Users\\O'Neil\\Temp\\LifeOS.Setup.1.1.0.exe"))
-    .toBe("Wait-Process -Id 42 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; Start-Process -FilePath 'C:\\Users\\O''Neil\\Temp\\LifeOS.Setup.1.1.0.exe' -ArgumentList '--updated'");
+test('Windows: the installer is started directly, as an update, outliving the app', () => {
+  // Not through PowerShell: detached, it quits without running anything
+  const file = path.join(os.tmpdir(), "O'Neil", 'LifeOS.Setup.1.8.0.exe');
+  expect(winInstaller(file)).toEqual([file, ['--updated'], { cwd: path.dirname(file), detached: true, stdio: 'ignore' }]);
 });
 
 test("the app only quits once the update helper is running", async () => {

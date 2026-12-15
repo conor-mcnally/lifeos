@@ -5,10 +5,9 @@
 //  the background, checks it's exactly the file GitHub has (size and
 //  SHA-256), and on "Restart to update":
 //
-//    Windows  quits, then runs the new installer, which installs over this
-//             copy and opens LifeOS again. A small PowerShell helper waits
-//             for the app to have fully quit first, so the installer never
-//             finds it still running.
+//    Windows  runs the new installer and quits. The installer waits for
+//             LifeOS to have closed, installs over this copy and opens it
+//             again.
 //    macOS    unzips the new LifeOS.app, quits, swaps it in place of this
 //             one (putting the old one back if anything goes wrong), and
 //             opens it. Done by hand rather than with Electron's updater,
@@ -109,15 +108,14 @@ fi
 open "$@" "$old"
 `;
 
-// PowerShell: wait for LifeOS to quit, then run the installer. --updated
-// tells it this is an update (it keeps your shortcuts), and it opens
-// LifeOS again when it's done.
-const quotePs = (s) => `'${String(s).replace(/'/g, "''")}'`;
-const winCommand = (pid, installer) =>
-  `Wait-Process -Id ${Number(pid)} -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; ` +
-  `Start-Process -FilePath ${quotePs(installer)} -ArgumentList '--updated'`;
+// Windows: how to start the installer. --updated tells it this is an update:
+// it waits for LifeOS to close, and keeps your shortcuts. Started directly: up
+// to 1.7.2 a hidden PowerShell did it, but a detached PowerShell (no console)
+// quits without running anything, so updates never installed. It runs from
+// its own folder, so it doesn't hold on to the one it's replacing.
+const winInstaller = (file) => [file, ['--updated'], { cwd: path.dirname(file), detached: true, stdio: 'ignore' }];
 
-// Start the helper, detached so it outlives the app. Resolves once it's
+// Start the helper (or installer), detached so it outlives the app. Resolves once it's
 // running (only then is it safe to quit), rejects if it couldn't start.
 function started(child) {
   return new Promise((resolve, reject) => {
@@ -127,11 +125,7 @@ function started(child) {
 }
 
 function handOver(ready, platform = process.platform) {
-  if (platform === 'win32') {
-    return started(spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', winCommand(process.pid, ready.file)], {
-      detached: true, stdio: 'ignore', windowsHide: true,
-    }));
-  }
+  if (platform === 'win32') return started(spawn(...winInstaller(ready.file)));
   const script = path.join(WORK, 'finish-update.sh');
   fs.writeFileSync(script, MAC_SCRIPT, { mode: 0o755 });
   const old = appBundle();
@@ -203,4 +197,4 @@ function cleanUp() {
   try { fs.rmSync(WORK, { recursive: true, force: true }); } catch { /* in use or gone: harmless */ }
 }
 
-module.exports = { createUpdater, cleanUp, started, cannotSelfUpdate, appBundle, download, winCommand, MAC_SCRIPT };
+module.exports = { createUpdater, cleanUp, started, cannotSelfUpdate, appBundle, download, winInstaller, MAC_SCRIPT };

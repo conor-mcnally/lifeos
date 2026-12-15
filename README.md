@@ -32,7 +32,7 @@ A personal life dashboard: weather, habits, health, schedule, tasks, countdowns,
 2. If a blue box says **"Windows protected your PC"**, click **More info**, then **Run anyway**.
 3. It installs and opens by itself.
 
-**Updates:** from version 1.1.0, LifeOS updates itself. When there's a new version it downloads it in the background, and a banner at the top shows **Restart to update**. Click it and LifeOS closes, installs the new version and opens again, with your data kept. On a Mac this needs LifeOS in your Applications folder. If it can't update itself, the banner links straight to the file to download and open instead.
+**Updates:** from version 1.1.0, LifeOS updates itself. When there's a new version it downloads it in the background, and a banner at the top shows **Restart to update**. Click it and LifeOS closes, installs the new version and opens again, with your data kept. On a Mac this needs LifeOS in your Applications folder. **On Windows, updating by itself only works from 1.8.0**: if you have an older version, download and open the latest installer once (your data is kept). If it can't update itself, the banner links straight to the file to download and open instead.
 
 If you have a version before 1.1.0, install 1.1.0 by hand once, the same way as the first install. On Windows, close LifeOS first. If the installer says it can't close LifeOS or can't remove the old files, restart your computer and run the installer straight away, before opening LifeOS.
 
@@ -240,7 +240,7 @@ npm run release -- "What changed"
 ```
 
 This builds both apps and creates a GitHub release with the Mac disk images, the Mac zips (what Macs update themselves from) and the Windows installer. Installed copies (1.1.0 and later) check GitHub when they open and every 6 hours. They download the right file for the computer, check its size and SHA-256 against the release (no checksum, no install), and offer **Restart to update**:
-- **Windows:** LifeOS quits, and a small helper waits until it has fully closed, then runs the new installer, which opens LifeOS again.
+- **Windows:** LifeOS starts the new installer and quits. The installer waits for it to close, installs over it and opens LifeOS again. (Before 1.8.0 a hidden PowerShell started the installer. Detached from the app, PowerShell quits without running anything, so those versions can't update themselves.)
 - **Mac:** the new LifeOS.app is unzipped, LifeOS quits, and a helper swaps the new app in place of the old one, then opens it. If the swap fails, the old app is put back. Electron's built-in updater only works for code-signed Mac apps, so LifeOS does this step itself.
 
 **The update key.** Every release is signed, so nobody can push out a fake update, even from inside the GitHub account. `npm run release` signs a list of the release's files and their checksums (`lifeos-update.json`) with a private key kept on the maintainer's computer (`~/.config/lifeos-release/update-key.pem`, made once with `npm run update-key`). Installed copies ignore any release that isn't signed with it, or whose files don't match the list. Keep a backup of the key: without it, installed copies refuse every later update and everyone has to download LifeOS again by hand. The public half is in `electron/update-keys.json`.

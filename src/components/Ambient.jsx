@@ -4,7 +4,8 @@ import { useNowPlaying, useSpotify } from '../spotify';
 import { useStore } from '../store';
 import { useNow } from '../time';
 import { CountdownChip, NextChip, WeatherChip } from './Glance';
-import { PageArt } from './HeaderArt';
+import HeaderArt, { PageArt } from './HeaderArt';
+import { useCopy } from '../copy';
 
 // Ambient mode: a calm full-screen view for when you step away, or for a
 // second screen. A big clock, the weather, what's next, a running focus
@@ -64,6 +65,7 @@ function FocusLine({ focus, now }) {
 
 function Screen({ onLeave }) {
   const { state } = useStore();
+  const copy = useCopy();
   const now = useNow(1000);
   const [hint, setHint] = useState(true);
   useWakeLock(Boolean(state.ambient?.awake));
@@ -101,15 +103,24 @@ function Screen({ onLeave }) {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  // The theme's own greeting, as in the header ("Lead the pack, Alex")
+  const name = state.hero?.name;
+  const greeting = copy.titleBeforeName(now.getHours());
+  const hello = name ? `${greeting}${name}` : greeting.replace(/,?\s*$/, '');
 
   return (
     <div className="app-page fixed inset-0 z-[45] cursor-none overflow-hidden" role="dialog" aria-modal="true" aria-label="Ambient mode" data-ambient>
       <PageArt />
+      {/* The theme's header art (Koda's husky, the Scrambler bike, POW!…), where the header would be */}
+      <div aria-hidden className="absolute inset-x-0 top-0 z-10 mx-auto max-w-[1600px] px-6 pt-5">
+        <div className="relative h-14"><HeaderArt /></div>
+      </div>
       <div className="relative z-10 flex h-full items-center justify-center p-8">
         <div
           className="lifeos-card ambient-in flex w-full max-w-2xl flex-col items-center rounded-3xl px-10 py-10 text-center transition-transform duration-[20000ms] ease-in-out"
           style={{ transform: `translate(${drift.x}vw, ${drift.y}vh)` }}
         >
+          <div className="mb-3 font-display text-lg font-semibold text-ink-muted">{hello}</div>
           <div className="font-display font-semibold leading-none tracking-tight text-ink tabular-nums" style={{ fontSize: 'clamp(5rem, 16vw, 11rem)' }}>
             {hh}<span className="ambient-colon">:</span>{mm}
           </div>

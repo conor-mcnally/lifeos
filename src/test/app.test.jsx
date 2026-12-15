@@ -253,7 +253,7 @@ test('habits: + Add habit from the block, with a goal of 3× a week', () => {
 test('ambient mode: opens from the header or A, a key brings the dashboard back; its setting is in Customise', () => {
   const ambient = () => container.querySelector('[data-ambient]');
   act(() => button(container.querySelector('header'), 'Ambient mode').click());
-  expect(ambient().textContent).toMatch(/^10:00Wednesday 9 December/);
+  expect(ambient().textContent).toMatch(/^Good morning10:00Wednesday 9 December/);
   vi.setSystemTime(new Date(2026, 11, 9, 10, 0, 1));
   act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); });
   expect(ambient()).toBeNull();

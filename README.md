@@ -224,6 +224,7 @@ LifeOS runs as a desktop app (Electron) for macOS and Windows. It runs the same 
 ```bash
 npm run app          # build and open the desktop app
 npm run app:check    # build, open it hidden, check it loads, quit
+npm run app:install  # Mac: build it, check it loads, put it in /Applications (run again after a change to update it)
 npm run dist:mac     # Mac app → release/LifeOS-<version>-arm64.dmg (Apple Silicon) and LifeOS-<version>.dmg (Intel)
 npm run dist:win     # Windows installer → release/LifeOS Setup <version>.exe
 ```

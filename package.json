@@ -19,6 +19,7 @@
     "garmin": "node scripts/garmin.js sync",
     "app": "vite build && electron .",
     "app:check": "vite build && node scripts/ci/smoke.mjs",
+    "app:install": "node scripts/install-app.mjs",
     "dist:mac": "vite build && electron-builder --mac",
     "dist:win": "vite build && electron-builder --win",
     "release": "node scripts/release.js",

@@ -5,7 +5,7 @@ What's new in each version of LifeOS, newest first. Installed copies (1.1.0 and 
 Contributors: if users will notice your change, add a short, plain line under **Next version**. It becomes the release notes.
 
 ### Next version (not released yet)
-- Nothing yet.
+- Fixed: LifeOS didn't open if another program was already using its usual port (47321). It picks a free one now.
 
 ### 1.8.0 · 15 Dec 2026
 - **Windows: updating works now.** "Restart to update" closed LifeOS but never installed anything, so it kept offering the same update. The broken part is in the version you already have, so **on Windows, install this one by hand, once**: download LifeOS.Setup.1.8.0.exe, quit LifeOS, and open it. Your data is kept, and updates after this one install themselves. (Macs weren't affected.)

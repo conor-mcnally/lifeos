@@ -75,8 +75,8 @@ function startServer() {
   server.use((req, res) => res.sendFile(path.join(DIST, 'index.html'))); // anything else: the app
 
   const listen = (port) => new Promise((resolve, reject) => {
-    const s = server.listen(port, '127.0.0.1', () => resolve(s.address().port));
-    s.on('error', reject);
+    // Express 5 calls this when listening fails too, with the error
+    const s = server.listen(port, '127.0.0.1', (err) => (err ? reject(err) : resolve(s.address().port)));
   });
   // The usual port, or any free one if something else has it
   return listen(PREFERRED_PORT).catch(() => listen(0));
